@@ -88,9 +88,9 @@ public class Storage {
     public static String getRouteLongName(Context context, NewRoute newRoute) {
         if (Character.isDigit(newRoute.getNum().charAt(newRoute.getNum().length() - 1))) {
             if (newRoute.getIntType() == 2) {
-                return newRoute.getNum() + "-я " + getNameOfType(context, newRoute).toLowerCase();
+                return newRoute.getNum() + "-я " + getNameOfType(context, newRoute).toLowerCase(java.util.Locale.ROOT);
             }
-            return newRoute.getNum() + "-й " + getNameOfType(context, newRoute).toLowerCase();
+            return newRoute.getNum() + "-й " + getNameOfType(context, newRoute).toLowerCase(java.util.Locale.ROOT);
         }
         return getNameOfType(context, newRoute) + " " + newRoute.getNum();
     }

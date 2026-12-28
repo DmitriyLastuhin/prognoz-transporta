@@ -108,7 +108,7 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
         while (i < i2) {
             try {
                 i++;
-                String format = String.format("from_%d_to_%d.sql", Integer.valueOf(i), Integer.valueOf(i));
+                String format = String.format(java.util.Locale.ROOT, "from_%d_to_%d.sql", Integer.valueOf(i), Integer.valueOf(i));
                 String str2 = TAG;
                 Log.d(str2, "Looking for migration file: " + format);
                 readAndExecuteSQLScript(sQLiteDatabase, this.context, format);
@@ -333,7 +333,7 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
                 int i = rawQuery.getInt(rawQuery.getColumnIndexOrThrow("count"));
                 String string = rawQuery.getString(rawQuery.getColumnIndexOrThrow("r_type"));
                 if (string != null) {
-                    String lowerCase = Storage.getRouteTypeNameForNum(this.context, Storage.getRouteIntType(string), i).toLowerCase();
+                    String lowerCase = Storage.getRouteTypeNameForNum(this.context, Storage.getRouteIntType(string), i).toLowerCase(java.util.Locale.ROOT);
                     sb.append(i);
                     sb.append(" ");
                     sb.append(lowerCase);

@@ -52,7 +52,7 @@ public class UnknownRouteActivity extends WamLowVisionActivity {
                 UnknownRouteActivity.this.disposeSubscription();
             }
         });
-        ((TextView) findViewById(R.id.errorText)).setText(String.format(getString(R.string.route_not_found), Storage.getRouteNameOfType(this, intExtra2, true).toLowerCase(), Integer.valueOf(intExtra)));
+        ((TextView) findViewById(R.id.errorText)).setText(String.format(getString(R.string.route_not_found), Storage.getRouteNameOfType(this, intExtra2, true).toLowerCase(java.util.Locale.ROOT), Integer.valueOf(intExtra)));
         ((Button) findViewById(R.id.but_check_updates)).setOnClickListener(new View.OnClickListener() { // from class: com.noillicedert.bus_unofficial_client.activities.-$$Lambda$UnknownRouteActivity$awuLOnGE321ywruUv-kdJaqSeVM
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {

@@ -425,7 +425,7 @@ public final class SearchActivity extends WamLowVisionActivity {
                 String name = newStop.getName();
                 Intrinsics.checkExpressionValueIsNotNull(name, "newStop.name");
                 if (name != null) {
-                    String upperCase = name.toUpperCase();
+                    String upperCase = name.toUpperCase(java.util.Locale.ROOT);
                     Intrinsics.checkExpressionValueIsNotNull(upperCase, "(this as java.lang.String).toUpperCase()");
                     if (upperCase.length() <= 0) {
                         upperCase = "?";
@@ -827,13 +827,13 @@ public final class SearchActivity extends WamLowVisionActivity {
         if (source == null) {
             return result;
         }
-        String needle = query == null ? "" : query.toUpperCase();
+        String needle = query == null ? "" : query.toUpperCase(java.util.Locale.ROOT);
         for (int i = 0; i < source.size(); i++) {
             NewStop stop = source.get(i);
             if (stop == null || stop.getName() == null || stop.getName().trim().length() == 0) {
                 continue;
             }
-            if (needle.length() == 0 || stop.getName().toUpperCase().contains(needle)) {
+            if (needle.length() == 0 || stop.getName().toUpperCase(java.util.Locale.ROOT).contains(needle)) {
                 result.add(stop);
             }
         }
