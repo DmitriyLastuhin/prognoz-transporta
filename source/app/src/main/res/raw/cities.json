@@ -1,7 +1,8 @@
 [
   {
     "name": "Рязань",
-    "url": "bus62.ru"
+    "url": "bus62.ru",
+    "secure": true
   },
   {
     "name": "Альметьевск",
@@ -9,11 +10,13 @@
   },
   {
     "name": "Красноярск",
-    "url": "bus62.ru/krasnoyarsk"
+    "url": "bus62.ru/krasnoyarsk",
+    "secure": true
   },
   {
     "name": "Новочебоксарск",
-    "url": "bus62.ru/novocheb"
+    "url": "bus62.ru/novocheb",
+    "secure": true
   },
   {
     "name": "Абакан",
@@ -25,7 +28,8 @@
   },
   {
     "name": "Волжский",
-    "url": "bus62.ru/volzhskiy"
+    "url": "bus62.ru/volzhskiy",
+    "secure": true
   },
   {
     "name": "Нефтеюганск",
@@ -33,7 +37,8 @@
   },
   {
     "name": "Усть-Илимск",
-    "url": "ustilimskbus.ru"
+    "url": "ustilimskbus.ru",
+    "secure": true
   },
   {
     "name": "Уфа",
@@ -41,11 +46,13 @@
   },
   {
     "name": "Нижневартовск",
-    "url": "bus62.ru/nizhnevartovsk"
+    "url": "bus62.ru/nizhnevartovsk",
+    "secure": true
   },
   {
     "name": "Чебоксары",
-    "url": "buscheb.ru"
+    "url": "buscheb.ru",
+    "secure": true
   },
   {
     "name": "Череповец",
@@ -63,15 +70,18 @@
   },
   {
     "name": "Саранск",
-    "url": "bus13.ru"
+    "url": "bus13.ru",
+    "secure": true
   },
   {
     "name": "Великий Новгород",
-    "url": "bus62.ru/novgorod"
+    "url": "bus62.ru/novgorod",
+    "secure": true
   },
   {
     "name": "Вологда",
-    "url": "bus62.ru/vologda"
+    "url": "bus62.ru/vologda",
+    "secure": true
   },
   {
     "name": "Барнаул",
@@ -79,30 +89,37 @@
   },
   {
     "name": "Ангарск",
-    "url": "angarskbus.ru"
+    "url": "angarskbus.ru",
+    "secure": true
   },
   {
     "name": "Саратов",
-    "url": "bus64.ru"
+    "url": "bus64.ru",
+    "secure": true
   },
   {
     "name": "Стерлитамак",
-    "url": "bus62.ru/sterlitamak"
+    "url": "bus62.ru/sterlitamak",
+    "secure": true
   },
   {
     "name": "Гатчина",
-    "url": "bus62.ru/gatchina"
+    "url": "bus62.ru/gatchina",
+    "secure": true
   },
   {
     "name": "Петрозаводск",
-    "url": "bus62.ru/petrozavodsk"
+    "url": "bus62.ru/petrozavodsk",
+    "secure": true
   },
   {
     "name": "Владимир",
-    "url": "bus62.ru/vladimir"
+    "url": "bus62.ru/vladimir",
+    "secure": true
   },
   {
     "name": "Дзержинск",
-    "url": "bus62.ru/dzerzhinsk"
+    "url": "bus62.ru/dzerzhinsk",
+    "secure": true
   }
 ]

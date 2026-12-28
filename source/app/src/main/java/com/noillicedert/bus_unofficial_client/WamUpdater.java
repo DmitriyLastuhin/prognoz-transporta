@@ -260,6 +260,15 @@ public final class WamUpdater {
             if (optString.length() == 0 || optString2.length() == 0) {
                 throw new Exception("нет данных о файле");
             }
+            URL apkUrl;
+            try {
+                apkUrl = new URL(optString2);
+            } catch (java.net.MalformedURLException e) {
+                throw new Exception("некорректный адрес обновления", e);
+            }
+            if (!"https".equalsIgnoreCase(apkUrl.getProtocol())) {
+                throw new Exception("адрес обновления должен быть HTTPS");
+            }
             PackageInfo currentPackage = this.ctx.getPackageManager()
                     .getPackageInfo(this.ctx.getPackageName(), 64);
             if (!this.forceDownload && remoteVersionCode > 0 && remoteVersionCode <= currentPackage.versionCode) {

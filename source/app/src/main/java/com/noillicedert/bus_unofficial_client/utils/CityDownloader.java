@@ -304,7 +304,12 @@ public class CityDownloader {
     /* JADX INFO: Access modifiers changed from: private */
     public static CityUrl getCityUrl(Context context, String str, List<CityUrl> list) throws Exception {
         try {
-            String string = new JSONObject(CityPickerActivity.readAllData(new FileInputStream(new File(context.getFilesDir(), str + "-info.json")))).getString("name");
+            File filesDir = context.getFilesDir();
+            File infoFile = new File(filesDir, str + "-info.json");
+            if (!infoFile.getCanonicalPath().startsWith(filesDir.getCanonicalPath() + File.separator)) {
+                throw new Exception("недопустимое имя города");
+            }
+            String string = new JSONObject(CityPickerActivity.readAllData(new FileInputStream(infoFile))).getString("name");
             for (CityUrl cityUrl : list) {
                 if (cityUrl.getName().equals(string)) {
                     return cityUrl;

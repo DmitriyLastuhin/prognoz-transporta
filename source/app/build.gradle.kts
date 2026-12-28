@@ -18,7 +18,7 @@ val keystoreProperties = Properties().apply {
 // Версия всегда привязана к дате сборки: и имя APK, и экран «О приложении»
 // показывают актуальную дату. Номер пересборки растёт вместе с versionCode
 // (1174 — versionCode исходного APK, поэтому 1184 = rebuild10).
-val appVersionCode = 1330
+val appVersionCode = 1331
 val appVersionName = SimpleDateFormat("dd.MM.yyyy", Locale.US).format(Date()) +
         "-a11y-rebuild" + (appVersionCode - 1174) +
         (if (project.hasProperty("wamBeta")) "-beta" else "")
@@ -113,10 +113,14 @@ dependencies {
     implementation("io.reactivex.rxjava2:rxjava:2.2.21")
     implementation("io.reactivex.rxjava2:rxandroid:2.1.1")
 
-    implementation("com.squareup.okhttp3:okhttp:3.14.9")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 
     implementation("org.osmdroid:osmdroid-android:6.1.18")
     implementation("com.github.MKergall:osmbonuspack:6.9.0")
+    // osmbonuspack тянет старые версии с известными уязвимостями (OSV):
+    // поднимаем их явно до исправленных.
+    implementation("com.google.code.gson:gson:2.13.2")
+    implementation("org.apache.commons:commons-lang3:3.18.0")
 
     implementation("org.jetbrains.kotlin:kotlin-stdlib:1.9.24")
     // Anko Р±РѕР»СЊС€Рµ РЅРµ РїСѓР±Р»РёРєСѓРµС‚СЃСЏ: РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ Р»РѕРєР°Р»СЊРЅР°СЏ Р·Р°РјРµРЅР° org.jetbrains.anko.AsyncKt

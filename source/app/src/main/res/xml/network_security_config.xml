@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- HTTPS обязателен. HTTP оставлен только для городов, чьи серверы его
+         пока не поддерживают; список городов см. в res/raw/cities.json. -->
+    <base-config cleartextTrafficPermitted="false" />
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">bus62.ru</domain>
+        <domain includeSubdomains="false">bus19.ru</domain>
+        <domain includeSubdomains="false">transport32.ru</domain>
+        <domain includeSubdomains="false">uganskbus.ru</domain>
+        <domain includeSubdomains="false">glonass.ufagortrans.ru</domain>
+        <domain includeSubdomains="false">bus57.ru</domain>
+        <domain includeSubdomains="false">traffic22.ru</domain>
+    </domain-config>
+</network-security-config>
