@@ -208,8 +208,23 @@ public class NearestStopsFragment extends Fragment implements NearestAdapter.Vie
         });
     }
 
-    public static /* synthetic */ void lambda$checkIsLocationEnabled$1(final NearestStopsFragment nearestStopsFragment, LocationSettingsResponse locationSettingsResponse) {
-        if (locationSettingsResponse.getLocationSettingsStates().isLocationUsable()) {
+public static /* synthetic */ void lambda$checkIsLocationEnabled$1(final NearestStopsFragment nearestStopsFragment, LocationSettingsResponse locationSettingsResponse) {
+    Context context = nearestStopsFragment.getActivity();
+    if (context == null
+            || (ContextCompat.checkSelfPermission(context, android.Manifest.permission.ACCESS_FINE_LOCATION)
+            != android.content.pm.PackageManager.PERMISSION_GRANTED
+            && ContextCompat.checkSelfPermission(context,
+            android.Manifest.permission.ACCESS_COARSE_LOCATION)
+            != android.content.pm.PackageManager.PERMISSION_GRANTED)) {
+        nearestStopsFragment.permissionDenied();
+        if (nearestStopsFragment.mDeniedPermanently) {
+            nearestStopsFragment.showPermanentlyDenied();
+        } else {
+            nearestStopsFragment.showDenied();
+        }
+        return;
+    }
+if (locationSettingsResponse.getLocationSettingsStates().isLocationUsable()) {
             nearestStopsFragment.showLocationLoad();
             nearestStopsFragment.subscribeToLocationUpdates(nearestStopsFragment.getActivity());
             nearestStopsFragment.mFusedLocationClient.requestLocationUpdates(nearestStopsFragment.getLocationRequest(), nearestStopsFragment.mLocationCallback, null);

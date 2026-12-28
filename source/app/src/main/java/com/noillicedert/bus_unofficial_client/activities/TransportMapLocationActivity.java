@@ -510,9 +510,18 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
         this.lastUpdateTime = Calendar.getInstance();
     }
 
-    @Override // com.google.android.gms.common.api.GoogleApiClient.ConnectionCallbacks
-    public void onConnected(Bundle bundle) {
-        Location lastLocation = LocationServices.FusedLocationApi.getLastLocation(this.mGoogleApiClient);
+@Override // com.google.android.gms.common.api.GoogleApiClient.ConnectionCallbacks
+public void onConnected(Bundle bundle) {
+    if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION)
+            != android.content.pm.PackageManager.PERMISSION_GRANTED
+            && ContextCompat.checkSelfPermission(this,
+            android.Manifest.permission.ACCESS_COARSE_LOCATION)
+            != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+        GoogleApiClient googleApiClient = this.mGoogleApiClient;
+        if (googleApiClient != null) googleApiClient.disconnect();
+        return;
+    }
+Location lastLocation = LocationServices.FusedLocationApi.getLastLocation(this.mGoogleApiClient);
         if (lastLocation != null && this.current != null) {
             this.current.drawUserLocation(lastLocation);
         }

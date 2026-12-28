@@ -566,9 +566,14 @@ public class TripService extends Service {
     // Геолокация
     // ------------------------------------------------------------------
 
-    private boolean startLocationUpdates() {
-        try {
-            locationClient = LocationServices.getFusedLocationProviderClient(this);
+private boolean startLocationUpdates() {
+if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+!= PackageManager.PERMISSION_GRANTED) {
+    Log.w(TAG, "Нет разрешения на геолокацию — подписка не создаётся");
+    return false;
+}
+try {
+locationClient = LocationServices.getFusedLocationProviderClient(this);
             locationCallback = new LocationCallback() {
                 @Override
                 public void onLocationResult(LocationResult locationResult) {

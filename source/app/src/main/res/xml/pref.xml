@@ -3,7 +3,9 @@
   xmlns:android="http://schemas.android.com/apk/res/android">
     <PreferenceCategory android:title="Город и поиск" android:key="category_city">
         <Preference android:title="Город" android:key="current_city" android:summary="%s" android:defaultValue="ryazan">
-            <intent android:action=".CityPickerActivity" />
+            <intent
+                android:targetPackage="com.noillicedert.bus_unofficial_client"
+                android:targetClass="com.noillicedert.bus_unofficial_client.activities.CityPickerActivity" />
         </Preference>
         <CheckBoxPreference android:title="Определять город по геолокации" android:key="pref_auto_city" android:summary="Предлагать переключить город, если вы явно в другом городе" android:defaultValue="true" />
         <Preference android:title="Гостевой город" android:key="pref_guest_city" android:summary="Второй город для быстрых поездок" />

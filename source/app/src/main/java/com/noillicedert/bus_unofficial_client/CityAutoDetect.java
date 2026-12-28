@@ -129,10 +129,18 @@ public final class CityAutoDetect {
         }
     }
 
-    private static void lastKnown(final Activity activity, final String currentCityId,
-                                  FusedLocationProviderClient client) {
-        try {
-            client.getLastLocation().addOnSuccessListener(new OnSuccessListener<Location>() {
+private static void lastKnown(final Activity activity, final String currentCityId,
+FusedLocationProviderClient client) {
+    if (ContextCompat.checkSelfPermission(activity, android.Manifest.permission.ACCESS_FINE_LOCATION)
+            != PackageManager.PERMISSION_GRANTED
+            && ContextCompat.checkSelfPermission(activity,
+            android.Manifest.permission.ACCESS_COARSE_LOCATION)
+            != PackageManager.PERMISSION_GRANTED) {
+        checking = false;
+        return;
+    }
+try {
+client.getLastLocation().addOnSuccessListener(new OnSuccessListener<Location>() {
                 @Override
                 public void onSuccess(Location location) {
                     checking = false;
