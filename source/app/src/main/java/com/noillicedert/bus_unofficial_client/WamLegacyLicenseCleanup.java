@@ -20,7 +20,7 @@ final class WamLegacyLicenseCleanup {
             context.getSharedPreferences(LEGACY_PREFS, Context.MODE_PRIVATE)
                     .edit()
                     .clear()
-                    .commit();
+                    .apply();
         } catch (Throwable ignored) {
         }
         try {

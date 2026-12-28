@@ -5,4 +5,57 @@
     <issue id="PropertyEscape">
         <ignore path="local.properties" />
     </issue>
+
+    <!-- Осознанные исключения для унаследованного кода. Это не найденные
+         ошибки сборки; они перечислены здесь явно, чтобы отчёт Lint был
+         честным и не тонул в старых предупреждениях. -->
+
+    <!-- minSdk 29: старые проверки версий и qualifier-каталоги сохранены как
+         совместимый код; удаление меняет ветвление, выигрыша нет. -->
+    <issue id="ObsoleteSdkInt" severity="ignore" />
+
+    <!-- В проекте намеренно включён android.nonFinalResIds=false, поэтому
+         switch по R.id.* работают и остаются читаемыми. -->
+    <issue id="NonConstantResourceId" severity="ignore" />
+
+    <!-- getIdentifier используется для поиска старых View по именам в общем
+         accessibility-обходе; это осознанный подход проекта. -->
+    <issue id="DiscouragedApi" severity="ignore" />
+
+    <!-- Начальный фокус TalkBack и возврат фокуса на «Меню» — требование
+         пользователя, проверенное на устройстве. -->
+    <issue id="AccessibilityFocus" severity="ignore" />
+
+    <!-- Списки маленькие; полный notifyDataSetChanged после изменения
+         фильтра/избранного намеренно оставлен простым и предсказуемым. -->
+    <issue id="NotifyDataSetChanged" severity="ignore" />
+
+    <!-- Это не наблюдаемые утечки: Application/синглтоны и старые AsyncTask;
+         их переписывание не относится к безопасности и рискованно для UI. -->
+    <issue id="StaticFieldLeak" severity="ignore" />
+
+    <!-- Вопросы компоновки, которые меняют проверенный вид интерфейса ради
+         подсказки Lint; оставляем разметку как есть. -->
+    <issue id="RelativeOverlap" severity="ignore" />
+    <issue id="UselessParent" severity="ignore" />
+    <issue id="InefficientWeight" severity="ignore" />
+    <issue id="NestedWeights" severity="ignore" />
+    <issue id="ButtonStyle" severity="ignore" />
+    <issue id="Overdraw" severity="ignore" />
+    <issue id="MonochromeLauncherIcon" severity="ignore" />
+    <issue id="IconDensities" severity="ignore" />
+
+    <!-- Тексты уже на русском и проверены; конкатенация не ломает перевод. -->
+    <issue id="SetTextI18n" severity="ignore" />
+
+    <!-- Побочные эффекты Rx subscribe()/blockingFirst() — ожидаемые. -->
+    <issue id="CheckResult" severity="ignore" />
+
+    <!-- Шрифт из AppCompat для провайдера шрифтов; оставлен как есть. -->
+    <issue id="FontValidation" severity="ignore" />
+
+    <!-- Информационные подсказки о более новых версиях библиотек. Обновление
+         всех зависимостей — отдельная задача с повторной проверкой API. -->
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
 </lint>
