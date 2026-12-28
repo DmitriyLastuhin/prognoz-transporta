@@ -1,17 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="abc_font_family_body_1_material">sans-serif</string>
-    <string name="abc_font_family_body_2_material">sans-serif-medium</string>
-    <string name="abc_font_family_button_material">sans-serif-medium</string>
-    <string name="abc_font_family_caption_material">sans-serif</string>
-    <string name="abc_font_family_display_1_material">sans-serif</string>
-    <string name="abc_font_family_display_2_material">sans-serif</string>
-    <string name="abc_font_family_display_3_material">sans-serif</string>
-    <string name="abc_font_family_display_4_material">sans-serif-light</string>
-    <string name="abc_font_family_headline_material">sans-serif</string>
-    <string name="abc_font_family_menu_material">sans-serif</string>
-    <string name="abc_font_family_subhead_material">sans-serif</string>
-    <string name="abc_font_family_title_material">sans-serif-medium</string>
     <string name="action_delete">Удалить</string>
     <string name="action_down">Переместить вниз</string>
     <string name="action_edit">Редактировать</string>
@@ -25,8 +13,6 @@
     <string name="action_up">Переместить вверх</string>
     <string name="add_routes_to_map">Добавить маршруты на карту</string>
     <string name="add_to_fav">Добавить в избранное</string>
-    <string name="add_to_fav_short">В избранное</string>
-    <string name="app_label">bus</string>
     <string name="app_name">Прогноз транспорта</string>
     <string name="arrive_item_title">~%s мин.</string>
     <string name="auto_refresh">Автообновление</string>
@@ -41,16 +27,10 @@
     <string name="stop_description_label">Описание остановки</string>
     <string name="city_picker">Выберите город</string>
     <string name="delete_from_fav">Убрать из избранного</string>
-    <string name="delete_from_fav_short">Убрать из избр.</string>
-    <string name="email_send">Если обновлений нет, то скорее всего разработчик не знает о проблеме. Вы можете сообщить об устаревших данных, отправив email.</string>
     <string name="empty_routes_list">Данный список не содержит ни одного маршрута</string>
     <string name="fav_stop_added">Остановка %s добавлена в избранное</string>
     <string name="fav_stop_deleted">Остановка %s удалена из избранного</string>
     <string name="favorites">Избранные остановки</string>
-    <string name="forecast_tab_list">Список</string>
-    <string name="forecast_tab_map">Карта</string>
-    <string name="goto_site">Посмотреть прогноз на сайте</string>
-    <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="last_update">Последнее обновление в %s</string>
     <string name="map">Карта остановок</string>
     <string name="minibus">Маршрутка</string>
@@ -64,7 +44,6 @@
     <string name="nearest">Ближайшие остановки</string>
     <string name="nearest_icon_text">"%d
 м."</string>
-    <string name="next_stops">Куда</string>
     <string name="no_fav_stops">"Избранных остановок нет.
 Для их добавления воспользуйтесь списком ближайших остановок, поиском или картой."</string>
     <string name="no_internet_connection">Ошибка при подключении к %s. Проверьте наличие интернета</string>
@@ -77,22 +56,16 @@
  3) Сайт %s не работает. Если на компьютере транспорт не отображается, то здесь его тоже не будет.
  4) Проблемы с подключением. Возможно изменился тип сети.
  5) Ошибка в приложении."</string>
-    <string name="previous_stops">Откуда</string>
     <string name="response_timeout">Истекло время ожидания ответа</string>
     <string name="rl_name">Название списка маршрутов</string>
     <string name="route_not_found">В данных, сохранённых на устройстве отсутствует %1$s с id=%2$d. Чтобы транспорт отображался корректно необходимо обновить данные.</string>
     <string name="routes">Маршруты</string>
     <string name="routes_lists">Списки маршрутов</string>
-    <string name="ryazan">Рязань</string>
     <string name="search">Поиск остановок</string>
-    <string name="search_hint">Что искать?</string>
-    <string name="section_format">Hello World from section: %1$d</string>
     <string name="settings">Настройки</string>
-    <string name="stop_info">Информация об остановке</string>
     <string name="theme_pref_title">Текущая тема</string>
     <string name="title_activity_edit_favorite_stop">Переименование избранной остановки</string>
     <string name="title_activity_edit_routes_list">Редактирование списка маршрутов</string>
-    <string name="title_activity_maps">Map</string>
     <string name="title_activity_test_stop_find">TestStopFindActivity</string>
     <string name="title_activity_transport_location">TransportLocationActivity</string>
     <string name="tram">Трамвай</string>
@@ -108,7 +81,5 @@
     <string name="trip_start">Начать поездку</string>
     <string name="trip_to_destination">Поездка до этой остановки</string>
     <string name="trip_stop">Остановить поездку</string>
-    <string name="trip_repeat">Повторить объявление</string>
-    <string name="low_vision_toggle">Режим для слабовидящих</string>
     <string name="copyright_text">© 2026 DmitriyLastuhin. Программа распространяется по лицензии GNU General Public License v3.0 only (GPL-3.0-only), без гарантий. Исходный код: https://github.com/DmitriyLastuhin/prognoz-transporta</string>
     </resources>
