@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <attr name="animate_relativeTo" format="reference" />
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <attr name="animate_relativeTo" format="reference" tools:override="true" />
     <attr name="emptyVisibility">
         <enum name="gone" value="0" />
         <enum name="invisible" value="1" />
