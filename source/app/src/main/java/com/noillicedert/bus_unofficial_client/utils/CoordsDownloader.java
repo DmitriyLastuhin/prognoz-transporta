@@ -10,10 +10,7 @@ import java.net.URL;
 public class CoordsDownloader {
     public static String fetchOrDownload(Context context, RouteId routeId) {
         String coords = CityDatabaseHelper.getInstance(context, GlobalDatabaseHelper.getCurrentCityId(context)).getCoords(routeId);
-        if (coords == null && coords.trim().length() == 0 && coords.startsWith("[")) {
-            return coords;
-        }
-        return null;
+        return RouteCoords.usable(coords);
     }
 
     public static String getRunnableForDownload(Context context, RouteId routeId) {

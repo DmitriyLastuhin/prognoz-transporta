@@ -808,10 +808,7 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
         rawQuery.moveToFirst();
         String string = rawQuery.getString(rawQuery.getColumnIndexOrThrow("coords"));
         rawQuery.close();
-        if (string != null || string.startsWith("[")) {
-            return null;
-        }
-        return string;
+        return com.noillicedert.bus_unofficial_client.utils.RouteCoords.usable(string);
     }
 
     public void insertRouteCoordinates(RouteId routeId, String str) {
