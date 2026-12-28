@@ -5,9 +5,9 @@ import android.graphics.Point;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.location.Location;
-import android.os.AsyncTask;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
 import android.os.SystemClock;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -35,6 +35,9 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -53,7 +56,16 @@ import org.osmdroid.views.overlay.TilesOverlay;
 import org.osmdroid.views.overlay.infowindow.MarkerInfoWindow;
 /* loaded from: classes.dex */
 public class TransportMapFragment extends Fragment {
-    private GeoPoint centerPoint;
+private static final ExecutorService COORDS_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+Thread thread = new Thread(r, "wam-route-coords");
+thread.setDaemon(true);
+return thread;
+});
+private final Object coordsTaskLock = new Object();
+private final Handler mainHandler = new Handler(Looper.getMainLooper());
+private Future<?> coordsLoadFuture;
+private long coordsRequestGeneration;
+private GeoPoint centerPoint;
     private ArrayList<Transport> forecastTransport;
     private Marker locationMarker;
     private OnFragmentInteractionListener mListener;
@@ -149,11 +161,17 @@ public class TransportMapFragment extends Fragment {
         throw new RuntimeException(context.toString() + " must implement OnFragmentInteractionListener");
     }
 
-    @Override // androidx.fragment.app.Fragment
-    public void onDetach() {
-        super.onDetach();
-        this.mListener = null;
-    }
+@Override // androidx.fragment.app.Fragment
+public void onDetach() {
+super.onDetach();
+this.mListener = null;
+}
+
+@Override // androidx.fragment.app.Fragment
+public void onDestroyView() {
+cancelCoordsDownload();
+super.onDestroyView();
+}
 
     public void clearVehicles() {
         if (this.mapView != null) {
@@ -261,15 +279,68 @@ public class TransportMapFragment extends Fragment {
         return false;
     }
 
-    public void drawRoutesCoordinates(NewRoute newRoute) {
-        clearRoutesCoordinates();
-        String fetchOrDownload = CoordsDownloader.fetchOrDownload(getContext(), newRoute.getRouteId());
-        if (fetchOrDownload == null) {
-            new DownloadCoordsTask().execute(newRoute);
-        } else {
-            drawRoutePolyline(newRoute, fetchOrDownload);
-        }
-    }
+public void drawRoutesCoordinates(NewRoute newRoute) {
+clearRoutesCoordinates();
+Context context = getContext();
+if (context == null) {
+return;
+}
+String fetchOrDownload = CoordsDownloader.fetchOrDownload(context, newRoute.getRouteId());
+if (fetchOrDownload == null) {
+startCoordsDownload(context.getApplicationContext(), newRoute);
+} else {
+drawRoutePolyline(newRoute, fetchOrDownload);
+}
+}
+
+private void startCoordsDownload(final Context appContext, final NewRoute route) {
+final long generation;
+synchronized (coordsTaskLock) {
+coordsRequestGeneration++;
+generation = coordsRequestGeneration;
+if (coordsLoadFuture != null) {
+coordsLoadFuture.cancel(true);
+}
+coordsLoadFuture = COORDS_EXECUTOR.submit(new Runnable() {
+@Override
+public void run() {
+if (Thread.currentThread().isInterrupted()) {
+return;
+}
+final String data = CoordsDownloader.getRunnableForDownload(appContext, route.getRouteId());
+if (Thread.currentThread().isInterrupted()) {
+return;
+}
+mainHandler.post(new Runnable() {
+@Override
+public void run() {
+synchronized (coordsTaskLock) {
+if (generation != coordsRequestGeneration) {
+return;
+}
+}
+if (!isAdded() || getContext() == null || mapView == null) {
+return;
+}
+if (data != null) {
+drawRoutePolyline(route, data);
+}
+}
+});
+}
+});
+}
+}
+
+private void cancelCoordsDownload() {
+synchronized (coordsTaskLock) {
+coordsRequestGeneration++;
+if (coordsLoadFuture != null) {
+coordsLoadFuture.cancel(true);
+coordsLoadFuture = null;
+}
+}
+}
 
     /* JADX INFO: Access modifiers changed from: private */
     public void drawRoutePolyline(NewRoute newRoute, String str) {
@@ -538,31 +609,4 @@ public class TransportMapFragment extends Fragment {
         });
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    /* loaded from: classes.dex */
-    public class DownloadCoordsTask extends AsyncTask<NewRoute, String, String> {
-        private NewRoute route;
-
-        private DownloadCoordsTask() {
-        }
-
-        /* JADX INFO: Access modifiers changed from: protected */
-        @Override // android.os.AsyncTask
-        public String doInBackground(NewRoute... newRouteArr) {
-            this.route = newRouteArr[0];
-            Context context = TransportMapFragment.this.getContext();
-            if (context == null) {
-                return null;
-            }
-            return CoordsDownloader.getRunnableForDownload(context, this.route.getRouteId());
-        }
-
-        /* JADX INFO: Access modifiers changed from: protected */
-        @Override // android.os.AsyncTask
-        public void onPostExecute(String str) {
-            if (str != null) {
-                TransportMapFragment.this.drawRoutePolyline(this.route, str);
-            }
-        }
-    }
 }
