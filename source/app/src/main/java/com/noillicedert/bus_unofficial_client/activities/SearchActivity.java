@@ -168,7 +168,7 @@ public final class SearchActivity extends WamLowVisionActivity {
         if (th != null) {
             sb.append(th.getMessage());
         }
-        Toast.makeText(this, sb.toString(), 0).show();
+        Toast.makeText(this, sb.toString(), android.widget.Toast.LENGTH_SHORT).show();
         announce(sb.toString());
     }
 
@@ -193,7 +193,7 @@ public final class SearchActivity extends WamLowVisionActivity {
                 return;
             }
             String message = "Остановки не загружены: сервер города не ответил списком остановок";
-            Toast.makeText(this, message, 1).show();
+            Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show();
             announce(message);
         } catch (Throwable th) {
             WamDebug.toast(this, WamDebug.describe(th));
@@ -213,11 +213,11 @@ public final class SearchActivity extends WamLowVisionActivity {
             if (cityInfo == null) {
                 this.mRefreshStarted = false;
                 String message = "Город не выбран — откройте главный экран и выберите город";
-                Toast.makeText(this, message, 1).show();
+                Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show();
                 announce(message);
                 return;
             }
-            Toast.makeText(this, "Загрузка остановок…", 0).show();
+            Toast.makeText(this, "Загрузка остановок…", android.widget.Toast.LENGTH_SHORT).show();
             announce("Загрузка остановок");
             CityDownloader.reactiveUpdate(getApplicationContext(), cityInfo.getName(), cityInfo.getUrl(), cityInfo.isSecured()).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).subscribe(new StopsRefreshObserver());
         }
@@ -337,7 +337,7 @@ public final class SearchActivity extends WamLowVisionActivity {
                     /* renamed from: invoke  reason: avoid collision after fix types in other method */
                     public final void invoke2(SearchActivity it) {
                         Intrinsics.checkParameterIsNotNull(it, "it");
-                        SearchActivity.access$getMProgressBar$p(SearchActivity.this).setVisibility(8);
+                        SearchActivity.access$getMProgressBar$p(SearchActivity.this).setVisibility(android.view.View.GONE);
                         SearchActivity searchActivity2 = SearchActivity.this;
                         searchActivity2.doMySearch();
                         searchActivity2.refreshStopsIfEmpty();
@@ -541,7 +541,7 @@ public final class SearchActivity extends WamLowVisionActivity {
             this.mNearbyMode = false;
             updateNearbyButton();
             doMySearch(true);
-            Toast.makeText(this, "Снова по алфавиту", 0).show();
+            Toast.makeText(this, "Снова по алфавиту", android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
         if (!WamPermissions.hasLocation(this)) {
@@ -555,7 +555,7 @@ public final class SearchActivity extends WamLowVisionActivity {
     private void enableNearby() {
         this.mNearbyMode = true;
         updateNearbyButton();
-        Toast.makeText(this, "Определяю местоположение…", 0).show();
+        Toast.makeText(this, "Определяю местоположение…", android.widget.Toast.LENGTH_SHORT).show();
         announce("Определяю местоположение");
         this.mLocationClient = LocationServices.getFusedLocationProviderClient(this);
         this.mLocationClient.getLastLocation()
@@ -608,13 +608,13 @@ public final class SearchActivity extends WamLowVisionActivity {
         this.mNearbyMode = true;
         updateNearbyButton();
         doMySearch(true);
-        Toast.makeText(this, "Список отсортирован по расстоянию", 0).show();
+        Toast.makeText(this, "Список отсортирован по расстоянию", android.widget.Toast.LENGTH_SHORT).show();
     }
 
     private void nearbyFailed() {
         this.mNearbyMode = false;
         updateNearbyButton();
-        Toast.makeText(this, "Не удалось определить местоположение", 1).show();
+        Toast.makeText(this, "Не удалось определить местоположение", android.widget.Toast.LENGTH_LONG).show();
         announce("Не удалось определить местоположение");
     }
 
@@ -635,7 +635,7 @@ public final class SearchActivity extends WamLowVisionActivity {
                 this.mNearbyMode = false;
                 updateNearbyButton();
                 String message = "Разрешение на геолокацию не выдано";
-                Toast.makeText(this, message, 1).show();
+                Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show();
                 announce(message);
             }
         }
@@ -850,7 +850,7 @@ public final class SearchActivity extends WamLowVisionActivity {
     public boolean onCreateOptionsMenu(Menu menu) {
         Intrinsics.checkParameterIsNotNull(menu, "menu");
         getMenuInflater().inflate(R.menu.search, menu);
-        Object systemService = getSystemService("search");
+        Object systemService = getSystemService(android.content.Context.SEARCH_SERVICE);
         if (systemService == null) {
             throw new TypeCastException("null cannot be cast to non-null type android.app.SearchManager");
         }
@@ -1011,7 +1011,7 @@ public final class SearchActivity extends WamLowVisionActivity {
                                     (View) favIcon$app_release.getParent(),
                                     favIcon$app_release, label);
                         }
-                        Toast.makeText(context, context.getString(R.string.fav_stop_deleted, stop$app_release.getName()), 0).show();
+                        Toast.makeText(context, context.getString(R.string.fav_stop_deleted, stop$app_release.getName()), android.widget.Toast.LENGTH_SHORT).show();
                         treeSet2 = SearchActivity.StopAdapter.this.mFavorites;
                         treeSet2.remove(stop$app_release);
                         return;
@@ -1032,7 +1032,7 @@ public final class SearchActivity extends WamLowVisionActivity {
                                 (View) favIcon$app_release2.getParent(),
                                 favIcon$app_release2, label);
                     }
-                    Toast.makeText(context, context.getString(R.string.fav_stop_added, stop$app_release.getName()), 0).show();
+                    Toast.makeText(context, context.getString(R.string.fav_stop_added, stop$app_release.getName()), android.widget.Toast.LENGTH_SHORT).show();
                     treeSet = SearchActivity.StopAdapter.this.mFavorites;
                     treeSet.add(stop$app_release);
                 }
@@ -1101,7 +1101,7 @@ public final class SearchActivity extends WamLowVisionActivity {
                     final Function1<View, Unit> function12;
                     View.OnClickListener onClickListener;
                     Intrinsics.checkParameterIsNotNull(stop, "stop");
-                    Object systemService = SearchActivity.StopAdapter.this.this$0.getSystemService("layout_inflater");
+                    Object systemService = SearchActivity.StopAdapter.this.this$0.getSystemService(android.content.Context.LAYOUT_INFLATER_SERVICE);
                     if (systemService == null) {
                         throw new TypeCastException("null cannot be cast to non-null type android.view.LayoutInflater");
                     }

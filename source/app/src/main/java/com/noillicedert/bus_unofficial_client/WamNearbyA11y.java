@@ -91,7 +91,7 @@ public final class WamNearbyA11y {
     }
 
     private static String visibleText(View view) {
-        if (view == null || view.getVisibility() != 0) {
+        if (view == null || view.getVisibility() != android.view.View.VISIBLE) {
             return null;
         }
         return trim(textOf(view));

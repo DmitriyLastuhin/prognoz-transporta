@@ -44,7 +44,7 @@ public class EditFavoriteStop extends WamLowVisionActivity {
         if (supportActionBar != null) {
             supportActionBar.setDisplayHomeAsUpEnabled(true);
         }
-        this.parent = findViewById(16908290);
+        this.parent = findViewById(android.R.id.content);
         EditText editText = (EditText) findViewById(R.id.text_new_name);
         this.mNewNameText = editText;
         editText.setHint("Название остановки");

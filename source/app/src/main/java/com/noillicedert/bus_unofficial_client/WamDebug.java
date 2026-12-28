@@ -23,7 +23,7 @@ public final class WamDebug {
         @Override // java.lang.Runnable
         public void run() {
             try {
-                Toast.makeText(this.ctx, this.msg, 1).show();
+                Toast.makeText(this.ctx, this.msg, android.widget.Toast.LENGTH_LONG).show();
             } catch (Throwable unused) {
             }
         }
@@ -37,7 +37,7 @@ public final class WamDebug {
             return;
         }
         try {
-            ClipboardManager clipboardManager = (ClipboardManager) context.getSystemService("clipboard");
+            ClipboardManager clipboardManager = (ClipboardManager) context.getSystemService(android.content.Context.CLIPBOARD_SERVICE);
             if (clipboardManager != null) {
                 clipboardManager.setPrimaryClip(ClipData.newPlainText("Ошибка Bus", str));
             }

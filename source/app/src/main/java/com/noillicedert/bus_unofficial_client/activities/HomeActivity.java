@@ -107,7 +107,7 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
 
         @Override // androidx.appcompat.view.ActionMode.Callback
         public boolean onPrepareActionMode(ActionMode actionMode, Menu menu) {
-            HomeActivity.this.mDrawer.setDrawerLockMode(1);
+            HomeActivity.this.mDrawer.setDrawerLockMode(androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
             return true;
         }
 
@@ -140,7 +140,7 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
                 favoriteStopsFragment.finishMultiSelection();
                 favoriteStopsFragment.commitChanges(HomeActivity.this.cityDB);
             }
-            HomeActivity.this.mDrawer.setDrawerLockMode(0);
+            HomeActivity.this.mDrawer.setDrawerLockMode(androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_UNLOCKED);
         }
     };
     private BroadcastReceiver mLocationStateReceiver = new BroadcastReceiver() { // from class: com.noillicedert.bus_unofficial_client.activities.HomeActivity.2
@@ -212,7 +212,7 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
             }
             startActivityForResult(new Intent(this, CityPickerActivity.class), REQUEST_CODE_PICK_CITY);
         } catch (Throwable th) {
-            Toast.makeText(this, String.valueOf(th), 0).show();
+            Toast.makeText(this, String.valueOf(th), android.widget.Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -435,8 +435,8 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
     public void onBackPressed() {
         if (this.mActionMode != null) {
             this.mActionMode.finish();
-        } else if (this.mDrawer.isDrawerOpen(8388611)) {
-            this.mDrawer.closeDrawer(8388611);
+        } else if (this.mDrawer.isDrawerOpen(GravityCompat.START)) {
+            this.mDrawer.closeDrawer(GravityCompat.START);
         } else if (isSubsection()) {
             leaveSubsection();
         } else if (this.fragmentsOrder.size() > 1) {
@@ -458,7 +458,7 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
         Fragment fragment = getFragment(i);
         FragmentTransaction beginTransaction = getSupportFragmentManager().beginTransaction();
         beginTransaction.replace(R.id.fragment_holder, fragment);
-        beginTransaction.setTransition(4097);
+        beginTransaction.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN);
         beginTransaction.commit();
         this.currentFragment = fragment;
         this.currentSection = i;
@@ -749,7 +749,7 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
     private void showPermissionSettings() {
         Intent intent = new Intent("android.settings.APPLICATION_DETAILS_SETTINGS", Uri.parse("package:" + getPackageName()));
         intent.addCategory("android.intent.category.DEFAULT");
-        intent.setFlags(268435456);
+        intent.setFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
         startActivityForResult(intent, 123);
     }
 
@@ -1148,7 +1148,7 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
             this.cityDB.deleteFavoriteStop(newStop);
             string = getResources().getString(R.string.fav_stop_deleted, newStop.getName());
         }
-        Toast.makeText(this, string, 1).show();
+        Toast.makeText(this, string, android.widget.Toast.LENGTH_LONG).show();
     }
 
     @Override // com.noillicedert.bus_unofficial_client.fragments.NearestStopsFragment.OnFragmentInteractionListener

@@ -109,13 +109,13 @@ public class UnknownRouteActivity extends WamLowVisionActivity {
             public void onError(Throwable th) {
                 UnknownRouteActivity.this.mProgressDialog.dismiss();
                 UnknownRouteActivity unknownRouteActivity = UnknownRouteActivity.this;
-                Toast.makeText(unknownRouteActivity, "Ошибка во время загрузки данных: " + th.getMessage(), 1).show();
+                Toast.makeText(unknownRouteActivity, "Ошибка во время загрузки данных: " + th.getMessage(), android.widget.Toast.LENGTH_LONG).show();
             }
 
             @Override // io.reactivex.Observer
             public void onComplete() {
                 UnknownRouteActivity.this.mProgressDialog.dismiss();
-                Toast.makeText(UnknownRouteActivity.this, "Следующий прогноз будет содержать обновлённые данные.", 1).show();
+                Toast.makeText(UnknownRouteActivity.this, "Следующий прогноз будет содержать обновлённые данные.", android.widget.Toast.LENGTH_LONG).show();
                 UnknownRouteActivity.this.finish();
             }
         });

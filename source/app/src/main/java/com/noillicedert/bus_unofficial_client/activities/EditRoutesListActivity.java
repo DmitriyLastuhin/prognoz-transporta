@@ -220,8 +220,8 @@ public final class EditRoutesListActivity extends WamLowVisionActivity {
                             addCheckboxesForType = editRoutesListActivity2.addCheckboxesForType((ArrayList) obj, EditRoutesListActivity.access$getMEditModel$p(EditRoutesListActivity.this).getCheckedRoutes(keyAt));
                             access$getMAdapters$p.add(addCheckboxesForType);
                         }
-                        EditRoutesListActivity.access$getProgressBar$p(EditRoutesListActivity.this).setVisibility(8);
-                        EditRoutesListActivity.access$getRlViews$p(EditRoutesListActivity.this).setVisibility(0);
+                        EditRoutesListActivity.access$getProgressBar$p(EditRoutesListActivity.this).setVisibility(android.view.View.GONE);
+                        EditRoutesListActivity.access$getRlViews$p(EditRoutesListActivity.this).setVisibility(android.view.View.VISIBLE);
                     }
                 });
             }

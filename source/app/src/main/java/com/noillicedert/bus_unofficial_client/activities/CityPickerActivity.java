@@ -63,7 +63,7 @@ public class CityPickerActivity extends WamLowVisionActivity {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
         recyclerView.setHasFixedSize(true);
-        recyclerView.setLayoutManager(new LinearLayoutManager(this, 1, false));
+        recyclerView.setLayoutManager(new LinearLayoutManager(this, androidx.recyclerview.widget.RecyclerView.VERTICAL, false));
         this.mProgressDialog = new ProgressDialog(this);
         this.mProgressDialog.setIndeterminate(true);
         this.mProgressDialog.setProgressStyle(1);
@@ -116,7 +116,7 @@ public class CityPickerActivity extends WamLowVisionActivity {
     /* JADX INFO: Access modifiers changed from: private */
     public void changeCurrentCity(CityUrl cityUrl, GlobalDatabaseHelper globalDatabaseHelper) {
         GlobalDatabaseHelper.setCurrentCityId(this, globalDatabaseHelper.getCityIdByName(cityUrl.getName()));
-        Toast.makeText(this, "Город изменён", 1).show();
+        Toast.makeText(this, "Город изменён", android.widget.Toast.LENGTH_LONG).show();
         setResult(RESULT_OK);
         finish();
     }
@@ -171,7 +171,7 @@ public class CityPickerActivity extends WamLowVisionActivity {
                     CityPickerActivity.this.finish();
                 }
                 CityPickerActivity cityPickerActivity = CityPickerActivity.this;
-                Toast.makeText(cityPickerActivity, "Ошибка во время загрузки данных: " + th.getMessage(), 1).show();
+                Toast.makeText(cityPickerActivity, "Ошибка во время загрузки данных: " + th.getMessage(), android.widget.Toast.LENGTH_LONG).show();
             }
 
             @Override // io.reactivex.Observer
@@ -179,7 +179,7 @@ public class CityPickerActivity extends WamLowVisionActivity {
                 CityPickerActivity.this.mProgressDialog.dismiss();
                 CityPickerActivity.this.setResult(RESULT_OK);
                 CityPickerActivity.this.finish();
-                Toast.makeText(CityPickerActivity.this, "Данные для города сохранены", 1).show();
+                Toast.makeText(CityPickerActivity.this, "Данные для города сохранены", android.widget.Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -223,7 +223,7 @@ public class CityPickerActivity extends WamLowVisionActivity {
         if (this.firstStart) {
             Intent intent = new Intent("android.intent.action.MAIN");
             intent.addCategory("android.intent.category.HOME");
-            intent.setFlags(268435456);
+            intent.setFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
             return;
         }
@@ -284,7 +284,7 @@ public class CityPickerActivity extends WamLowVisionActivity {
     }
 
     private boolean isNetworkAvailable() {
-        NetworkInfo activeNetworkInfo = ((ConnectivityManager) getSystemService("connectivity")).getActiveNetworkInfo();
+        NetworkInfo activeNetworkInfo = ((ConnectivityManager) getSystemService(android.content.Context.CONNECTIVITY_SERVICE)).getActiveNetworkInfo();
         return activeNetworkInfo != null && activeNetworkInfo.isConnected();
     }
 }

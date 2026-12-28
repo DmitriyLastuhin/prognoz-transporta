@@ -67,21 +67,21 @@ public class TransportLocationAdapter extends RecyclerView.Adapter<TransportLoca
         TransportLocationElement element = this.mData.getElement(i);
         if (element.getType() == 2) {
             bindDownloadElementInfo(viewHolder, (DownloadElement) element);
-            viewHolder.vehicleStr.setVisibility(8);
-            viewHolder.progressBar.setVisibility(4);
+            viewHolder.vehicleStr.setVisibility(android.view.View.GONE);
+            viewHolder.progressBar.setVisibility(android.view.View.INVISIBLE);
         } else if (element.getType() == 1) {
             bindForecastElementInfo(viewHolder, null, (ForecastElement) element);
-            viewHolder.progressBar.setVisibility(4);
-            viewHolder.forecastButton.setVisibility(4);
-            viewHolder.vehicleStr.setVisibility(0);
+            viewHolder.progressBar.setVisibility(android.view.View.INVISIBLE);
+            viewHolder.forecastButton.setVisibility(android.view.View.INVISIBLE);
+            viewHolder.vehicleStr.setVisibility(android.view.View.VISIBLE);
         } else if (element.getType() == 3) {
             ForecastDownloadElement forecastDownloadElement = (ForecastDownloadElement) element;
             DownloadElement downloadElement = forecastDownloadElement.getDownloadElement();
             ForecastElement forecastElement = forecastDownloadElement.getForecastElement();
             bindDownloadElementInfo(viewHolder, downloadElement);
             bindForecastElementInfo(viewHolder, downloadElement, forecastElement);
-            viewHolder.progressBar.setVisibility(4);
-            viewHolder.vehicleStr.setVisibility(0);
+            viewHolder.progressBar.setVisibility(android.view.View.INVISIBLE);
+            viewHolder.vehicleStr.setVisibility(android.view.View.VISIBLE);
         }
         WamRowA11y.apply(viewHolder.itemView);
     }
@@ -117,13 +117,13 @@ public class TransportLocationAdapter extends RecyclerView.Adapter<TransportLoca
         viewHolder.descriptionTv.setText(downloadElement.getGosNums());
         viewHolder.stopId = null;
         if (downloadElement.isLoaded()) {
-            viewHolder.progressBar.setVisibility(4);
-            viewHolder.forecastButton.setVisibility(4);
-            viewHolder.progressBar.setVisibility(4);
+            viewHolder.progressBar.setVisibility(android.view.View.INVISIBLE);
+            viewHolder.forecastButton.setVisibility(android.view.View.INVISIBLE);
+            viewHolder.progressBar.setVisibility(android.view.View.INVISIBLE);
             return;
         }
-        viewHolder.forecastButton.setVisibility(0);
-        viewHolder.progressBar.setVisibility(4);
+        viewHolder.forecastButton.setVisibility(android.view.View.VISIBLE);
+        viewHolder.progressBar.setVisibility(android.view.View.INVISIBLE);
     }
 
     @Override // androidx.recyclerview.widget.RecyclerView.Adapter
@@ -179,8 +179,8 @@ public class TransportLocationAdapter extends RecyclerView.Adapter<TransportLoca
         }
 
         public static /* synthetic */ void lambda$new$0(ViewHolder viewHolder, View view) {
-            viewHolder.forecastButton.setVisibility(4);
-            viewHolder.progressBar.setVisibility(0);
+            viewHolder.forecastButton.setVisibility(android.view.View.INVISIBLE);
+            viewHolder.progressBar.setVisibility(android.view.View.VISIBLE);
             viewHolder.mClicks.onDownloadButtonClicked(viewHolder.vehId);
         }
 

@@ -336,13 +336,13 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
             case R.id.action_favorite /* 2131361821 */:
                 if (forecastActivity.cityDB.isFavoriteStop(forecastActivity.stop)) {
                     forecastActivity.cityDB.deleteFavoriteStop(forecastActivity.stop);
-                    Toast.makeText(forecastActivity, forecastActivity.getString(R.string.fav_stop_deleted, new Object[]{forecastActivity.stop.getName()}), 0).show();
+                    Toast.makeText(forecastActivity, forecastActivity.getString(R.string.fav_stop_deleted, new Object[]{forecastActivity.stop.getName()}), android.widget.Toast.LENGTH_SHORT).show();
                     menuItem.setIcon(Storage.getColoredDrawable(forecastActivity, R.drawable.all_staroutlined_24dp, R.color.icons));
                     menuItem.setTitle(R.string.add_to_fav);
                     break;
                 } else {
                     forecastActivity.cityDB.insertFavoriteStop(forecastActivity.stop);
-                    Toast.makeText(forecastActivity, forecastActivity.getString(R.string.fav_stop_added, new Object[]{forecastActivity.stop.getName()}), 0).show();
+                    Toast.makeText(forecastActivity, forecastActivity.getString(R.string.fav_stop_added, new Object[]{forecastActivity.stop.getName()}), android.widget.Toast.LENGTH_SHORT).show();
                     menuItem.setIcon(Storage.getColoredDrawable(forecastActivity, R.drawable.all_starfilled_24dp, R.color.favorite));
                     menuItem.setTitle(R.string.delete_from_fav);
                     break;
@@ -418,7 +418,7 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
                 forecastActivity.cityDB.unbindRoutesListFromFavoriteStop(forecastActivity.stop.getStopId(), routesList.getId());
             }
         }
-        Toast.makeText(forecastActivity, "Добавленные маршруты появятся на карте после получения следующего прогноза.", 1).show();
+        Toast.makeText(forecastActivity, "Добавленные маршруты появятся на карте после получения следующего прогноза.", android.widget.Toast.LENGTH_LONG).show();
     }
 
     private void showFilterDialog() {
@@ -454,10 +454,10 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
         }
         forecastActivity.cityDB.bindFilterToFavoriteStop(forecastActivity.stop.getStopId(), j);
         if (forecastActivity.filter != null) {
-            Toast.makeText(forecastActivity, "Фильтр " + forecastActivity.filter.getName() + " будет применён при следующем получении прогноза", 1).show();
+            Toast.makeText(forecastActivity, "Фильтр " + forecastActivity.filter.getName() + " будет применён при следующем получении прогноза", android.widget.Toast.LENGTH_LONG).show();
             return;
         }
-        Toast.makeText(forecastActivity, "Следующий полученный прогноз будет отображён без фильтрации", 1).show();
+        Toast.makeText(forecastActivity, "Следующий полученный прогноз будет отображён без фильтрации", android.widget.Toast.LENGTH_LONG).show();
     }
 
     @Override
@@ -650,7 +650,7 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
             }
         });
         this.mBottomSheetBehavior = BottomSheetBehavior.from(findViewById(R.id.bottom_sheet));
-        this.mBottomSheetBehavior.setState(5);
+        this.mBottomSheetBehavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
         this.mBottomSheetBehavior.setBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() { // from class: com.noillicedert.bus_unofficial_client.activities.ForecastActivity.1
             @Override // com.google.android.material.bottomsheet.BottomSheetBehavior.BottomSheetCallback
             public void onSlide(View view, float f) {
@@ -741,18 +741,18 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
 
     @Override // android.app.Activity
     public boolean onOptionsItemSelected(MenuItem menuItem) {
-        if (this.mBottomSheetBehavior.getState() == 5) {
+        if (this.mBottomSheetBehavior.getState() == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN) {
             finish();
         } else {
-            this.mBottomSheetBehavior.setState(5);
+            this.mBottomSheetBehavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
         }
         return super.onOptionsItemSelected(menuItem);
     }
 
     @Override // androidx.fragment.app.FragmentActivity, android.app.Activity
     public void onBackPressed() {
-        if (this.mBottomSheetBehavior.getState() != 5) {
-            this.mBottomSheetBehavior.setState(5);
+        if (this.mBottomSheetBehavior.getState() != com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN) {
+            this.mBottomSheetBehavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
         } else {
             super.onBackPressed();
         }
@@ -1075,7 +1075,7 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
             Intent intent = new Intent("android.settings.APPLICATION_DETAILS_SETTINGS",
                     Uri.parse("package:" + getPackageName()));
             intent.addCategory("android.intent.category.DEFAULT");
-            intent.setFlags(268435456);
+            intent.setFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
         } catch (Throwable ignored) {
         }
@@ -1199,14 +1199,14 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
                     }
                 }).show();
             } else if (forecastActivity.mapFragment != null) {
-                forecastActivity.mBottomSheetBehavior.setState(5);
+                forecastActivity.mBottomSheetBehavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
                 forecastActivity.mapFragment.setStopPosition(forecastActivity.stop.getCoord());
                 WamMapA11y.installStopMap(forecastActivity);
             } else {
                 forecastActivity.mapFragment = new TransportMapFragment();
                 FragmentTransaction beginTransaction = forecastActivity.getSupportFragmentManager().beginTransaction();
                 beginTransaction.replace(R.id.layout_for_map, forecastActivity.mapFragment);
-                beginTransaction.setTransition(4097);
+                beginTransaction.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN);
                 beginTransaction.commitNowAllowingStateLoss();
                 forecastActivity.mapFragment.setVehicles(forecastActivity.transportForMap);
                 forecastActivity.mapFragment.setCenter(forecastActivity.stop.getCoord());
@@ -1215,7 +1215,7 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
             }
         } else if (!str.equals("list") || forecastActivity.mBottomSheetBehavior == null) {
         } else {
-            forecastActivity.mBottomSheetBehavior.setState(5);
+            forecastActivity.mBottomSheetBehavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
         }
     }
 
@@ -1257,7 +1257,7 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
         }
         if (i == 123) {
             if (iArr[0] != 0) {
-                Toast.makeText(this, "Нет доступа к накопителю", 0).show();
+                Toast.makeText(this, "Нет доступа к накопителю", android.widget.Toast.LENGTH_SHORT).show();
                 this.tabs.setCurrentTab(0);
                 return;
             }
@@ -1289,7 +1289,7 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
                         "Следующие остановки этого рейса: " + WamTripDetails.tripTitle(transport));
             }
         }
-        this.mBottomSheetBehavior.setState(4);
+        this.mBottomSheetBehavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_COLLAPSED);
         this.mapFragment.drawRoutesCoordinates(newRoute);
         WamVehicleCardA11y.update(this);
     }
@@ -1684,42 +1684,42 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
             String expiredMessage = "Данные устарели. Нужен интернет для свежего прогноза.";
             if (this.staleExpired) {
                 // Устаревшие минуты не показываем; статус виден в баннере.
-                ForecastActivity.this.mNoTransport.setVisibility(8);
+                ForecastActivity.this.mNoTransport.setVisibility(android.view.View.GONE);
             } else if (this.noInternet && !this.fromCache) {
-                Toast.makeText(ForecastActivity.this, "Отсутствует подключение к интернету", 1).show();
-                ForecastActivity.this.mNoTransport.setVisibility(0);
+                Toast.makeText(ForecastActivity.this, "Отсутствует подключение к интернету", android.widget.Toast.LENGTH_LONG).show();
+                ForecastActivity.this.mNoTransport.setVisibility(android.view.View.VISIBLE);
                 ForecastActivity.this.mNoTransport.setText("Нет сети. Сохранённого прогноза нет. Подключитесь к интернету и обновите.");
             } else if (this.loadFailed) {
-                ForecastActivity.this.mNoTransport.setVisibility(0);
+                ForecastActivity.this.mNoTransport.setVisibility(android.view.View.VISIBLE);
                 ForecastActivity.this.mNoTransport.setText("Не удалось загрузить прогноз. Потяните список вниз, чтобы повторить.");
             } else if (arrayList.isEmpty() && !allData.isEmpty()
                     && ForecastActivity.this.directionFilter != null) {
-                ForecastActivity.this.mNoTransport.setVisibility(0);
+                ForecastActivity.this.mNoTransport.setVisibility(android.view.View.VISIBLE);
                 ForecastActivity.this.mNoTransport.setText("В выбранном направлении транспорта сейчас нет. "
                         + "Нажмите «Направление», чтобы показать все.");
             } else if (arrayList.size() == 0) {
-                ForecastActivity.this.mNoTransport.setVisibility(0);
+                ForecastActivity.this.mNoTransport.setVisibility(android.view.View.VISIBLE);
                 ForecastActivity.this.mNoTransport.setText(this.fromCache
                         ? "Нет сети. В сохранённом прогнозе транспорта нет."
                         : ForecastActivity.this.getString(R.string.no_transport_message, new Object[]{ForecastActivity.this.cityConfig.getUrl()}));
             } else if (this.fromCache) {
                 // Статус выводится отдельной строкой над списком, чтобы его
                 // было легко найти и чтобы он не перекрывал элементы прогноза.
-                ForecastActivity.this.mNoTransport.setVisibility(8);
+                ForecastActivity.this.mNoTransport.setVisibility(android.view.View.GONE);
             } else {
-                ForecastActivity.this.mNoTransport.setVisibility(8);
+                ForecastActivity.this.mNoTransport.setVisibility(android.view.View.GONE);
             }
             if (this.staleExpired) {
                 ForecastActivity.this.mOfflineBanner.setText(expiredMessage);
-                ForecastActivity.this.mOfflineBanner.setVisibility(0);
+                ForecastActivity.this.mOfflineBanner.setVisibility(android.view.View.VISIBLE);
             } else if (this.fromCache) {
                 ForecastActivity.this.mOfflineBanner.setText(staleMessage);
-                ForecastActivity.this.mOfflineBanner.setVisibility(0);
+                ForecastActivity.this.mOfflineBanner.setVisibility(android.view.View.VISIBLE);
             } else if (this.noInternet) {
                 ForecastActivity.this.mOfflineBanner.setText("Нет сети. Сохранённого прогноза нет");
-                ForecastActivity.this.mOfflineBanner.setVisibility(0);
+                ForecastActivity.this.mOfflineBanner.setVisibility(android.view.View.VISIBLE);
             } else {
-                ForecastActivity.this.mOfflineBanner.setVisibility(8);
+                ForecastActivity.this.mOfflineBanner.setVisibility(android.view.View.GONE);
             }
             if (ForecastActivity.this.mAdapter == null) {
                 ForecastActivity.this.mAdapter = new ForecastListAdapter(arrayList, new ForecastListAdapter.ViewHolder.RecyclerItemClicks() { // from class: com.noillicedert.bus_unofficial_client.activities.-$$Lambda$ForecastActivity$GetVehicles$_3Tj7JvDzdTGu1PlobLfNi5m1QY
@@ -1797,7 +1797,7 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
                 ForecastActivity.this.mapFragment.clearRoutesCoordinates();
                 ForecastActivity.this.mapFragment.clearVehicles();
                 ForecastActivity.this.mapFragment.setVehicles(ForecastActivity.this.transportForMap);
-                ForecastActivity.this.mBottomSheetBehavior.setState(5);
+                ForecastActivity.this.mBottomSheetBehavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
                 ForecastActivity.this.mapFragment.setStopPosition(ForecastActivity.this.stop.getCoord());
             }
             ForecastActivity.this.getVehiclesTask = null;

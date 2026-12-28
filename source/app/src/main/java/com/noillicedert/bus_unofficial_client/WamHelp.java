@@ -72,7 +72,7 @@ public final class WamHelp {
         try {
             float f = activity.getResources().getDisplayMetrics().density;
             LinearLayout linearLayout2 = new LinearLayout(activity);
-            linearLayout2.setOrientation(1);
+            linearLayout2.setOrientation(android.widget.LinearLayout.VERTICAL);
             int i = (int) ((24.0f * f) + 0.5f);
             linearLayout2.setPadding(i, i, i, i);
             int sectionIndex = 0;

@@ -53,7 +53,7 @@ public class TestStopFindActivity extends WamLowVisionActivity implements Transp
         this.fragment.setCenter(new GeoPoint(cityInfo.getLat(), cityInfo.getLng()));
         FragmentTransaction beginTransaction = getSupportFragmentManager().beginTransaction();
         beginTransaction.replace(R.id.layout_for_map, this.fragment);
-        beginTransaction.setTransition(4097);
+        beginTransaction.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN);
         beginTransaction.commit();
         this.stops = this.cityDB.getAllStations();
         this.edit = (EditText) findViewById(R.id.editText2);

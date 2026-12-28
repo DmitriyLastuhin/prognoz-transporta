@@ -264,8 +264,8 @@ public class TransportLocationFragment extends Fragment implements TransportLoca
         if (transportLocationArray == null || transportLocationArray.size() == 0) {
             showMessage(R.string.transport_location_empty_result);
         } else {
-            this.recyclerView.setVisibility(0);
-            this.noTransport.setVisibility(8);
+            this.recyclerView.setVisibility(android.view.View.VISIBLE);
+            this.noTransport.setVisibility(android.view.View.GONE);
             if (this.adapter == null) {
                 this.adapter = new TransportLocationAdapter(transportLocationArray, this);
                 this.recyclerView.setAdapter(this.adapter);
@@ -317,10 +317,10 @@ public class TransportLocationFragment extends Fragment implements TransportLoca
             textView.setText(str);
             TextView textView2 = this.noTransport;
             if (textView2 != null) {
-                textView2.setVisibility(0);
+                textView2.setVisibility(android.view.View.VISIBLE);
                 RecyclerView recyclerView = this.recyclerView;
                 if (recyclerView != null) {
-                    recyclerView.setVisibility(4);
+                    recyclerView.setVisibility(android.view.View.INVISIBLE);
                 }
             }
         }
@@ -487,7 +487,7 @@ public class TransportLocationFragment extends Fragment implements TransportLoca
                     }
                 });
             }
-            this.mChips.setVisibility(this.vehicleNumbers.hasVehiclesForForecast() ? 0 : 8);
+            this.mChips.setVisibility(this.vehicleNumbers.hasVehiclesForForecast() ? android.view.View.VISIBLE : android.view.View.GONE);
             View view = getView();
             wamLabelNearby(view);
             wamMiddle(view);
@@ -503,7 +503,7 @@ public class TransportLocationFragment extends Fragment implements TransportLoca
         } else {
             transportLocationFragment.vehicleNumbers.deleteIdFromForecast(vehicleNum.id);
         }
-        transportLocationFragment.mChips.setVisibility(transportLocationFragment.vehicleNumbers.hasVehiclesForForecast() ? 0 : 8);
+        transportLocationFragment.mChips.setVisibility(transportLocationFragment.vehicleNumbers.hasVehiclesForForecast() ? android.view.View.VISIBLE : android.view.View.GONE);
         transportLocationFragment.disableRefresh();
         transportLocationFragment.loadTransport(transportLocationFragment.route, transportLocationFragment.cityConfig);
     }

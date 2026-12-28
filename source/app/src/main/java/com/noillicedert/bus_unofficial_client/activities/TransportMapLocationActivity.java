@@ -152,7 +152,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
         Toolbar toolbar = (Toolbar) findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
         this.mBottomSheetBehavior = BottomSheetBehavior.from(this.bottomView);
-        this.mBottomSheetBehavior.setState(5);
+        this.mBottomSheetBehavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
         this.mBottomSheetBehavior.setBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() { // from class: com.noillicedert.bus_unofficial_client.activities.TransportMapLocationActivity.1
             @Override // com.google.android.material.bottomsheet.BottomSheetBehavior.BottomSheetCallback
             public void onSlide(View view, float f) {
@@ -285,14 +285,14 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
         this.zoomIn.hide();
         this.zoomOut.hide();
         this.fabLocation.hide();
-        this.noRoutesTV.setVisibility(0);
+        this.noRoutesTV.setVisibility(android.view.View.VISIBLE);
     }
 
     @Override // androidx.fragment.app.FragmentActivity, android.app.Activity, androidx.core.app.ActivityCompat.OnRequestPermissionsResultCallback
     public void onRequestPermissionsResult(int i, String[] strArr, int[] iArr) {
         if (i == 123) {
             if (iArr[0] != 0) {
-                Toast.makeText(this, "Нет доступа к накопителю", 0).show();
+                Toast.makeText(this, "Нет доступа к накопителю", android.widget.Toast.LENGTH_SHORT).show();
                 return;
             }
             Intent intent = getIntent();
@@ -386,18 +386,18 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
 
     @Override // android.app.Activity
     public boolean onOptionsItemSelected(MenuItem menuItem) {
-        if (this.mBottomSheetBehavior.getState() == 5) {
+        if (this.mBottomSheetBehavior.getState() == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN) {
             finish();
         } else {
-            this.mBottomSheetBehavior.setState(5);
+            this.mBottomSheetBehavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
         }
         return super.onOptionsItemSelected(menuItem);
     }
 
     @Override // androidx.fragment.app.FragmentActivity, android.app.Activity
     public void onBackPressed() {
-        if (this.mBottomSheetBehavior.getState() != 5) {
-            this.mBottomSheetBehavior.setState(5);
+        if (this.mBottomSheetBehavior.getState() != com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN) {
+            this.mBottomSheetBehavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
         } else {
             super.onBackPressed();
         }
@@ -415,7 +415,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
         TextView textView = this.rLast;
         textView.setText(transportMarkerInfo.minutesLast() + " мин. назад");
         this.mBottomSheetBehavior.setPeekHeight((int) getCardHeight());
-        this.mBottomSheetBehavior.setState(4);
+        this.mBottomSheetBehavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_COLLAPSED);
         this.selectedVehicle = transportMarkerInfo;
         this.selectedVehicleRoute = newRoute;
         if (this.routeStopsButton != null) {
@@ -473,7 +473,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
                 if (transportMapLocationActivity.loadMarkersTask != null) {
                     return;
                 }
-                Toast.makeText(transportMapLocationActivity.getBaseContext(), "Загрузка данных", 0).show();
+                Toast.makeText(transportMapLocationActivity.getBaseContext(), "Загрузка данных", android.widget.Toast.LENGTH_SHORT).show();
                 transportMapLocationActivity.loadMarkersTask = transportMapLocationActivity.new LoadTransportMarkers();
                 transportMapLocationActivity.loadMarkersTask.execute(arrayList);
             } catch (Exception e) {
@@ -615,7 +615,7 @@ Location lastLocation = LocationServices.FusedLocationApi.getLastLocation(this.m
                         TransportMapLocationActivity.this.current = new TransportMapFragment();
                         FragmentTransaction beginTransaction = TransportMapLocationActivity.this.getSupportFragmentManager().beginTransaction();
                         beginTransaction.replace(R.id.map_holder, TransportMapLocationActivity.this.current);
-                        beginTransaction.setTransition(4097);
+                        beginTransaction.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN);
                         beginTransaction.commit();
                         TransportMapLocationActivity.this.current.setCenter(geoPoint);
                         if (d != 0.0d) {
@@ -627,7 +627,7 @@ Location lastLocation = LocationServices.FusedLocationApi.getLastLocation(this.m
                     TransportMapLocationActivity.this.current.updateMarkerLocationWithAnimation(arrayList);
                 }
             } else {
-                Toast.makeText(TransportMapLocationActivity.this, "Отсутствует подключение к интернету", 1).show();
+                Toast.makeText(TransportMapLocationActivity.this, "Отсутствует подключение к интернету", android.widget.Toast.LENGTH_LONG).show();
             }
             TransportMapLocationActivity.this.loadMarkersTask = null;
         }
@@ -680,7 +680,7 @@ Location lastLocation = LocationServices.FusedLocationApi.getLastLocation(this.m
     private void updateFabInNavigationBarSpace() {
         float offset = 0.0f;
         if (this.mBottomSheetBehavior != null
-                && this.mBottomSheetBehavior.getState() == 5) {
+                && this.mBottomSheetBehavior.getState() == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN) {
             offset = -this.navBottomInset;
         }
         if (this.fabLocation != null) {
@@ -695,7 +695,7 @@ Location lastLocation = LocationServices.FusedLocationApi.getLastLocation(this.m
     }
 
     private float getPixelsFromDp(int i) {
-        return TypedValue.applyDimension(1, i, getResources().getDisplayMetrics());
+        return TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_DIP, i, getResources().getDisplayMetrics());
     }
 
 }

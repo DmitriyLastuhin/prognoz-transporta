@@ -61,7 +61,7 @@ public final class WamUpdater {
         try {
             Intent launchIntentForPackage = context.getPackageManager().getLaunchIntentForPackage(context.getPackageName());
             if (launchIntentForPackage != null) {
-                launchIntentForPackage.addFlags(268435456);
+                launchIntentForPackage.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
                 context.startActivity(launchIntentForPackage);
             }
         } catch (Throwable th) {
@@ -429,7 +429,7 @@ public final class WamUpdater {
             @Override // java.lang.Runnable
             public void run() {
                 try {
-                    Toast.makeText(context, str, 1).show();
+                    Toast.makeText(context, str, android.widget.Toast.LENGTH_LONG).show();
                     WamUpdater.announce(str);
                 } catch (Throwable th) {
                 }

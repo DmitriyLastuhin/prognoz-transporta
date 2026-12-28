@@ -51,7 +51,7 @@ public class TransportLocationActivity extends WamLowVisionActivity implements T
         TabLayout tabLayout = (TabLayout) findViewById(R.id.tabs);
         tabLayout.setupWithViewPager(this.mViewPager);
         tabLayout.setTabGravity(0);
-        tabLayout.setTabMode(0);
+        tabLayout.setTabMode(com.google.android.material.tabs.TabLayout.MODE_SCROLLABLE);
         ActionBar supportActionBar = getSupportActionBar();
         try {
             str = Storage.getRouteLongName(this, route);

@@ -155,8 +155,8 @@ public class TransportRoutesActivity extends WamLowVisionActivity {
     }
 
     public static /* synthetic */ void lambda$fetchStops$2(TransportRoutesActivity transportRoutesActivity, ArrayList arrayList) throws Exception {
-        transportRoutesActivity.findViewById(R.id.sliding_tabs).setVisibility(0);
-        transportRoutesActivity.findViewById(R.id.progressBar).setVisibility(8);
+        transportRoutesActivity.findViewById(R.id.sliding_tabs).setVisibility(android.view.View.VISIBLE);
+        transportRoutesActivity.findViewById(R.id.progressBar).setVisibility(android.view.View.GONE);
         ViewPager viewPager = (ViewPager) transportRoutesActivity.findViewById(R.id.view_pager);
         int size = arrayList.size();
         OurViewPagerAdapter ourViewPagerAdapter = new OurViewPagerAdapter(transportRoutesActivity.getSupportFragmentManager());
@@ -169,7 +169,7 @@ public class TransportRoutesActivity extends WamLowVisionActivity {
         TabLayout tabLayout = (TabLayout) transportRoutesActivity.findViewById(R.id.sliding_tabs);
         tabLayout.setupWithViewPager(viewPager);
         tabLayout.setTabGravity(0);
-        tabLayout.setTabMode(0);
+        tabLayout.setTabMode(com.google.android.material.tabs.TabLayout.MODE_SCROLLABLE);
         tabLayout.announceForAccessibility(size != 0 ? "Маршруты загружены" : "Маршрутов не найдено");
     }
 

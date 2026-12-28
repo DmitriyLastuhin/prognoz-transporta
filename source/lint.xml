@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!-- local.properties не входит в репозиторий и создаётся на конкретном
+         компьютере. Его путь к SDK не является частью приложения. -->
+    <issue id="PropertyEscape">
+        <ignore path="local.properties" />
+    </issue>
+</lint>

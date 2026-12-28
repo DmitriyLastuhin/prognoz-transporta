@@ -66,7 +66,7 @@ public final class WamMiddleA11y {
         if (view != null) {
             try {
                 View findViewById = view.findViewById(R.id.no_transport);
-                if ((findViewById != null && findViewById.getVisibility() == 0) || (contentDescription = view.getContentDescription()) == null || (trim = trim(contentDescription.toString())) == null || trim.equals(sLastText)) {
+                if ((findViewById != null && findViewById.getVisibility() == android.view.View.VISIBLE) || (contentDescription = view.getContentDescription()) == null || (trim = trim(contentDescription.toString())) == null || trim.equals(sLastText)) {
                     return;
                 }
                 sLastText = trim;
@@ -166,7 +166,7 @@ public final class WamMiddleA11y {
                         kindOf = kindOf + ", некоторые номера сгенерированы автоматически";
                     }
                 } else {
-                    if (view3 != null && view3.getVisibility() == 0) {
+                    if (view3 != null && view3.getVisibility() == android.view.View.VISIBLE) {
                         ViewGroup viewGroup2 = (ViewGroup) view3;
                         int childCount2 = viewGroup2.getChildCount();
                         for (int i4 = 0; i4 < childCount2; i4++) {
@@ -177,7 +177,7 @@ public final class WamMiddleA11y {
                             }
                         }
                     }
-                    if (view2 != null && view2.getVisibility() == 0 && (trim = trim(textOf(view2))) != null) {
+                    if (view2 != null && view2.getVisibility() == android.view.View.VISIBLE && (trim = trim(textOf(view2))) != null) {
                         kindOf = kindOf + ". " + trim;
                     }
                 }
@@ -187,7 +187,7 @@ public final class WamMiddleA11y {
                 if (view2 == null || i2 <= 0 || trim(textOf(view2)) == null) {
                     return;
                 }
-                view2.setVisibility(8);
+                view2.setVisibility(android.view.View.GONE);
             } catch (Throwable th) {
             }
         }

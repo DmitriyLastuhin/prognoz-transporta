@@ -144,7 +144,7 @@ public final class WamMapA11y {
     }
 
     private static int dp(Activity activity, int i) {
-        return (int) TypedValue.applyDimension(1, i, activity.getResources().getDisplayMetrics());
+        return (int) TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_DIP, i, activity.getResources().getDisplayMetrics());
     }
 
     private static int actionBarSize(Activity activity) {
@@ -294,7 +294,7 @@ public final class WamMapA11y {
         int i4 = 0;
         List<Object> loadStops = loadStops(activity);
         if (loadStops == null || loadStops.isEmpty()) {
-            Toast.makeText(activity, "Остановки ещё загружаются. Попробуйте ещё раз через пару секунд.", 0).show();
+            Toast.makeText(activity, "Остановки ещё загружаются. Попробуйте ещё раз через пару секунд.", android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
         ArrayList arrayList = new ArrayList(loadStops.size());
@@ -339,7 +339,7 @@ public final class WamMapA11y {
             }
         }
         if (arrayList.isEmpty()) {
-            Toast.makeText(activity, "В этом городе пока нет остановок.", 0).show();
+            Toast.makeText(activity, "В этом городе пока нет остановок.", android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
         final Collator collator = Collator.getInstance(new Locale("ru", "RU"));
@@ -359,7 +359,7 @@ public final class WamMapA11y {
 
     private static void openDialog(final Activity activity) {
         LinearLayout linearLayout = new LinearLayout(activity);
-        linearLayout.setOrientation(1);
+        linearLayout.setOrientation(android.widget.LinearLayout.VERTICAL);
         linearLayout.setPadding(dp(activity, 16), dp(activity, 4), dp(activity, 16), 0);
         search = new EditText(activity);
         search.setSingleLine(true);
@@ -504,7 +504,7 @@ public final class WamMapA11y {
             arrayList2.add(label(arrayList.get(i2)));
         }
         if (listView != null) {
-            listView.setAdapter((ListAdapter) new ArrayAdapter(activity, 17367043, arrayList2));
+            listView.setAdapter((ListAdapter) new ArrayAdapter(activity, android.R.layout.simple_list_item_1, arrayList2));
             listView.setOnItemClickListener(new AdapterView.OnItemClickListener() { // from class: com.noillicedert.bus_unofficial_client.WamMapA11y.6
                 @Override // android.widget.AdapterView.OnItemClickListener
                 public void onItemClick(AdapterView<?> adapterView, View view, int i3, long j) {
@@ -633,7 +633,7 @@ public final class WamMapA11y {
         List<Object> loadRoutes = loadRoutes(activity);
         int i2 = 0;
         if (loadRoutes == null || loadRoutes.isEmpty()) {
-            Toast.makeText(activity, "Маршруты ещё загружаются. Попробуйте ещё раз через пару секунд.", 0).show();
+            Toast.makeText(activity, "Маршруты ещё загружаются. Попробуйте ещё раз через пару секунд.", android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
         final ArrayList arrayList = new ArrayList();
@@ -734,14 +734,14 @@ public final class WamMapA11y {
                             if (WamMapA11y.status != null) {
                                 WamMapA11y.updateStatus();
                             }
-                            Toast.makeText(activity, "Не удалось загрузить маршрут. Попробуйте ещё раз.", 0).show();
+                            Toast.makeText(activity, "Не удалось загрузить маршрут. Попробуйте ещё раз.", android.widget.Toast.LENGTH_SHORT).show();
                             return;
                         }
                         Set unused = WamMapA11y.routeKeys = stopsOnRoute;
                         String unused2 = WamMapA11y.routeLabel = str;
                         WamMapA11y.rebuild(activity);
                         if (stopsOnRoute.isEmpty()) {
-                            Toast.makeText(activity, "Около этого маршрута остановки не нашлись.", 0).show();
+                            Toast.makeText(activity, "Около этого маршрута остановки не нашлись.", android.widget.Toast.LENGTH_SHORT).show();
                         }
                     }
                 });
@@ -1092,7 +1092,7 @@ public final class WamMapA11y {
     public static void showVehicles(Activity activity) {
         ArrayList<Object> loadVehicles = loadVehicles(activity);
         if (loadVehicles.isEmpty()) {
-            Toast.makeText(activity, "На карте сейчас нет машин. Прогноз обновляется автоматически — попробуйте через пару минут.", 1).show();
+            Toast.makeText(activity, "На карте сейчас нет машин. Прогноз обновляется автоматически — попробуйте через пару минут.", android.widget.Toast.LENGTH_LONG).show();
         } else {
             openVehiclesDialog(activity, loadVehicles);
         }
@@ -1101,7 +1101,7 @@ public final class WamMapA11y {
     private static void openVehiclesDialog(final Activity activity, ArrayList<Object> arrayList) {
         vehiclesShown = arrayList;
         LinearLayout linearLayout = new LinearLayout(activity);
-        linearLayout.setOrientation(1);
+        linearLayout.setOrientation(android.widget.LinearLayout.VERTICAL);
         linearLayout.setPadding(dp(activity, 16), dp(activity, 8), dp(activity, 16), 0);
         vehiclesStatus = new TextView(activity);
         vehiclesStatus.setTextSize(14.0f);
@@ -1143,7 +1143,7 @@ public final class WamMapA11y {
             arrayList.add(vehicleLabel(vehiclesShown.get(i)));
         }
         if (vehiclesList != null) {
-            vehiclesList.setAdapter((ListAdapter) new ArrayAdapter(activity, 17367043, arrayList));
+            vehiclesList.setAdapter((ListAdapter) new ArrayAdapter(activity, android.R.layout.simple_list_item_1, arrayList));
             vehiclesList.setOnItemClickListener(new AdapterView.OnItemClickListener() { // from class: com.noillicedert.bus_unofficial_client.WamMapA11y.14
                 @Override // android.widget.AdapterView.OnItemClickListener
                 public void onItemClick(AdapterView<?> adapterView, View view, int i2, long j) {

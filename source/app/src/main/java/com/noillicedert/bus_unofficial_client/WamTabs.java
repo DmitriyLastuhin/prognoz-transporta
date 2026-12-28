@@ -82,7 +82,7 @@ public final class WamTabs {
             return;
         }
         try {
-            if ((viewGroup = (ViewGroup) activity.findViewById(16908290)) != null && viewGroup.getChildCount() != 0) {
+            if ((viewGroup = (ViewGroup) activity.findViewById(android.R.id.content)) != null && viewGroup.getChildCount() != 0) {
                 if (TAG_BAR.equals(viewGroup.getChildAt(0).getTag())) {
                     sync(activity);
                     return;
@@ -94,7 +94,7 @@ public final class WamTabs {
                     frameLayout.addView(childAt);
                 }
                 LinearLayout linearLayout = new LinearLayout(activity);
-                linearLayout.setOrientation(1);
+                linearLayout.setOrientation(android.widget.LinearLayout.VERTICAL);
                 linearLayout.setTag(TAG_BAR);
                 try {
                     linearLayout.setFitsSystemWindows(true);
@@ -125,14 +125,14 @@ public final class WamTabs {
         boolean lowVision = WamLowVision.isEnabled(activity);
         int height = barHeight(activity);
         LinearLayout linearLayout = new LinearLayout(activity);
-        linearLayout.setOrientation(1);
+        linearLayout.setOrientation(android.widget.LinearLayout.VERTICAL);
         linearLayout.setBackgroundColor(lowVision ? WamLowVision.BLACK : color(activity, "primary", -6543440));
         linearLayout.setMinimumHeight(dp(activity, height));
         View view = new View(activity);
         view.setBackgroundColor(lowVision ? WamLowVision.WHITE : 855638016);
         linearLayout.addView(view, new LinearLayout.LayoutParams(-1, Math.max(1, dp(activity, 1))));
         LinearLayout linearLayout2 = new LinearLayout(activity);
-        linearLayout2.setOrientation(0);
+        linearLayout2.setOrientation(android.widget.LinearLayout.HORIZONTAL);
         linearLayout2.setGravity(16);
         linearLayout2.setMinimumHeight(dp(activity, Math.max(48, height - 1)));
         linearLayout.addView(linearLayout2, new LinearLayout.LayoutParams(
@@ -161,7 +161,7 @@ public final class WamTabs {
                 ? "Открыть ближайшие остановки"
                 : "Открыть избранные остановки";
         LinearLayout linearLayout = new LinearLayout(activity);
-        linearLayout.setOrientation(1);
+        linearLayout.setOrientation(android.widget.LinearLayout.VERTICAL);
         linearLayout.setGravity(17);
         linearLayout.setClickable(true);
         linearLayout.setFocusable(true);
@@ -291,7 +291,7 @@ public final class WamTabs {
         Intent intent = new Intent();
         intent.setClassName(activity, "com.noillicedert.bus_unofficial_client.activities.HomeActivity");
         intent.putExtra(EXTRA_TAB, i);
-        intent.addFlags(603979776);
+        intent.addFlags((android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP | android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP));
         activity.startActivity(intent);
     }
 
@@ -351,7 +351,7 @@ public final class WamTabs {
             return;
         }
         try {
-            ViewGroup viewGroup = (ViewGroup) activity.findViewById(16908290);
+            ViewGroup viewGroup = (ViewGroup) activity.findViewById(android.R.id.content);
             if (viewGroup != null && viewGroup.getChildCount() != 0) {
                 View childAt = viewGroup.getChildAt(0);
                 if (!TAG_BAR.equals(childAt.getTag())) {

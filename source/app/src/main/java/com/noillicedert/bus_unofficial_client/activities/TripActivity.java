@@ -242,7 +242,7 @@ public class TripActivity extends WamLowVisionActivity {
             Intent intent = new Intent("android.settings.APPLICATION_DETAILS_SETTINGS",
                     Uri.parse("package:" + getPackageName()));
             intent.addCategory("android.intent.category.DEFAULT");
-            intent.setFlags(268435456);
+            intent.setFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
         } catch (Throwable ignored) {
         }

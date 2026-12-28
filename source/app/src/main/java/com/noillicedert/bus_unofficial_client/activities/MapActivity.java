@@ -136,7 +136,7 @@ public final class MapActivity extends WamLowVisionActivity implements GoogleApi
             if (bottomSheetBehavior == null) {
                 Intrinsics.throwUninitializedPropertyAccessException("mBottomSheetBehavior");
             }
-            bottomSheetBehavior.setState(4);
+            bottomSheetBehavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_COLLAPSED);
             ImageView imageView = this.sFavorite;
             if (imageView == null) {
                 Intrinsics.throwUninitializedPropertyAccessException("sFavorite");
@@ -326,7 +326,7 @@ public final class MapActivity extends WamLowVisionActivity implements GoogleApi
         }
         WamInsets.padBottom(relativeLayout);
         BottomSheetBehavior<?> from = BottomSheetBehavior.from(relativeLayout);
-        from.setState(5);
+        from.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
         from.setBottomSheetCallback(new BottomSheetBehavior.BottomSheetCallback() { // from class: com.noillicedert.bus_unofficial_client.activities.MapActivity$onCreate$$inlined$apply$lambda$3
             @Override // com.google.android.material.bottomsheet.BottomSheetBehavior.BottomSheetCallback
             public void onSlide(View bottomSheet, float f) {
@@ -414,14 +414,14 @@ public final class MapActivity extends WamLowVisionActivity implements GoogleApi
         if (bottomSheetBehavior == null) {
             Intrinsics.throwUninitializedPropertyAccessException("mBottomSheetBehavior");
         }
-        if (bottomSheetBehavior.getState() == 5) {
+        if (bottomSheetBehavior.getState() == com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN) {
             finish();
         } else {
             BottomSheetBehavior<?> bottomSheetBehavior2 = this.mBottomSheetBehavior;
             if (bottomSheetBehavior2 == null) {
                 Intrinsics.throwUninitializedPropertyAccessException("mBottomSheetBehavior");
             }
-            bottomSheetBehavior2.setState(5);
+            bottomSheetBehavior2.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
         }
         return super.onOptionsItemSelected(item);
     }
@@ -432,12 +432,12 @@ public final class MapActivity extends WamLowVisionActivity implements GoogleApi
         if (bottomSheetBehavior == null) {
             Intrinsics.throwUninitializedPropertyAccessException("mBottomSheetBehavior");
         }
-        if (bottomSheetBehavior.getState() != 5) {
+        if (bottomSheetBehavior.getState() != com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN) {
             BottomSheetBehavior<?> bottomSheetBehavior2 = this.mBottomSheetBehavior;
             if (bottomSheetBehavior2 == null) {
                 Intrinsics.throwUninitializedPropertyAccessException("mBottomSheetBehavior");
             }
-            bottomSheetBehavior2.setState(5);
+            bottomSheetBehavior2.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
             return;
         }
         super.onBackPressed();
@@ -491,11 +491,11 @@ public final class MapActivity extends WamLowVisionActivity implements GoogleApi
                         z = MapActivity.this.mClusterAddNeeded;
                         if (z) {
                             MapActivity.access$getMapFragment$p(MapActivity.this).addClusteredStops(MapActivity.access$getMapModel$p(MapActivity.this).getStops());
-                            MapActivity.access$getFrameLayout$p(MapActivity.this).setVisibility(0);
+                            MapActivity.access$getFrameLayout$p(MapActivity.this).setVisibility(android.view.View.VISIBLE);
                             MapActivity.access$getFabIn$p(MapActivity.this).show();
                             MapActivity.access$getFabOut$p(MapActivity.this).show();
                             MapActivity.access$getFabLocation$p(MapActivity.this).show();
-                            MapActivity.access$getMProgress$p(MapActivity.this).setVisibility(8);
+                            MapActivity.access$getMProgress$p(MapActivity.this).setVisibility(android.view.View.GONE);
                             MapActivity.this.mClusterAddNeeded = false;
                         }
                     }
@@ -511,7 +511,7 @@ public final class MapActivity extends WamLowVisionActivity implements GoogleApi
         switch (i) {
             case 123:
                 if (grantResults[0] != 0) {
-                    Toast.makeText(this, "Нет доступа к накопителю", 0).show();
+                    Toast.makeText(this, "Нет доступа к накопителю", android.widget.Toast.LENGTH_SHORT).show();
                     return;
                 }
                 Intent intent = getIntent();
@@ -520,7 +520,7 @@ public final class MapActivity extends WamLowVisionActivity implements GoogleApi
                 return;
             case 124:
                 if (!WamPermissions.hasLocation(this)) {
-                    Toast.makeText(this, "Нет доступа к местоположению", 0).show();
+                    Toast.makeText(this, "Нет доступа к местоположению", android.widget.Toast.LENGTH_SHORT).show();
                     return;
                 }
                 getLocationButtonListener().onClick(null);
@@ -574,7 +574,7 @@ Location lastLocation = LocationServices.FusedLocationApi.getLastLocation(this.m
         if (bottomSheetBehavior == null) {
             Intrinsics.throwUninitializedPropertyAccessException("mBottomSheetBehavior");
         }
-        bottomSheetBehavior.setState(4);
+        bottomSheetBehavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_COLLAPSED);
         CityDatabaseHelper cityDatabaseHelper = this.cityDB;
         if (cityDatabaseHelper == null) {
             Intrinsics.throwUninitializedPropertyAccessException("cityDB");

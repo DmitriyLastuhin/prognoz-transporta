@@ -55,12 +55,12 @@ public class GlobalDatabaseHelper extends SQLiteOpenHelper {
         try {
             if (rawQuery.getCount() > 0) {
                 rawQuery.moveToFirst();
-                NewCity newCity2 = new NewCity(rawQuery.getString(rawQuery.getColumnIndex("id")), rawQuery.getString(rawQuery.getColumnIndex("name")), "", rawQuery.getInt(rawQuery.getColumnIndex("lat")), rawQuery.getInt(rawQuery.getColumnIndex("lng")));
+                NewCity newCity2 = new NewCity(rawQuery.getString(rawQuery.getColumnIndexOrThrow("id")), rawQuery.getString(rawQuery.getColumnIndexOrThrow("name")), "", rawQuery.getInt(rawQuery.getColumnIndexOrThrow("lat")), rawQuery.getInt(rawQuery.getColumnIndexOrThrow("lng")));
                 if (rawQuery.getColumnIndex("mobile") != 1) {
                     z = false;
                 }
                 newCity2.setHasMobile(z);
-                newCity2.setUrl(rawQuery.getString(rawQuery.getColumnIndex("url")), rawQuery.getString(rawQuery.getColumnIndex("info")).contains("secure"));
+                newCity2.setUrl(rawQuery.getString(rawQuery.getColumnIndexOrThrow("url")), rawQuery.getString(rawQuery.getColumnIndexOrThrow("info")).contains("secure"));
                 newCity = newCity2;
             }
             if (rawQuery != null) {
@@ -142,7 +142,7 @@ public class GlobalDatabaseHelper extends SQLiteOpenHelper {
 
     public String getCityIdByName(String str) {
         Cursor rawQuery = getReadableDatabase().rawQuery("SELECT id FROM cities WHERE name=?", new String[]{str});
-        String string = rawQuery.moveToFirst() ? rawQuery.getString(rawQuery.getColumnIndex("id")) : null;
+        String string = rawQuery.moveToFirst() ? rawQuery.getString(rawQuery.getColumnIndexOrThrow("id")) : null;
         rawQuery.close();
         return string;
     }

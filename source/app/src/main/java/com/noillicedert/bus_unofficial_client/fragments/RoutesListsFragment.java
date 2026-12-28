@@ -127,14 +127,14 @@ public final class RoutesListsFragment extends Fragment implements RoutesListsAd
                         if (routesListsAdapter == null) {
                             RoutesListsFragment.this.mAdapter = new RoutesListsAdapter(RoutesListsFragment.access$getMLists$p(RoutesListsFragment.this), RoutesListsFragment.this);
                             RoutesListsFragment.access$getMRecycler$p(RoutesListsFragment.this).setAdapter(RoutesListsFragment.access$getMAdapter$p(RoutesListsFragment.this));
-                            RoutesListsFragment.access$getMProgress$p(RoutesListsFragment.this).setVisibility(8);
+                            RoutesListsFragment.access$getMProgress$p(RoutesListsFragment.this).setVisibility(android.view.View.GONE);
                         }
                         if (RoutesListsFragment.access$getMLists$p(RoutesListsFragment.this).size() == 0) {
-                            RoutesListsFragment.access$getNoLists$p(RoutesListsFragment.this).setVisibility(0);
-                            RoutesListsFragment.access$getMRecycler$p(RoutesListsFragment.this).setVisibility(8);
+                            RoutesListsFragment.access$getNoLists$p(RoutesListsFragment.this).setVisibility(android.view.View.VISIBLE);
+                            RoutesListsFragment.access$getMRecycler$p(RoutesListsFragment.this).setVisibility(android.view.View.GONE);
                         } else {
-                            RoutesListsFragment.access$getNoLists$p(RoutesListsFragment.this).setVisibility(8);
-                            RoutesListsFragment.access$getMRecycler$p(RoutesListsFragment.this).setVisibility(0);
+                            RoutesListsFragment.access$getNoLists$p(RoutesListsFragment.this).setVisibility(android.view.View.GONE);
+                            RoutesListsFragment.access$getMRecycler$p(RoutesListsFragment.this).setVisibility(android.view.View.VISIBLE);
                         }
                         RoutesListsFragment.access$getMAdapter$p(RoutesListsFragment.this).setDataset(RoutesListsFragment.access$getMLists$p(RoutesListsFragment.this));
                     }
@@ -187,7 +187,7 @@ public final class RoutesListsFragment extends Fragment implements RoutesListsAd
             if (!cityDatabaseHelper.isRoutesListEmpty(routesList.getId())) {
                 TransportRoutesActivity.startRoutesList(context, routesList.getId());
             } else {
-                Toast.makeText(context, (int) R.string.empty_routes_list, 0).show();
+                Toast.makeText(context, (int) R.string.empty_routes_list, android.widget.Toast.LENGTH_SHORT).show();
             }
         }
     }

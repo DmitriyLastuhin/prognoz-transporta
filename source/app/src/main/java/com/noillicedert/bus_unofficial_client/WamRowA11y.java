@@ -37,7 +37,7 @@ public final class WamRowA11y {
             StringBuilder sb = new StringBuilder();
             add(sb, textOf(textView));
             add(sb, textOf(textView2));
-            if (findViewById2 == null || findViewById2.getVisibility() == 0) {
+            if (findViewById2 == null || findViewById2.getVisibility() == android.view.View.VISIBLE) {
                 String[] lines = lines(textOf(textView3));
                 String[] lines2 = lines(textOf(textView4));
                 for (int i = 0; i < lines.length; i++) {
@@ -55,7 +55,7 @@ public final class WamRowA11y {
                     }
                 }
             }
-            if (findViewById3 != null && findViewById3.getVisibility() == 0) {
+            if (findViewById3 != null && findViewById3.getVisibility() == android.view.View.VISIBLE) {
                 add(sb, "Загрузка");
             }
             String sb2 = sb.length() != 0 ? sb.toString() : null;

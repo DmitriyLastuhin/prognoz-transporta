@@ -154,14 +154,14 @@ public final class WamInstaller {
 
     static void openDownloads(Context context) {
         Intent intent = new Intent("android.intent.action.VIEW_DOWNLOADS");
-        intent.addFlags(268435456);
+        intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
         tryOpen(context, intent, new String[]{"com.sec.android.app.myfiles", "com.google.android.apps.nbu.files", "com.android.documentsui", "com.google.android.documentsui", "com.android.providers.downloads.ui", "com.android.providers.downloads"}, 0);
     }
 
     static void openFile(Context context, Uri uri) {
         Intent intent = new Intent("android.intent.action.VIEW");
-        intent.addFlags(268435456);
-        intent.addFlags(1);
+        intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+        intent.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
         intent.setDataAndType(uri, MIME);
         tryOpen(context, intent, new String[]{"com.sec.android.app.myfiles", "com.google.android.apps.nbu.files", "com.android.documentsui", "com.google.android.documentsui", "com.mi.android.globalFileexplorer", "com.android.fileexplorer", "com.huawei.hidisk", "com.coloros.filemanager", "com.oneplus.filemanager"}, 0);
     }
@@ -207,7 +207,7 @@ public final class WamInstaller {
         try {
             Intent intent = new Intent("android.intent.action.VIEW");
             intent.setData(Uri.parse(PAGE));
-            intent.addFlags(268435456);
+            intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             launch(context, intent);
         } catch (Throwable th) {
         }
@@ -230,7 +230,7 @@ public final class WamInstaller {
             @Override
             public void run() {
                 try {
-                    Toast.makeText(context, str, 1).show();
+                    Toast.makeText(context, str, android.widget.Toast.LENGTH_LONG).show();
                 } catch (Throwable th) {
                 }
             }
@@ -302,7 +302,7 @@ public final class WamInstaller {
         static void openSettings(Context context) {
             try {
                 Intent intent = new Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES", Uri.parse("package:" + context.getPackageName()));
-                intent.addFlags(268435456);
+                intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
                 WamInstaller.launch(context, intent);
             } catch (Throwable th) {
             }

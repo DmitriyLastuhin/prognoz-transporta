@@ -584,14 +584,14 @@ public class PrefActivity extends WamLowVisionActivity {
             try {
                 float parseFloat = Float.parseFloat(obj.toString());
                 if (parseFloat < 10.0f || parseFloat > 20.0f) {
-                    Toast.makeText(preference.getContext(), "Размер должен быть числом от 10 до 20, например 14.5", 1).show();
+                    Toast.makeText(preference.getContext(), "Размер должен быть числом от 10 до 20, например 14.5", android.widget.Toast.LENGTH_LONG).show();
                     return false;
                 }
                 editTextPreference.setSummary(obj.toString() + " единиц");
                 TransportIconCreator.fontSize = 0.0f;
                 return true;
             } catch (NumberFormatException unused) {
-                Toast.makeText(preference.getContext(), "Размер должен быть числом от 10 до 20, например 14.5", 1).show();
+                Toast.makeText(preference.getContext(), "Размер должен быть числом от 10 до 20, например 14.5", android.widget.Toast.LENGTH_LONG).show();
                 return false;
             }
         }
@@ -624,13 +624,13 @@ public class PrefActivity extends WamLowVisionActivity {
                             }
                             if (which >= cities.size()) {
                                 GuestCityPrefs.clearGuest(activity);
-                                Toast.makeText(activity, "Гостевой город убран", 0).show();
+                                Toast.makeText(activity, "Гостевой город убран", android.widget.Toast.LENGTH_SHORT).show();
                             } else {
                                 GuestCityPrefs.setGuest(activity, cities.get(which).getId());
                                 if (GuestCityPrefs.getGuest(activity).length() == 0) {
-                                    Toast.makeText(activity, "Этот город уже основной", 0).show();
+                                    Toast.makeText(activity, "Этот город уже основной", android.widget.Toast.LENGTH_SHORT).show();
                                 } else {
-                                    Toast.makeText(activity, "Гостевой город: " + cities.get(which).getName(), 0).show();
+                                    Toast.makeText(activity, "Гостевой город: " + cities.get(which).getName(), android.widget.Toast.LENGTH_SHORT).show();
                                 }
                             }
                             updateGuestSummary();
@@ -646,7 +646,7 @@ public class PrefActivity extends WamLowVisionActivity {
             }
             final ArrayList<NewCity> cities = new GlobalDatabaseHelper(context).getAllCities();
             if (cities.isEmpty()) {
-                Toast.makeText(context, "Нет скачанных городов", 0).show();
+                Toast.makeText(context, "Нет скачанных городов", android.widget.Toast.LENGTH_SHORT).show();
                 return;
             }
             String[] items = new String[cities.size()];

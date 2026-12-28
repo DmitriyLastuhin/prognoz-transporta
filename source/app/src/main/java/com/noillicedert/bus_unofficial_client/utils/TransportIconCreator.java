@@ -51,7 +51,7 @@ public class TransportIconCreator {
 
     private void initPaint() {
         this.paint = new Paint();
-        this.paint.setFlags(1);
+        this.paint.setFlags(android.graphics.Paint.ANTI_ALIAS_FLAG);
         this.paint.setColor(-1);
         this.paint.setStrokeWidth(5.0f);
         this.paint.setAntiAlias(true);
@@ -89,7 +89,7 @@ public class TransportIconCreator {
     }
 
     private static int dpToPixels(Resources resources, float f) {
-        return (int) TypedValue.applyDimension(1, f, resources.getDisplayMetrics());
+        return (int) TypedValue.applyDimension(android.util.TypedValue.COMPLEX_UNIT_DIP, f, resources.getDisplayMetrics());
     }
 
     private static Bitmap rotateBitmap(Bitmap bitmap, float f) {
@@ -105,7 +105,7 @@ public class TransportIconCreator {
 
         @Override // android.graphics.drawable.Drawable
         public int getOpacity() {
-            return 0;
+            return android.graphics.PixelFormat.UNKNOWN;
         }
 
         @Override // android.graphics.drawable.Drawable

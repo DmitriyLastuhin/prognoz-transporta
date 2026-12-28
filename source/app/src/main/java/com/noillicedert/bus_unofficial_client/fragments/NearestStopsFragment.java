@@ -262,9 +262,9 @@ if (locationSettingsResponse.getLocationSettingsStates().isLocationUsable()) {
     }
 
     private void showDenied() {
-        this.mDescriptionGroup.setVisibility(0);
-        this.mButton.setVisibility(0);
-        this.mRecycler.setVisibility(8);
+        this.mDescriptionGroup.setVisibility(android.view.View.VISIBLE);
+        this.mButton.setVisibility(android.view.View.VISIBLE);
+        this.mRecycler.setVisibility(android.view.View.GONE);
         this.mImage.setImageResource(R.drawable.ic_location_off_100px);
         this.mText.setText("Для поиска ближайших остановок, необходимо разрешить приложению доступ к местоположению");
         this.mButton.setText("Разрешить доступ");
@@ -283,9 +283,9 @@ if (locationSettingsResponse.getLocationSettingsStates().isLocationUsable()) {
     }
 
     private void showPermanentlyDenied() {
-        this.mDescriptionGroup.setVisibility(0);
-        this.mButton.setVisibility(0);
-        this.mRecycler.setVisibility(8);
+        this.mDescriptionGroup.setVisibility(android.view.View.VISIBLE);
+        this.mButton.setVisibility(android.view.View.VISIBLE);
+        this.mRecycler.setVisibility(android.view.View.GONE);
         this.mImage.setImageResource(R.drawable.ic_location_off_100px);
         this.mText.setText("Приложению был запрещен доступ к местоположению. Для поиска ближайших остановок, необходимо предоставить доступ в настройках");
         this.mButton.setText("Открыть настройки приложения");
@@ -304,9 +304,9 @@ if (locationSettingsResponse.getLocationSettingsStates().isLocationUsable()) {
     }
 
     private void showLocationDisabled() {
-        this.mDescriptionGroup.setVisibility(0);
-        this.mButton.setVisibility(0);
-        this.mRecycler.setVisibility(8);
+        this.mDescriptionGroup.setVisibility(android.view.View.VISIBLE);
+        this.mButton.setVisibility(android.view.View.VISIBLE);
+        this.mRecycler.setVisibility(android.view.View.GONE);
         this.mImage.setImageResource(R.drawable.ic_location_off_100px);
         this.mText.setText("Службы геолокации отключены");
         this.mButton.setText("Включить геолокацию");
@@ -319,9 +319,9 @@ if (locationSettingsResponse.getLocationSettingsStates().isLocationUsable()) {
     }
 
     private void showLocationLoad() {
-        this.mDescriptionGroup.setVisibility(0);
-        this.mButton.setVisibility(8);
-        this.mRecycler.setVisibility(8);
+        this.mDescriptionGroup.setVisibility(android.view.View.VISIBLE);
+        this.mButton.setVisibility(android.view.View.GONE);
+        this.mRecycler.setVisibility(android.view.View.GONE);
         this.mImage.setImageResource(R.drawable.ic_location_on_100px);
         this.mText.setText(R.string.near_stop_search);
     }
@@ -393,14 +393,14 @@ if (locationSettingsResponse.getLocationSettingsStates().isLocationUsable()) {
             WamA11yFocus.restore(nearestStopsFragment.mRecycler, focused);
         }
         if (arrayList.size() == 0) {
-            nearestStopsFragment.mDescriptionGroup.setVisibility(0);
+            nearestStopsFragment.mDescriptionGroup.setVisibility(android.view.View.VISIBLE);
             nearestStopsFragment.mImage.setImageResource(R.drawable.ic_location_on_100px);
-            nearestStopsFragment.mRecycler.setVisibility(8);
+            nearestStopsFragment.mRecycler.setVisibility(android.view.View.GONE);
             nearestStopsFragment.mText.setText("Остановки в радиусе 1 км не найдены. Поиск…");
         } else {
-            nearestStopsFragment.mDescriptionGroup.setVisibility(8);
-            nearestStopsFragment.mRecycler.setVisibility(0);
+            nearestStopsFragment.mDescriptionGroup.setVisibility(android.view.View.GONE);
+            nearestStopsFragment.mRecycler.setVisibility(android.view.View.VISIBLE);
         }
-        nearestStopsFragment.mButton.setVisibility(8);
+        nearestStopsFragment.mButton.setVisibility(android.view.View.GONE);
     }
 }

@@ -127,9 +127,9 @@ public class FavoriteStopsFragment extends Fragment {
             cityDatabaseHelper.changeOrderNum((FavoriteStop) it3.next());
         }
         if (dataset.size() == 0) {
-            this.noStops.setVisibility(0);
+            this.noStops.setVisibility(android.view.View.VISIBLE);
         } else {
-            this.noStops.setVisibility(8);
+            this.noStops.setVisibility(android.view.View.GONE);
         }
     }
 
@@ -151,12 +151,12 @@ public class FavoriteStopsFragment extends Fragment {
 
     public static /* synthetic */ void lambda$startFetchStop$1(FavoriteStopsFragment favoriteStopsFragment, ArrayList arrayList) throws Exception {
         if (arrayList.size() == 0) {
-            favoriteStopsFragment.noStops.setVisibility(0);
-            favoriteStopsFragment.mRecycler.setVisibility(8);
+            favoriteStopsFragment.noStops.setVisibility(android.view.View.VISIBLE);
+            favoriteStopsFragment.mRecycler.setVisibility(android.view.View.GONE);
             return;
         }
-        favoriteStopsFragment.noStops.setVisibility(8);
-        favoriteStopsFragment.mRecycler.setVisibility(0);
+        favoriteStopsFragment.noStops.setVisibility(android.view.View.GONE);
+        favoriteStopsFragment.mRecycler.setVisibility(android.view.View.VISIBLE);
         if (favoriteStopsFragment.mAdapter == null) {
             favoriteStopsFragment.mAdapter = favoriteStopsFragment.getAdapter(arrayList);
             favoriteStopsFragment.mRecycler.setAdapter(favoriteStopsFragment.mAdapter);

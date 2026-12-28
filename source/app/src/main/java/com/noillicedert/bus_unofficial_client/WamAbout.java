@@ -30,7 +30,7 @@ public final class WamAbout {
                     return;
                 }
                 Intent intent = new Intent("android.intent.action.VIEW", Uri.parse(str));
-                intent.addFlags(268435456);
+                intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
                 view.getContext().startActivity(intent);
             } catch (Throwable th) {
             }

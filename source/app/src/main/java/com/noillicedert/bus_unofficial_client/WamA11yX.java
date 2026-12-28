@@ -1,5 +1,6 @@
 package com.noillicedert.bus_unofficial_client;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.res.Resources;
 import android.database.DataSetObserver;
@@ -70,6 +71,7 @@ public final class WamA11yX {
         }
     }
 
+    @SuppressLint("RestrictedApi")
     public static void apply(View view) {
         if (view == null) {
             return;
@@ -250,7 +252,7 @@ public final class WamA11yX {
 
     /* JADX INFO: Access modifiers changed from: private */
     public static void syncTabs(TabHost tabHost) {
-        View findViewById = tabHost.findViewById(16908307);
+        View findViewById = tabHost.findViewById(android.R.id.tabs);
         if (!(findViewById instanceof TabWidget)) {
             return;
         }
@@ -300,6 +302,9 @@ public final class WamA11yX {
 
     private static void setState(View view, String str) {
         try {
+            if (Build.VERSION.SDK_INT < 30) {
+                return;
+            }
             CharSequence stateDescription = view.getStateDescription();
             if (stateDescription != null && str.contentEquals(stateDescription)) {
                 return;

@@ -108,7 +108,7 @@ public class ForecastListAdapter extends RecyclerView.Adapter<ForecastListAdapte
             } else {
                 viewHolder.closeDropDown();
             }
-            viewHolder.button.setVisibility(0);
+            viewHolder.button.setVisibility(android.view.View.VISIBLE);
             viewHolder.updateButtonA11y();
             final ViewHolder holder = viewHolder;
             String allTripsLabel = (viewHolder.isOpen ? "Скрыть" : "Показать")
@@ -125,7 +125,7 @@ public class ForecastListAdapter extends RecyclerView.Adapter<ForecastListAdapte
             return;
         }
         viewHolder.closeDropDown();
-        viewHolder.button.setVisibility(4);
+        viewHolder.button.setVisibility(android.view.View.INVISIBLE);
         viewHolder.updateButtonA11y();
         WamA11yActions.clearAction(viewHolder.itemView, R.id.action_show_all_trips);
         setTripDetailsAction(viewHolder.itemView, viewHolder.detailsButton, transport,
@@ -317,14 +317,14 @@ public class ForecastListAdapter extends RecyclerView.Adapter<ForecastListAdapte
         }
 
         void openDropDown() {
-            this.tabLayout.setVisibility(0);
+            this.tabLayout.setVisibility(android.view.View.VISIBLE);
             ImageButton imageButton = this.button;
             imageButton.setImageDrawable(this.up);
             updateButtonA11y();
         }
 
         void closeDropDown() {
-            this.tabLayout.setVisibility(8);
+            this.tabLayout.setVisibility(android.view.View.GONE);
             ImageButton imageButton = this.button;
             imageButton.setImageDrawable(this.down);
             updateButtonA11y();
