@@ -5,6 +5,11 @@
     <issue id="PropertyEscape">
         <ignore path="local.properties" />
     </issue>
+    <!-- Иконка вкладки «Ближайшие» берётся по имени через getIdentifier
+         в WamTabs, поэтому статический анализ не видит её использование. -->
+    <issue id="UnusedResources">
+        <ignore path="app/src/main/res/drawable-anydpi-v21/all_nearest_24dp.xml" />
+    </issue>
 
     <!-- Осознанные исключения для унаследованного кода. Это не найденные
          ошибки сборки; они перечислены здесь явно, чтобы отчёт Lint был
