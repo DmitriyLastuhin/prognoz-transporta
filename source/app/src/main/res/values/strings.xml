@@ -82,4 +82,32 @@
     <string name="trip_to_destination">Поездка до этой остановки</string>
     <string name="trip_stop">Остановить поездку</string>
     <string name="copyright_text">© 2026 DmitriyLastuhin. Программа распространяется по лицензии GNU General Public License v3.0 only (GPL-3.0-only), без гарантий. Исходный код: https://github.com/DmitriyLastuhin/prognoz-transporta</string>
-    </resources>
+        <string name="lint_string_01">Направление: все</string>
+    <string name="lint_string_02">Следующие остановки этого рейса</string>
+    <string name="lint_string_03">Показать остановки рядом со мной по расстоянию</string>
+    <string name="lint_string_04">Рядом со мной</string>
+    <string name="lint_string_05">Объявление остановок выключено</string>
+    <string name="lint_string_06">Синтезатор речи недоступен — объявления не озвучиваются. Проверьте синтез речи в настройках системы.</string>
+    <string name="lint_string_08">Повторить объявление</string>
+    <string name="lint_string_09">Следующая остановка</string>
+    <string name="lint_string_10">Настройки объявления остановок</string>
+    <string name="lint_string_11">Дистанция приближения, объявление проезда, «Только избранные остановки» и вибрация — в «Настройках» → «Объявление остановок». Синтезатор речи и скорость речи — в «Специальных возможностях».</string>
+    <string name="lint_string_12">Поездку запускают кнопкой «Начать поездку» на экране остановки. Этот экран открывается из уведомления и позволяет остановить поездку, повторить объявление или перейти к следующей остановке. Экран можно погасить — объявления продолжат работать.</string>
+    <string name="lint_string_13">Обновить прогноз остановок этого рейса</string>
+    <string name="lint_string_15">Запрашиваю прогноз рейса</string>
+    <string name="lint_string_16">Обновить данные</string>
+    <string name="lint_string_17">Т-5-0</string>
+    <string name="lint_string_18">Следующий</string>
+    <string name="lint_string_19">Номер</string>
+    <string name="lint_string_20">Время</string>
+    <string name="lint_string_21">Текущая остановка</string>
+    <string name="lint_string_22">Подробности рейса</string>
+    <string name="lint_string_23">Title</string>
+    <string name="lint_string_24">15</string>
+    <string name="lint_string_25">Description</string>
+    <string name="lint_string_26">Address</string>
+    <string name="lint_string_27">мин.</string>
+    <string name="lint_string_28">Режим для слабовидящих: Выключен</string>
+    <string name="lint_string_29">Гостевой город</string>
+    <string name="lint_string_30">Search</string>
+</resources>

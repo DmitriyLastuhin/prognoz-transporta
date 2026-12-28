@@ -2,8 +2,8 @@
 <menu
   xmlns:android="http://schemas.android.com/apk/res/android">
     <group android:id="@id/wam_quick_group" android:checkableBehavior="none">
-        <item android:icon="@drawable/ic_eye_24dp" android:id="@id/nav_low_vision" android:title="Режим для слабовидящих: Выключен" />
-        <item android:icon="@drawable/all_location_24dp" android:id="@id/nav_guest_city" android:title="Гостевой город" />
+        <item android:icon="@drawable/ic_eye_24dp" android:id="@id/nav_low_vision" android:title="@string/lint_string_28" />
+        <item android:icon="@drawable/all_location_24dp" android:id="@id/nav_guest_city" android:title="@string/lint_string_29" />
     </group>
     <group android:id="@id/first_group" android:checkableBehavior="none">
         <item android:icon="@drawable/all_starfilled_24dp" android:id="@id/nav_favorites" android:title="@string/favorites" />

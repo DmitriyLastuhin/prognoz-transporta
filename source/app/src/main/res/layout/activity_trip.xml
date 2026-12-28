@@ -8,25 +8,25 @@
 
         <LinearLayout android:orientation="vertical" android:padding="16dp" android:layout_width="fill_parent" android:layout_height="wrap_content">
 
-            <TextView android:textSize="24sp" android:textStyle="bold" android:id="@id/trip_status" android:layout_width="fill_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" android:text="Объявление остановок выключено" />
+            <TextView android:textSize="24sp" android:textStyle="bold" android:id="@id/trip_status" android:layout_width="fill_parent" android:layout_height="wrap_content" android:accessibilityLiveRegion="polite" android:text="@string/lint_string_05" />
 
             <TextView android:textSize="18sp" android:id="@id/trip_next" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
 
             <TextView android:textSize="16sp" android:textColor="?android:attr/textColorSecondary" android:id="@id/trip_last" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" />
 
-            <TextView android:textSize="16sp" android:textColor="?android:attr/textColorPrimary" android:id="@id/trip_warning" android:visibility="gone" android:accessibilityLiveRegion="polite" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Синтезатор речи недоступен — объявления не озвучиваются. Проверьте синтез речи в настройках системы." />
+            <TextView android:textSize="16sp" android:textColor="?android:attr/textColorPrimary" android:id="@id/trip_warning" android:visibility="gone" android:accessibilityLiveRegion="polite" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/lint_string_06" />
 
-            <Button android:textSize="20sp" android:id="@id/trip_button" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:minHeight="64dp" android:textAllCaps="false" android:text="Начать поездку" />
+            <Button android:textSize="20sp" android:id="@id/trip_button" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:minHeight="64dp" android:textAllCaps="false" android:text="@string/trip_start" />
 
-            <Button android:textSize="18sp" android:id="@id/trip_repeat" android:enabled="false" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:minHeight="56dp" android:textAllCaps="false" android:text="Повторить объявление" />
+            <Button android:textSize="18sp" android:id="@id/trip_repeat" android:enabled="false" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:minHeight="56dp" android:textAllCaps="false" android:text="@string/lint_string_08" />
 
-            <Button android:textSize="18sp" android:id="@+id/trip_next_button" android:enabled="false" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:minHeight="56dp" android:textAllCaps="false" android:text="Следующая остановка" />
+            <Button android:textSize="18sp" android:id="@+id/trip_next_button" android:enabled="false" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:minHeight="56dp" android:textAllCaps="false" android:text="@string/lint_string_09" />
 
-            <TextView android:textSize="16sp" android:textStyle="bold" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:text="Настройки объявления остановок" />
+            <TextView android:textSize="16sp" android:textStyle="bold" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:text="@string/lint_string_10" />
 
-            <TextView android:textSize="16sp" android:textColor="?android:attr/textColorSecondary" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Дистанция приближения, объявление проезда, «Только избранные остановки» и вибрация — в «Настройках» → «Объявление остановок». Синтезатор речи и скорость речи — в «Специальных возможностях»." />
+            <TextView android:textSize="16sp" android:textColor="?android:attr/textColorSecondary" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/lint_string_11" />
 
-            <TextView android:textSize="14sp" android:textColor="?android:attr/textColorSecondary" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="Поездку запускают кнопкой «Начать поездку» на экране остановки. Этот экран открывается из уведомления и позволяет остановить поездку, повторить объявление или перейти к следующей остановке. Экран можно погасить — объявления продолжат работать." />
+            <TextView android:textSize="14sp" android:textColor="?android:attr/textColorSecondary" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="@string/lint_string_12" />
 
         </LinearLayout>
 

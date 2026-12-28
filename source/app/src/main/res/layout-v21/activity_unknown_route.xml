@@ -6,6 +6,6 @@
     </com.google.android.material.appbar.AppBarLayout>
     <LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent">
         <TextView android:textAppearance="@style/TextAppearance.AppCompat.Medium" android:gravity="center" android:id="@id/errorText" android:padding="5.0dip" android:layout_width="wrap_content" android:layout_height="wrap_content" />
-        <Button android:layout_gravity="center_horizontal" android:id="@id/but_check_updates" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Обновить данные" />
+        <Button android:layout_gravity="center_horizontal" android:id="@id/but_check_updates" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/lint_string_16" />
     </LinearLayout>
 </LinearLayout>
