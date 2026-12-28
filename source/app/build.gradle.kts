@@ -124,6 +124,8 @@ dependencies {
 
     implementation("org.jetbrains.kotlin:kotlin-stdlib:1.9.24")
     // Anko Р±РѕР»СЊС€Рµ РЅРµ РїСѓР±Р»РёРєСѓРµС‚СЃСЏ: РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ Р»РѕРєР°Р»СЊРЅР°СЏ Р·Р°РјРµРЅР° org.jetbrains.anko.AsyncKt
+
+    testImplementation("junit:junit:4.13.2")
 }
 
 // Release-сборка автоматически выкладывает APK в корень проекта
