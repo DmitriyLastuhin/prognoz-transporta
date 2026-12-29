@@ -6,6 +6,7 @@ import static org.junit.Assert.assertTrue;
 import java.io.IOException;
 import okhttp3.Call;
 import okhttp3.Callback;
+import okhttp3.EventListener;
 import okhttp3.Request;
 import okhttp3.Response;
 import okio.Timeout;
@@ -48,6 +49,32 @@ public class WamHttpCancelTest {
         @Override
         public Timeout timeout() {
             return new Timeout();
+        }
+
+        @Override
+        public void addEventListener(EventListener eventListener) {
+        }
+
+        @Override
+        public <T> T tag(kotlin.reflect.KClass<T> type) {
+            return null;
+        }
+
+        @Override
+        public <T> T tag(Class<? extends T> type) {
+            return null;
+        }
+
+        @Override
+        public <T> T tag(kotlin.reflect.KClass<T> type,
+                         kotlin.jvm.functions.Function0<? extends T> compute) {
+            return compute.invoke();
+        }
+
+        @Override
+        public <T> T tag(Class<T> type,
+                         kotlin.jvm.functions.Function0<? extends T> compute) {
+            return compute.invoke();
         }
 
         @Override
