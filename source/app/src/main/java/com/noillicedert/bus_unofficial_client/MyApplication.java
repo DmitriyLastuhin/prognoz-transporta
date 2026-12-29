@@ -10,6 +10,7 @@ import io.reactivex.plugins.RxJavaPlugins;
 import org.osmdroid.config.WamStorage;
 /* loaded from: classes.dex */
 public class MyApplication extends Application {
+    @android.annotation.SuppressLint("StaticFieldLeak")
     public static Context WAM_CTX;
 
     /* JADX INFO: Access modifiers changed from: package-private */

@@ -41,6 +41,7 @@ import org.osmdroid.util.GeoPoint;
 public class CityDatabaseHelper extends SQLiteOpenHelper {
     private static final String TAG = "com.noillicedert.bus_unofficial_client.utils.db.CityDatabaseHelper";
     private static String mCityId;
+    @android.annotation.SuppressLint("StaticFieldLeak")
     private static CityDatabaseHelper mInstance;
     private final Context context;
 

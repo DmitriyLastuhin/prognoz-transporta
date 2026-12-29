@@ -58,13 +58,18 @@ public final class WamMapA11y {
     private static final String STOP_VEHICLES_TAG = "wam_stop_vehicles_button";
     private static List<Item> allItems;
     private static AlertDialog dialog;
+    @android.annotation.SuppressLint("StaticFieldLeak")
     private static ListView listView;
     private static Set<String> routeKeys;
     private static String routeLabel;
+    @android.annotation.SuppressLint("StaticFieldLeak")
     private static EditText search;
+    @android.annotation.SuppressLint("StaticFieldLeak")
     private static TextView status;
     private static AlertDialog vehiclesDialog;
+    @android.annotation.SuppressLint("StaticFieldLeak")
     private static ListView vehiclesList;
+    @android.annotation.SuppressLint("StaticFieldLeak")
     private static TextView vehiclesStatus;
     private static ArrayList<Item> shown = new ArrayList<>();
     private static String query = "";
