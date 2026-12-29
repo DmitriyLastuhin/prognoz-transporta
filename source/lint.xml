@@ -9,8 +9,12 @@
          ошибки сборки; они перечислены здесь явно, чтобы отчёт Lint был
          честным и не тонул в старых предупреждениях. -->
 
-    <!-- minSdk 29: старые проверки версий и qualifier-каталоги сохранены как
-         совместимый код; удаление меняет ветвление, выигрыша нет. -->
+    <!-- minSdk 29. Проверено снятием: Lint выдаёт 25 предупреждений
+         ObsoleteSdkInt — ненужные проверки Build.VERSION.SDK_INT (в том
+         числе в StopWatchService, TripService, WamInstaller, WamLowVision,
+         WamReminderService, WamRoutesScheduler) и устаревшие
+         qualifier-каталоги. Удаление этих ветвей — отдельная ручная чистка
+         с проверкой поведения; пока оставлено как есть. -->
     <issue id="ObsoleteSdkInt" severity="ignore" />
 
     <!-- Начальный фокус TalkBack и возврат фокуса на «Меню» — требование
