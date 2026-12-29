@@ -4,6 +4,7 @@ import android.util.Log;
 import com.noillicedert.bus_unofficial_client.entities.NewCity;
 import com.noillicedert.bus_unofficial_client.entities.NewStop;
 import com.noillicedert.bus_unofficial_client.utils.HtmlHelper;
+import com.noillicedert.bus_unofficial_client.utils.WamHttpCancel;
 import java.net.URL;
 import java.util.TreeMap;
 import org.json.JSONArray;
@@ -26,11 +27,13 @@ final class VehicleForecastLoader {
         final NewCity cityConfig;
         final String vehicleId;
         final String routeType;
+        final WamHttpCancel cancel;
 
-        Request(NewCity cityConfig, String vehicleId, String routeType) {
+        Request(NewCity cityConfig, String vehicleId, String routeType, WamHttpCancel cancel) {
             this.cityConfig = cityConfig;
             this.vehicleId = vehicleId;
             this.routeType = routeType;
+            this.cancel = cancel;
         }
     }
 
@@ -39,7 +42,7 @@ final class VehicleForecastLoader {
         try {
             JSONArray array = new JSONArray(HtmlHelper.getResponse(new URL(
                     request.cityConfig.getVehicleForecastUrl(
-                            request.vehicleId, request.routeType))));
+                            request.vehicleId, request.routeType)), false, request.cancel));
             for (int i = 0; i < array.length(); i++) {
                 JSONObject item = array.getJSONObject(i);
                 int arrivalSeconds = item.getInt("arrt");

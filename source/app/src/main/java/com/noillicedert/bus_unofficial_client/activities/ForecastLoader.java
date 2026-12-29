@@ -10,6 +10,7 @@ import com.noillicedert.bus_unofficial_client.entities.Transport;
 import com.noillicedert.bus_unofficial_client.utils.ForecastCache;
 import com.noillicedert.bus_unofficial_client.utils.HtmlHelper;
 import com.noillicedert.bus_unofficial_client.utils.Storage;
+import com.noillicedert.bus_unofficial_client.utils.WamHttpCancel;
 import com.noillicedert.bus_unofficial_client.utils.db.CityDatabaseHelper;
 import java.io.IOException;
 import java.net.URL;
@@ -47,14 +48,16 @@ final class ForecastLoader {
         final NewCity cityConfig;
         final NewStop stop;
         final RoutesList filter;
+        final WamHttpCancel cancel;
 
         Request(Context appContext, CityDatabaseHelper cityDB, NewCity cityConfig,
-                NewStop stop, RoutesList filter) {
+                NewStop stop, RoutesList filter, WamHttpCancel cancel) {
             this.appContext = appContext;
             this.cityDB = cityDB;
             this.cityConfig = cityConfig;
             this.stop = stop;
             this.filter = filter;
+            this.cancel = cancel;
         }
     }
 
@@ -99,7 +102,8 @@ final class ForecastLoader {
             String response;
             try {
                 response = HtmlHelper.getResponse(new URL(
-                        request.cityConfig.getStationForecastUrl(request.stop.getStopId())));
+                        request.cityConfig.getStationForecastUrl(request.stop.getStopId())),
+                        false, request.cancel);
                 if (response == null || response.trim().length() == 0) {
                     throw new IOException("empty forecast response");
                 }
@@ -181,7 +185,7 @@ final class ForecastLoader {
                     }
                     JSONObject markers = new JSONObject(HtmlHelper.getResponse(new URL(
                             request.cityConfig.getVehicleMarkersUrl(
-                                    ids.substring(0, ids.length() - 1)))));
+                                    ids.substring(0, ids.length() - 1))), false, request.cancel));
                     if (markers.has("anims")) {
                         JSONArray animations = markers.getJSONArray("anims");
                         for (int i = 0; i < animations.length(); i++) {

@@ -7,6 +7,7 @@ import com.noillicedert.bus_unofficial_client.entities.NewRoute;
 import com.noillicedert.bus_unofficial_client.entities.TransportMarkerInfo;
 import com.noillicedert.bus_unofficial_client.utils.HtmlHelper;
 import com.noillicedert.bus_unofficial_client.utils.Storage;
+import com.noillicedert.bus_unofficial_client.utils.WamHttpCancel;
 import java.net.URL;
 import java.net.UnknownHostException;
 import java.text.SimpleDateFormat;
@@ -39,14 +40,16 @@ final class VehicleMarkersLoader {
         final ArrayList<NewRoute> routes;
         final int previousCurk;
         final long lastUpdateTimeMs;
+        final WamHttpCancel cancel;
 
         Request(Context appContext, NewCity cityConfig, List<NewRoute> routes,
-                int previousCurk, long lastUpdateTimeMs) {
+                int previousCurk, long lastUpdateTimeMs, WamHttpCancel cancel) {
             this.appContext = appContext;
             this.cityConfig = cityConfig;
             this.routes = new ArrayList<>(routes);
             this.previousCurk = previousCurk;
             this.lastUpdateTimeMs = lastUpdateTimeMs;
+            this.cancel = cancel;
         }
     }
 
@@ -113,7 +116,7 @@ final class VehicleMarkersLoader {
             ids.deleteCharAt(ids.length() - 1);
             JSONObject response = new JSONObject(HtmlHelper.getResponse(new URL(
                     request.cityConfig.getVehicleMarkersUrl(
-                            ids.toString(), state.cursor))));
+                            ids.toString(), state.cursor)), false, request.cancel));
             nextCurk = response.getInt("maxk");
             JSONArray animations = response.getJSONArray("anims");
             SimpleDateFormat format = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.US);

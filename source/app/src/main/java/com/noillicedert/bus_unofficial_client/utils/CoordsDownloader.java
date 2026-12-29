@@ -14,13 +14,21 @@ public class CoordsDownloader {
     }
 
     public static String getRunnableForDownload(Context context, RouteId routeId) {
+        return getRunnableForDownload(context, routeId, null);
+    }
+
+    public static String getRunnableForDownload(Context context, RouteId routeId,
+                                                WamHttpCancel cancel) {
         String str;
         GlobalDatabaseHelper globalDatabaseHelper = new GlobalDatabaseHelper(context);
         String currentCityId = GlobalDatabaseHelper.getCurrentCityId(context);
         try {
-            str = HtmlHelper.getResponse(new URL(globalDatabaseHelper.getCityInfo(currentCityId).getRouteNodesUrl(routeId)));
+            str = HtmlHelper.getResponse(new URL(globalDatabaseHelper.getCityInfo(currentCityId).getRouteNodesUrl(routeId)), false, cancel);
         } catch (IOException e) {
             str = null;
+        }
+        if (cancel != null && cancel.isCancelled()) {
+            return null;
         }
         try {
             CityDatabaseHelper.getInstance(context, currentCityId).insertRouteCoordinates(routeId, str);

@@ -25,6 +25,7 @@ import com.noillicedert.bus_unofficial_client.entities.Transport;
 import com.noillicedert.bus_unofficial_client.recycler.TripStopAdapter;
 import com.noillicedert.bus_unofficial_client.recycler.WamForecastA11y;
 import com.noillicedert.bus_unofficial_client.utils.HtmlHelper;
+import com.noillicedert.bus_unofficial_client.utils.WamHttpCancel;
 import com.noillicedert.bus_unofficial_client.utils.db.GlobalDatabaseHelper;
 import java.net.URL;
 import java.util.List;
@@ -52,6 +53,7 @@ public class TripStopsActivity extends WamLowVisionActivity {
     private int routeType;
     private boolean loading;
     private ExecutorService executor;
+    private WamHttpCancel stopsCancel;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     private ActivityTripStopsBinding binding;
@@ -195,6 +197,8 @@ public class TripStopsActivity extends WamLowVisionActivity {
         }
 
         final boolean hadStops = this.adapter.getItemCount() > 0;
+        final WamHttpCancel cancel = new WamHttpCancel();
+        this.stopsCancel = cancel;
         this.loading = true;
         this.refresh.setEnabled(false);
         this.progress.setVisibility(View.VISIBLE);
@@ -213,7 +217,7 @@ public class TripStopsActivity extends WamLowVisionActivity {
             public void run() {
                 String response = "";
                 try {
-                    response = HtmlHelper.getResponse(new URL(requestUrl));
+                    response = HtmlHelper.getResponse(new URL(requestUrl), false, cancel);
                 } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
                 final String body = response;
                 mainHandler.post(new Runnable() {
@@ -230,6 +234,7 @@ public class TripStopsActivity extends WamLowVisionActivity {
     }
 
     private void handleResponse(String body) {
+        this.stopsCancel = null;
         this.loading = false;
         this.refresh.setEnabled(true);
         this.progress.setVisibility(View.GONE);
@@ -288,6 +293,11 @@ public class TripStopsActivity extends WamLowVisionActivity {
     protected void onDestroy() {
         this.loading = false;
         this.mainHandler.removeCallbacksAndMessages(null);
+        WamHttpCancel cancel = this.stopsCancel;
+        this.stopsCancel = null;
+        if (cancel != null) {
+            cancel.cancel();
+        }
         if (this.executor != null) {
             this.executor.shutdownNow();
             this.executor = null;

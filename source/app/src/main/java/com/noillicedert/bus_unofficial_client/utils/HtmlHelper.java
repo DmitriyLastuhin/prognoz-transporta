@@ -19,6 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import okhttp3.Cache;
 import okhttp3.CacheControl;
+import okhttp3.Call;
 import okhttp3.Cookie;
 import okhttp3.CookieJar;
 import okhttp3.Dns;
@@ -198,14 +199,19 @@ public class HtmlHelper {
         }
     }
 
-    private static String tryFallback(URL url, String str, boolean forceNetwork) {
+    private static String tryFallback(URL url, String str, boolean forceNetwork,
+                                      WamHttpCancel cancel) {
+        if (cancel != null && cancel.isCancelled()) {
+            return "";
+        }
         String response = null;
         String r6 = null;
         String url2 = url.toString();
         if (TextUtils.isEmpty(str != null ? str.trim() : "")) {
             if (url2.contains("/php/")) {
                 try {
-                    response = getResponse(new URL(url2.replace("/php/", "/php%20direct/")), forceNetwork);
+                    response = getResponse(new URL(url2.replace("/php/", "/php%20direct/")),
+                            forceNetwork, cancel);
                 } catch (Exception unused) {
                 }
                 if (response != null) {
@@ -218,6 +224,9 @@ public class HtmlHelper {
                     }
                 }
             }
+            if (cancel != null && cancel.isCancelled()) {
+                return "";
+            }
             if (url2.contains("getStations.php") && url2.contains("bus62.ru")) {
                 String extractCity = extractCity(url2);
                 if (!TextUtils.isEmpty(extractCity)) {
@@ -229,6 +238,9 @@ public class HtmlHelper {
                     } catch (Exception unused2) {
                     }
                 }
+            }
+            if (cancel != null && cancel.isCancelled()) {
+                return "";
             }
             if (url2.contains("getRoutes.php") && url2.contains("bus62.ru")) {
                 String extractCity2 = extractCity(url2);
@@ -393,7 +405,7 @@ public class HtmlHelper {
     }
 
     public static String getResponse(URL url) throws IOException {
-        return getResponse(url, 0, false);
+        return getResponse(url, 0, false, null);
     }
 
     /**
@@ -401,10 +413,23 @@ public class HtmlHelper {
      * тогда, когда в кэше есть свежая копия (например, «Обновить город»).
      */
     public static String getResponse(URL url, boolean forceNetwork) throws IOException {
-        return getResponse(url, 0, forceNetwork);
+        return getResponse(url, 0, forceNetwork, null);
     }
 
-    private static String getResponse(URL url, int attempt, boolean forceNetwork) throws IOException {
+    /**
+     * Запрос, который можно прервать снаружи через {@link WamHttpCancel}:
+     * отмена закрывает текущий вызов OkHttp, а не только помечает поток.
+     */
+    public static String getResponse(URL url, boolean forceNetwork,
+                                     WamHttpCancel cancel) throws IOException {
+        return getResponse(url, 0, forceNetwork, cancel);
+    }
+
+    private static String getResponse(URL url, int attempt, boolean forceNetwork,
+                                      WamHttpCancel cancel) throws IOException {
+        if (cancel != null && cancel.isCancelled()) {
+            return "";
+        }
         String str;
         String url2 = url.toString();
         if (url2.contains("getVehiclesMarkers.php")) {
@@ -420,29 +445,48 @@ public class HtmlHelper {
             }
         }
         if (url2.contains("/php/")) {
-            String tryFallback = tryFallback(url, "", forceNetwork);
+            String tryFallback = tryFallback(url, "", forceNetwork, cancel);
             if (!TextUtils.isEmpty(tryFallback)) {
                 return tryFallback;
             }
         }
+        if (cancel != null && cancel.isCancelled()) {
+            return "";
+        }
         OkHttpClient client = getClient();
+        Call call = null;
         try {
             Request.Builder request = new Request.Builder().url(url);
             if (forceNetwork) {
                 request.cacheControl(CacheControl.FORCE_NETWORK);
             }
-            try (Response response = client.newCall(request.build()).execute()) {
+            call = client.newCall(request.build());
+            if (cancel != null && !cancel.attach(call)) {
+                call.cancel();
+                return "";
+            }
+            try (Response response = call.execute()) {
                 str = response.body().string();
             }
         } catch (Exception unused) {
             str = "";
+        } finally {
+            if (cancel != null && call != null) {
+                cancel.detach(call);
+            }
         }
-        String tryFallback2 = tryFallback(url, str, forceNetwork);
+        if (cancel != null && cancel.isCancelled()) {
+            return "";
+        }
+        String tryFallback2 = tryFallback(url, str, forceNetwork, cancel);
         if (TextUtils.isEmpty(tryFallback2)) {
             if (TextUtils.isEmpty(str) && attempt < 2) {
+                if (cancel != null && cancel.isCancelled()) {
+                    return "";
+                }
                 mCookies.resetCookie(url.getHost());
                 try (Response ignored = client.newCall(new Request.Builder().url(new URL(url.getProtocol() + "://" + url.getHost() + "/index.php?nomobile=1")).build()).execute()) {
-                    return getResponse(url, attempt + 1, forceNetwork);
+                    return getResponse(url, attempt + 1, forceNetwork, cancel);
                 } catch (Exception unused2) {
                     str = "";
                 }

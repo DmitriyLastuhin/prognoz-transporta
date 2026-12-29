@@ -29,6 +29,7 @@ import com.noillicedert.bus_unofficial_client.entities.TransportMarkerInfo;
 import com.noillicedert.bus_unofficial_client.utils.CoordsDownloader;
 import com.noillicedert.bus_unofficial_client.utils.Storage;
 import com.noillicedert.bus_unofficial_client.utils.TransportIconCreator;
+import com.noillicedert.bus_unofficial_client.utils.WamHttpCancel;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -64,6 +65,7 @@ return thread;
 private final Object coordsTaskLock = new Object();
 private final Handler mainHandler = new Handler(Looper.getMainLooper());
 private Future<?> coordsLoadFuture;
+private WamHttpCancel coordsCancel;
 private long coordsRequestGeneration;
 private GeoPoint centerPoint;
     private ArrayList<Transport> forecastTransport;
@@ -305,13 +307,18 @@ generation = coordsRequestGeneration;
 if (coordsLoadFuture != null) {
 coordsLoadFuture.cancel(true);
 }
+if (coordsCancel != null) {
+coordsCancel.cancel();
+}
+final WamHttpCancel cancel = new WamHttpCancel();
+coordsCancel = cancel;
 coordsLoadFuture = COORDS_EXECUTOR.submit(new Runnable() {
 @Override
 public void run() {
 if (Thread.currentThread().isInterrupted()) {
 return;
 }
-final String data = CoordsDownloader.getRunnableForDownload(appContext, route.getRouteId());
+final String data = CoordsDownloader.getRunnableForDownload(appContext, route.getRouteId(), cancel);
 if (Thread.currentThread().isInterrupted()) {
 return;
 }
@@ -337,8 +344,12 @@ drawRoutePolyline(route, data);
 }
 
 private void cancelCoordsDownload() {
-synchronized (coordsTaskLock) {
+        synchronized (coordsTaskLock) {
 coordsRequestGeneration++;
+if (coordsCancel != null) {
+coordsCancel.cancel();
+coordsCancel = null;
+}
 if (coordsLoadFuture != null) {
 coordsLoadFuture.cancel(true);
 coordsLoadFuture = null;

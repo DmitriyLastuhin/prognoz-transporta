@@ -82,6 +82,7 @@ import com.noillicedert.bus_unofficial_client.utils.MenuTintUtils;
 import com.noillicedert.bus_unofficial_client.utils.PreferenceStorage;
 import com.noillicedert.bus_unofficial_client.utils.Storage;
 import com.noillicedert.bus_unofficial_client.utils.WamEta;
+import com.noillicedert.bus_unofficial_client.utils.WamHttpCancel;
 import com.noillicedert.bus_unofficial_client.utils.db.CityDatabaseHelper;
 import com.noillicedert.bus_unofficial_client.utils.db.GlobalDatabaseHelper;
 import java.net.URL;
@@ -128,6 +129,7 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
     private ArrayList<String> directionOptions = new ArrayList<>();
     private final Handler forecastHandler = new Handler(Looper.getMainLooper());
     private Future<?> forecastFuture;
+    private WamHttpCancel forecastCancel;
     private long forecastRequestGeneration;
     private final Handler autoUpdateHandler = new Handler(Looper.getMainLooper());
     private final Runnable autoUpdateTick = new Runnable() {
@@ -783,8 +785,10 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
     private void startForecastLoad() {
         cancelForecastLoad();
         final long generation = forecastRequestGeneration;
+        final WamHttpCancel cancel = new WamHttpCancel();
+        forecastCancel = cancel;
         final ForecastLoader.Request request = new ForecastLoader.Request(
-                getApplicationContext(), cityDB, cityConfig, stop, snapshotFilter(filter));
+                getApplicationContext(), cityDB, cityConfig, stop, snapshotFilter(filter), cancel);
         try {
             forecastFuture = FORECAST_EXECUTOR.submit(new Runnable() {
                 @Override
@@ -801,6 +805,7 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
                                 return;
                             }
                             forecastFuture = null;
+                            forecastCancel = null;
                             applyForecastResult(result);
                         }
                     });
@@ -829,6 +834,11 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
     private void cancelForecastLoad() {
         forecastRequestGeneration++;
         forecastHandler.removeCallbacksAndMessages(null);
+        WamHttpCancel cancel = forecastCancel;
+        forecastCancel = null;
+        if (cancel != null) {
+            cancel.cancel();
+        }
         Future<?> running = forecastFuture;
         forecastFuture = null;
         if (running != null) {

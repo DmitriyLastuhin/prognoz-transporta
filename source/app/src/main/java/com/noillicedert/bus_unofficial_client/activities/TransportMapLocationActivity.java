@@ -46,6 +46,7 @@ import com.noillicedert.bus_unofficial_client.recycler.WamForecastA11y;
 import com.noillicedert.bus_unofficial_client.utils.MenuTintUtils;
 import com.noillicedert.bus_unofficial_client.utils.PreferenceStorage;
 import com.noillicedert.bus_unofficial_client.utils.Storage;
+import com.noillicedert.bus_unofficial_client.utils.WamHttpCancel;
 import com.noillicedert.bus_unofficial_client.utils.db.CityDatabaseHelper;
 import com.noillicedert.bus_unofficial_client.utils.db.GlobalDatabaseHelper;
 import java.util.ArrayList;
@@ -78,9 +79,11 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
     private Calendar lastUpdateTime;
     private final Handler markersHandler = new Handler(Looper.getMainLooper());
     private Future<?> markersFuture;
+    private WamHttpCancel markersCancel;
     private long markersGeneration;
     private final Handler vehicleForecastHandler = new Handler(Looper.getMainLooper());
     private Future<?> vehicleForecastFuture;
+    private WamHttpCancel vehicleForecastCancel;
     private long vehicleForecastGeneration;
     private final Handler mapAutoUpdateHandler = new Handler(Looper.getMainLooper());
     private Runnable mapAutoUpdateTick;
@@ -281,8 +284,10 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
         cancelMarkersLoad();
         final long generation = markersGeneration;
         final long lastUpdateMs = lastUpdateTime == null ? 0L : lastUpdateTime.getTimeInMillis();
+        final WamHttpCancel cancel = new WamHttpCancel();
+        markersCancel = cancel;
         final VehicleMarkersLoader.Request request = new VehicleMarkersLoader.Request(
-                getApplicationContext(), cityConfig, routesToLoad, previousCurk, lastUpdateMs);
+                getApplicationContext(), cityConfig, routesToLoad, previousCurk, lastUpdateMs, cancel);
         try {
             markersFuture = MARKERS_EXECUTOR.submit(new Runnable() {
                 @Override
@@ -299,6 +304,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
                                 return;
                             }
                             markersFuture = null;
+                            markersCancel = null;
                             applyMarkersResult(result);
                         }
                     });
@@ -313,6 +319,11 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
     private void cancelMarkersLoad() {
         markersGeneration++;
         markersHandler.removeCallbacksAndMessages(null);
+        WamHttpCancel cancel = markersCancel;
+        markersCancel = null;
+        if (cancel != null) {
+            cancel.cancel();
+        }
         Future<?> running = markersFuture;
         markersFuture = null;
         if (running != null) {
@@ -509,8 +520,10 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
     private void startVehicleForecastLoad(String vehicleId, String routeType) {
         cancelVehicleForecastLoad();
         final long generation = vehicleForecastGeneration;
+        final WamHttpCancel cancel = new WamHttpCancel();
+        vehicleForecastCancel = cancel;
         final VehicleForecastLoader.Request request =
-                new VehicleForecastLoader.Request(cityConfig, vehicleId, routeType);
+                new VehicleForecastLoader.Request(cityConfig, vehicleId, routeType, cancel);
         try {
             vehicleForecastFuture = VEHICLE_FORECAST_EXECUTOR.submit(new Runnable() {
                 @Override
@@ -527,6 +540,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
                                 return;
                             }
                             vehicleForecastFuture = null;
+                            vehicleForecastCancel = null;
                             applyVehicleForecastLoad(stops);
                         }
                     });
@@ -541,6 +555,11 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
     private void cancelVehicleForecastLoad() {
         vehicleForecastGeneration++;
         vehicleForecastHandler.removeCallbacksAndMessages(null);
+        WamHttpCancel cancel = vehicleForecastCancel;
+        vehicleForecastCancel = null;
+        if (cancel != null) {
+            cancel.cancel();
+        }
         Future<?> running = vehicleForecastFuture;
         vehicleForecastFuture = null;
         if (running != null) {
