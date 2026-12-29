@@ -33,8 +33,7 @@ public final class WamMiddleA11y {
                 }
                 WamMiddleA11y.recheck(findViewById);
                 WamMiddleA11y.announceIfChanged(view);
-            } catch (Throwable th) {
-            }
+            } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         }
     }
 
@@ -55,8 +54,7 @@ public final class WamMiddleA11y {
                     sLastAt = elapsedRealtime;
                     view.announceForAccessibility(trim);
                 }
-            } catch (Throwable th) {
-            }
+            } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         }
     }
 
@@ -72,8 +70,7 @@ public final class WamMiddleA11y {
                 sLastText = trim;
                 sLastAt = SystemClock.elapsedRealtime();
                 view.announceForAccessibility(trim);
-            } catch (Throwable th) {
-            }
+            } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         }
     }
 
@@ -85,8 +82,7 @@ public final class WamMiddleA11y {
         if (view != null) {
             try {
                 view.post(new Post(view));
-            } catch (Throwable th) {
-            }
+            } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         }
     }
 
@@ -98,8 +94,7 @@ public final class WamMiddleA11y {
                 return;
             }
             update(view2, (ViewGroup) view2.findViewById(R.id.chip_group), sType, sNum, view2.findViewById(R.id.no_transport), view, sGenerated);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static String textOf(View view) {
@@ -188,8 +183,7 @@ public final class WamMiddleA11y {
                     return;
                 }
                 view2.setVisibility(android.view.View.GONE);
-            } catch (Throwable th) {
-            }
+            } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         }
     }
 }

@@ -355,8 +355,7 @@ public class PrefActivity extends WamLowVisionActivity {
                         try {
                             context.startService(new Intent(context, TripService.class)
                                     .setAction(TripService.ACTION_RELOAD));
-                        } catch (Throwable ignored) {
-                        }
+                        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
                     }
                     return true;
                 }
@@ -513,7 +512,7 @@ public class PrefActivity extends WamLowVisionActivity {
             final WamTripSpeech player;
             try {
                 player = new WamTripSpeech(context, TripPrefs.speechRate(context), engine);
-            } catch (Throwable error) {
+            } catch (Exception | LinkageError error) {
                 Toast.makeText(context, "Не удалось запустить синтезатор: "
                         + error.getClass().getSimpleName(), Toast.LENGTH_LONG).show();
                 return;

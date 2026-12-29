@@ -49,16 +49,14 @@ public final class WamA11yScreens {
             fixTree(decorView);
             WamA11yX.fixActivity(activity);
             homeNav(activity);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     public static void fixTree(View view) {
         if (view != null) {
             try {
                 walk(view, 0);
-            } catch (Throwable th) {
-            }
+            } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         }
     }
 
@@ -72,8 +70,7 @@ public final class WamA11yScreens {
                 return;
             }
             ((Toolbar) findViewById).setNavigationContentDescription("Меню");
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static boolean isLive(int i) {
@@ -99,8 +96,7 @@ public final class WamA11yScreens {
                 params.width = size;
                 view.setLayoutParams(params);
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private static String labelFor(int i) {

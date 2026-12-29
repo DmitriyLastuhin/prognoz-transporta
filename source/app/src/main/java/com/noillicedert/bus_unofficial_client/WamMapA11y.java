@@ -86,8 +86,7 @@ public final class WamMapA11y {
                 findViewById.setImportantForAccessibility(1);
                 hideMapViews(findViewById);
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     public static CharSequence mapDescription(Activity activity) {
@@ -107,8 +106,7 @@ public final class WamMapA11y {
         labelMap(activity);
         try {
             addStopsButton(activity);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static void labelFab(Activity activity, int i, String str) {
@@ -127,8 +125,7 @@ public final class WamMapA11y {
                     fab.setImageTintList(ColorStateList.valueOf(0xFFFFFFFF));
                 }
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static void labelMap(Activity activity) {
@@ -139,8 +136,7 @@ public final class WamMapA11y {
                 findViewById.setImportantForAccessibility(1);
                 hideMapViews(findViewById);
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static int dp(Activity activity, int i) {
@@ -153,8 +149,7 @@ public final class WamMapA11y {
             if (activity.getTheme().resolveAttribute(16843499, typedValue, true)) {
                 return TypedValue.complexToDimensionPixelSize(typedValue.data, activity.getResources().getDisplayMetrics());
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         return dp(activity, 56);
     }
 
@@ -219,7 +214,7 @@ public final class WamMapA11y {
         }
         try {
             return obj.getClass().getMethod(str, new Class[0]).invoke(obj, new Object[0]);
-        } catch (Throwable th) {
+        } catch (Exception | LinkageError th) {
             return null;
         }
     }
@@ -248,8 +243,7 @@ public final class WamMapA11y {
                     return (List) call2;
                 }
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         return null;
     }
 
@@ -257,8 +251,7 @@ public final class WamMapA11y {
         Object invoke = null;
         try {
             invoke = activity.getClass().getMethod("access$getCityDB$p", activity.getClass()).invoke(null, activity);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         if (invoke == null) {
             return null;
         }
@@ -326,12 +319,12 @@ public final class WamMapA11y {
                             }
                             i3 = i4;
                             i2 = i;
-                        } catch (Throwable th) {
+                        } catch (Exception | LinkageError th) {
                             i2 = i;
                             i3 = 0;
                             arrayList.add(new Item(obj, str, text2, i2, i3, str + "|" + i2 + "|" + i3));
                         }
-                    } catch (Throwable th2) {
+                    } catch (Exception | LinkageError th2) {
                         i = 0;
                     }
                     arrayList.add(new Item(obj, str, text2, i2, i3, str + "|" + i2 + "|" + i3));
@@ -554,12 +547,10 @@ public final class WamMapA11y {
             if (invoke != null && call != null) {
                 invoke.getClass().getMethod("setCenter", call.getClass()).invoke(invoke, call);
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         try {
             activity.getClass().getMethod("markerClicked", item.stop.getClass()).invoke(activity, item.stop);
-        } catch (Throwable th2) {
-        }
+        } catch (Exception | LinkageError th2) { android.util.Log.w("Wam", "suppressed exception", th2); }
         if (item.description.length() == 0) {
             str = item.name;
         } else {
@@ -567,8 +558,7 @@ public final class WamMapA11y {
         }
         try {
             activity.getWindow().getDecorView().postDelayed(new Announcer(activity, str), 450L);
-        } catch (Throwable th3) {
-        }
+        } catch (Exception | LinkageError th3) { android.util.Log.w("Wam", "suppressed exception", th3); }
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -586,8 +576,7 @@ public final class WamMapA11y {
         public void run() {
             try {
                 this.activity.getWindow().getDecorView().announceForAccessibility("Остановка " + this.spoken);
-            } catch (Throwable th) {
-            }
+            } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         }
     }
 
@@ -622,7 +611,7 @@ public final class WamMapA11y {
         }
         try {
             return Integer.parseInt(sb.toString());
-        } catch (Throwable th) {
+        } catch (Exception | LinkageError th) {
             return Integer.MAX_VALUE;
         }
     }
@@ -778,7 +767,7 @@ public final class WamMapA11y {
                 }
             }
             return hashSet;
-        } catch (Throwable th) {
+        } catch (Exception | LinkageError th) {
             return null;
         }
     }
@@ -789,16 +778,14 @@ public final class WamMapA11y {
         try {
             cls = Class.forName(COORDS_DOWNLOADER);
             invoke = cls.getMethod("fetchOrDownload", Context.class, obj.getClass()).invoke(null, context, obj);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         if (!(invoke instanceof String)) {
             try {
                 Object invoke2 = cls.getMethod("getRunnableForDownload", Context.class, obj.getClass()).invoke(null, context, obj);
                 if (invoke2 instanceof String) {
                     return (String) invoke2;
                 }
-            } catch (Throwable th) {
-            }
+            } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
             return null;
         }
         return (String) invoke;
@@ -866,10 +853,8 @@ public final class WamMapA11y {
             labelStopMap(activity);
             try {
                 addVehiclesButton(activity);
-            } catch (Throwable th) {
-            }
-        } catch (Throwable th2) {
-        }
+            } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
+        } catch (Exception | LinkageError th2) { android.util.Log.w("Wam", "suppressed exception", th2); }
     }
 
     private static String stopTitle(Activity activity) {
@@ -895,8 +880,7 @@ public final class WamMapA11y {
             findViewById.setContentDescription(sb.toString());
             findViewById.setImportantForAccessibility(1);
             hideMapViews(findViewById);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     /**
@@ -1004,7 +988,7 @@ public final class WamMapA11y {
                 declaredField.setAccessible(true);
                 return declaredField.get(obj);
             } catch (NoSuchFieldException e) {
-            } catch (Throwable th) {
+            } catch (Exception | LinkageError th) {
                 return null;
             }
         }
@@ -1191,12 +1175,10 @@ public final class WamMapA11y {
         }
         try {
             activity.getClass().getMethod("markerClicked", Class.forName(T_TRANSPORT_INFO), Class.forName(T_TRANSPORT), Class.forName(T_NEW_ROUTE)).invoke(activity, null, obj, fieldValue);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         try {
             activity.getWindow().getDecorView().postDelayed(new Spoken(activity, "Открыта карточка машины. " + vehicleLabel(obj)), 450L);
-        } catch (Throwable th2) {
-        }
+        } catch (Exception | LinkageError th2) { android.util.Log.w("Wam", "suppressed exception", th2); }
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -1214,8 +1196,7 @@ public final class WamMapA11y {
         public void run() {
             try {
                 this.activity.getWindow().getDecorView().announceForAccessibility(this.spoken);
-            } catch (Throwable th) {
-            }
+            } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         }
     }
 

@@ -37,13 +37,12 @@ public final class AsyncKt {
             public void run() {
                 try {
                     task.invoke(new AnkoAsyncContext<>(receiver));
-                } catch (Throwable error) {
+                } catch (Exception | LinkageError error) {
                     Log.e(TAG, "doAsync: задача завершилась ошибкой", error);
                     if (exceptionHandler != null) {
                         try {
                             exceptionHandler.invoke(error);
-                        } catch (Throwable ignored) {
-                        }
+                        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
                     }
                 }
             }
@@ -58,7 +57,7 @@ public final class AsyncKt {
             public void run() {
                 try {
                     block.invoke(context.getRef());
-                } catch (Throwable error) {
+                } catch (Exception | LinkageError error) {
                     Log.e(TAG, "uiThread: ошибка в главном потоке", error);
                 }
             }

@@ -55,7 +55,7 @@ public final class WamTripSpeech implements TextToSpeech.OnInitListener {
             } else {
                 this.tts = new TextToSpeech(appContext, this, this.engineName);
             }
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Log.e(TAG, "Не удалось создать синтезатор речи " + engineName, error);
             this.failed = true;
         }
@@ -120,7 +120,7 @@ public final class WamTripSpeech implements TextToSpeech.OnInitListener {
                     Log.w(TAG, "Ошибка озвучки: " + utteranceId + " (" + errorCode + ")");
                 }
             });
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             failed = true;
             Log.e(TAG, "Не удалось настроить синтезатор речи", error);
             return;
@@ -168,8 +168,7 @@ public final class WamTripSpeech implements TextToSpeech.OnInitListener {
             if (tts != null) {
                 try {
                     tts.stop();
-                } catch (Throwable ignored) {
-                }
+                } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
             }
         }
     }
@@ -180,8 +179,7 @@ public final class WamTripSpeech implements TextToSpeech.OnInitListener {
             if (ready && tts != null) {
                 try {
                     tts.setSpeechRate(rate);
-                } catch (Throwable ignored) {
-                }
+                } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
             }
         }
     }
@@ -194,8 +192,7 @@ public final class WamTripSpeech implements TextToSpeech.OnInitListener {
                 try {
                     tts.stop();
                     tts.shutdown();
-                } catch (Throwable ignored) {
-                }
+                } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
                 tts = null;
             }
         }
@@ -224,7 +221,7 @@ public final class WamTripSpeech implements TextToSpeech.OnInitListener {
         try {
             utteranceCounter++;
             tts.speak(text, TextToSpeech.QUEUE_ADD, null, "wam-trip-" + utteranceCounter);
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Log.e(TAG, "Не удалось произнести объявление", error);
         }
     }

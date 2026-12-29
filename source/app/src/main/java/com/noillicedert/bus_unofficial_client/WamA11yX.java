@@ -41,8 +41,7 @@ public final class WamA11yX {
                 public void run() {
                     try {
                         WamA11yX.walkAll(listView, 0);
-                    } catch (Throwable th) {
-                    }
+                    } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
                     WamA11yX.announceCount(listView);
                 }
             });
@@ -67,8 +66,7 @@ public final class WamA11yX {
             } else if (name.endsWith("activities.ForecastActivity")) {
                 fixTabs(activity);
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     @SuppressLint("RestrictedApi")
@@ -119,8 +117,7 @@ public final class WamA11yX {
                 }
                 minSize(view);
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static void init(Resources resources, String str) {
@@ -165,8 +162,7 @@ public final class WamA11yX {
                 try {
                     WamA11yX.watch(listView.getAdapter(), listView);
                     WamA11yX.walkAll(listView, 0);
-                } catch (Throwable th) {
-                }
+                } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
             }
         });
     }
@@ -179,8 +175,7 @@ public final class WamA11yX {
                 ((BaseAdapter) listAdapter).registerDataSetObserver(OBS);
                 sLastList = new WeakReference<>(listView);
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -224,13 +219,11 @@ public final class WamA11yX {
                             str = "Найдено " + count + " остановок";
                         }
                         listView.announceForAccessibility(str);
-                    } catch (Throwable th) {
-                    }
+                    } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
                 }
             };
             listView.postDelayed(sPending, 500L);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static void fixTabs(Activity activity) {
@@ -244,8 +237,7 @@ public final class WamA11yX {
             public void onGlobalLayout() {
                 try {
                     WamA11yX.syncTabs(tabHost);
-                } catch (Throwable th) {
-                }
+                } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
             }
         });
     }
@@ -310,8 +302,7 @@ public final class WamA11yX {
                 return;
             }
             view.setStateDescription(str);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static String labelOf(View view) {

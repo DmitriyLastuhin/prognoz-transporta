@@ -29,8 +29,7 @@ public final class WamScreenFit {
     public static void install(Application application) {
         try {
             application.registerActivityLifecycleCallbacks(new Callbacks());
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private static void fit(final Activity activity) {
@@ -62,7 +61,7 @@ public final class WamScreenFit {
                     applySideMargins(activity, content);
                 }
             });
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Log.e(TAG, "Не удалось подогнать " + name, error);
         }
     }
@@ -80,8 +79,7 @@ public final class WamScreenFit {
             if (large && maxWidth > 0 && width > maxWidth) {
                 side = (width - maxWidth) / 2;
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         View child = content.getChildAt(0);
         ViewGroup.LayoutParams params = child.getLayoutParams();
         if (!(params instanceof ViewGroup.MarginLayoutParams)) {

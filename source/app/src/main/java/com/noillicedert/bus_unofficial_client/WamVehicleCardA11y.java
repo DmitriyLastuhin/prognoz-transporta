@@ -33,8 +33,7 @@ public final class WamVehicleCardA11y {
             label(activity, R.id.route_time, "До прибытия: ");
             label(activity, R.id.route_last, "Данные обновлены: ");
             label(activity, R.id.update_time, "Обновлено: ");
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static void label(Activity activity, int i, String str) {
@@ -51,8 +50,7 @@ public final class WamVehicleCardA11y {
                 return;
             }
             textView.setContentDescription(null);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     public static void labelForecast(TableLayout tableLayout) {
@@ -66,8 +64,7 @@ public final class WamVehicleCardA11y {
             for (int i = 0; i < childCount; i++) {
                 labelRow(tableLayout.getChildAt(i));
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static void labelRow(View view) {
@@ -100,7 +97,6 @@ public final class WamVehicleCardA11y {
                 childAt.setImportantForAccessibility(2);
                 childAt2.setImportantForAccessibility(2);
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 }

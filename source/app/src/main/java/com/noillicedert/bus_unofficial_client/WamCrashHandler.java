@@ -31,8 +31,7 @@ public final class WamCrashHandler implements Thread.UncaughtExceptionHandler {
                 new Handler(looper).post(new WamDebug.ToastTask(context, str));
             }
             Thread.sleep(4000L);
-        } catch (Throwable unused) {
-        }
+        } catch (Exception | LinkageError unused) { android.util.Log.w("Wam", "suppressed exception", unused); }
         Thread.UncaughtExceptionHandler uncaughtExceptionHandler = this.prev;
         if (uncaughtExceptionHandler != null) {
             uncaughtExceptionHandler.uncaughtException(thread, th);

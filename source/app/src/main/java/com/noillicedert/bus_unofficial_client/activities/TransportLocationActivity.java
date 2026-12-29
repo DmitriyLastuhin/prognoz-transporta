@@ -55,7 +55,7 @@ public class TransportLocationActivity extends WamLowVisionActivity implements T
         ActionBar supportActionBar = getSupportActionBar();
         try {
             str = Storage.getRouteLongName(this, route);
-        } catch (Throwable unused) {
+        } catch (Exception | LinkageError unused) {
             str = null;
         }
         if (supportActionBar != null) {
@@ -135,7 +135,7 @@ public class TransportLocationActivity extends WamLowVisionActivity implements T
                 try {
                     NewRoute newRoute = (NewRoute) TransportLocationActivity.this.routes.get(i);
                     return String.format(Locale.US, "%s-%s", TransportLocationActivity.this.cityDB.getFirstStation(newRoute).getName(), TransportLocationActivity.this.cityDB.getLastStation(newRoute).getName());
-                } catch (Throwable unused) {
+                } catch (Exception | LinkageError unused) {
                     return null;
                 }
             }

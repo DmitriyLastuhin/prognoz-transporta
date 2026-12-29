@@ -64,8 +64,7 @@ public final class WamReminderService extends Service {
         try {
             ContextCompat.startForegroundService(context.getApplicationContext(),
                     new Intent(context.getApplicationContext(), WamReminderService.class));
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     public static void refresh(Context context) {
@@ -107,7 +106,7 @@ public final class WamReminderService extends Service {
             speech = new WamTripSpeech(this, rate, engine);
             currentEngine = engine;
             currentRate = rate;
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             speech = null;
         }
     }
@@ -243,7 +242,7 @@ public final class WamReminderService extends Service {
             String lastStop = best.optString("lastst", "").trim();
             String direction = best.optString("where", "").trim();
             return buildArrivalMessage(reminder, bestTime, lastStop, direction);
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             return "Напоминание: " + reminder.routeLabel + ", остановка "
                     + reminder.stopName + ". Не удалось получить прогноз.";
         }
@@ -323,7 +322,7 @@ public final class WamReminderService extends Service {
                     + ". По прогнозу сервера прибытие через "
                     + minutesText((bestTime + 59) / 60) + ". Сообщу, когда останется не больше "
                     + threshold + " минут.");
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             return new ArrivalCheck(false, "Напоминание: " + route + ", остановка " + stop
                     + ". Не удалось получить прогноз. Жду данные сервера.");
         }
@@ -387,7 +386,6 @@ public final class WamReminderService extends Service {
             if (manager != null) {
                 manager.notify(NOTIFICATION_ID, buildNotification(text));
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 }

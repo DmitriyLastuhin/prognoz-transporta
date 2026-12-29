@@ -53,8 +53,7 @@ public final class WamInstaller {
                 boolean started = false;
                 try {
                     started = installWithPackageInstaller(applicationContext, file);
-                } catch (Throwable ignored) {
-                }
+                } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
                 if (started) {
                     return;
                 }
@@ -66,8 +65,7 @@ public final class WamInstaller {
                             openFile(applicationContext, published);
                             return;
                         }
-                    } catch (Throwable ignored) {
-                    }
+                    } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
                 }
                 openPage(applicationContext);
             }
@@ -114,8 +112,7 @@ public final class WamInstaller {
         } finally {
             try {
                 session.close();
-            } catch (Throwable ignored) {
-            }
+            } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         }
     }
 
@@ -138,8 +135,7 @@ public final class WamInstaller {
             }
             preferences.edit().remove(PENDING).apply();
             install(applicationContext, file);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private static SharedPreferences prefs(Context context) {
@@ -205,8 +201,7 @@ public final class WamInstaller {
             intent.setData(Uri.parse(PAGE));
             intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             launch(context, intent);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     static void launch(final Context context, final Intent intent) {
@@ -215,8 +210,7 @@ public final class WamInstaller {
             public void run() {
                 try {
                     context.startActivity(intent);
-                } catch (Throwable th) {
-                }
+                } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
             }
         });
     }
@@ -227,8 +221,7 @@ public final class WamInstaller {
             public void run() {
                 try {
                     Toast.makeText(context, str, android.widget.Toast.LENGTH_LONG).show();
-                } catch (Throwable th) {
-                }
+                } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
             }
         });
     }
@@ -259,7 +252,7 @@ public final class WamInstaller {
                     outputStream.write(bArr, 0, read);
                 }
                 outputStream.flush();
-            } catch (Throwable th) {
+            } catch (Exception | LinkageError th) {
                 return null;
             }
             ContentValues contentValues2 = new ContentValues();
@@ -271,8 +264,7 @@ public final class WamInstaller {
         private static void cleanup(Context context) {
             try {
                 context.getContentResolver().delete(MediaStore.Downloads.EXTERNAL_CONTENT_URI, "_display_name LIKE ?", new String[]{"bus-update%"});
-            } catch (Throwable th) {
-            }
+            } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         }
     }
 
@@ -283,7 +275,7 @@ public final class WamInstaller {
         static boolean allowed(Context context) {
             try {
                 return context.getPackageManager().canRequestPackageInstalls();
-            } catch (Throwable th) {
+            } catch (Exception | LinkageError th) {
                 return false;
             }
         }
@@ -293,8 +285,7 @@ public final class WamInstaller {
                 Intent intent = new Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES", Uri.parse("package:" + context.getPackageName()));
                 intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
                 WamInstaller.launch(context, intent);
-            } catch (Throwable th) {
-            }
+            } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         }
     }
 }

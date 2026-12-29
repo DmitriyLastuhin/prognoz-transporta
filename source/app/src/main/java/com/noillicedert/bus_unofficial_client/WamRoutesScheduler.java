@@ -36,7 +36,7 @@ public final class WamRoutesScheduler {
                 builder.setPeriodic(DAY_MS);
             }
             scheduler.schedule(builder.build());
-        } catch (Throwable th) {
+        } catch (Exception | LinkageError th) {
             Log.w("WamRoutesScheduler", "не удалось запланировать обновление", th);
         }
     }
@@ -51,8 +51,7 @@ public final class WamRoutesScheduler {
                     return true;
                 }
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         return false;
     }
 }

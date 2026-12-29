@@ -58,8 +58,7 @@ public final class WamA11yActions {
                     info.setTooltipText(null);
                 }
             });
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     /**

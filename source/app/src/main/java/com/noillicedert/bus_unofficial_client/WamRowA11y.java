@@ -69,8 +69,7 @@ public final class WamRowA11y {
                 findViewById.setContentDescription(WamRowText.join("Показать прогноз", sb2));
                 findViewById.setImportantForAccessibility(1);
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static TextView textView(View view, int i) {

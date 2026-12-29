@@ -14,8 +14,7 @@ public final class WamNearbyA11y {
         if (view2 != null) {
             try {
                 view2.setAccessibilityLiveRegion(1);
-            } catch (Throwable th) {
-            }
+            } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         }
         if (view == null) {
             return;

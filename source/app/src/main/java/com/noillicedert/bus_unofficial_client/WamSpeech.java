@@ -43,7 +43,7 @@ public final class WamSpeech {
             List<ResolveInfo> services = context.getPackageManager()
                     .queryIntentServices(intent, 0);
             return services == null ? Collections.<ResolveInfo>emptyList() : services;
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return Collections.emptyList();
         }
     }
@@ -74,8 +74,7 @@ public final class WamSpeech {
                 if (appLabel != null && appLabel.length() > 0) {
                     label = appLabel.toString();
                 }
-            } catch (Throwable ignored) {
-            }
+            } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
             result.add(new EngineEntry(service.packageName, label));
         }
         Collections.sort(result, (first, second) ->
@@ -135,11 +134,9 @@ public final class WamSpeech {
     public static void apply(Context context) {
         try {
             TripService.applyPrefs(context);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         try {
             WamReminderService.refresh(context);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 }

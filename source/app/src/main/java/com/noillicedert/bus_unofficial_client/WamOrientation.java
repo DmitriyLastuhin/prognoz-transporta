@@ -27,8 +27,7 @@ public final class WamOrientation {
                     }
                     try {
                         activity.setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_USER);
-                    } catch (Throwable ignored) {
-                    }
+                    } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
                 }
 
                 @Override
@@ -55,7 +54,6 @@ public final class WamOrientation {
                 public void onActivityDestroyed(Activity activity) {
                 }
             });
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 }

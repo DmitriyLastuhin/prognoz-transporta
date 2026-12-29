@@ -574,8 +574,7 @@ coordsLoadFuture = null;
             this.selectedStopMarker.setRelatedObject(stop);
             this.selectedStopMarker.setEnabled(true);
             this.mapView.invalidate();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private void animateMarker(final Marker marker, final GeoPoint geoPoint) {

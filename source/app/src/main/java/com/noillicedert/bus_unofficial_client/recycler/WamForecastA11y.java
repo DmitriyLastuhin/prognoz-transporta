@@ -28,8 +28,7 @@ public final class WamForecastA11y {
             hide(textView2);
             hide(textView3);
             hide(textView4);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static void fillNoNumberRow(View view, TextView textView, TextView textView2, TextView textView3) {
@@ -47,8 +46,7 @@ public final class WamForecastA11y {
             hide(textView);
             hide(textView2);
             hide(textView3);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     /** Дополняет описание строки направлением машины, когда оно пришло из API. */
@@ -69,8 +67,7 @@ public final class WamForecastA11y {
             view.setContentDescription(base.length() == 0
                     ? "направление " + text
                     : base + ". направление " + text);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private static String boardOf(String str) {
@@ -153,8 +150,7 @@ public final class WamForecastA11y {
             hide(textView2);
             hide(textView3);
             hide(textView4);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     public static String routeOf(String str) {

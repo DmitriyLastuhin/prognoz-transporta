@@ -49,8 +49,7 @@ public final class WamReminderStore {
                     result.add(reminder);
                 }
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         return result;
     }
 
@@ -74,8 +73,7 @@ public final class WamReminderStore {
                 array.put(item);
             }
             prefs(context).edit().putString(KEY, array.toString()).apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     public static synchronized void put(Context context, WamReminder reminder) {

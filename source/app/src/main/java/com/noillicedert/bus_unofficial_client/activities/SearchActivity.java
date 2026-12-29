@@ -195,7 +195,7 @@ public final class SearchActivity extends WamLowVisionActivity {
             String message = "Остановки не загружены: сервер города не ответил списком остановок";
             Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show();
             announce(message);
-        } catch (Throwable th) {
+        } catch (Exception | LinkageError th) {
             WamDebug.toast(this, WamDebug.describe(th));
         }
     }
@@ -494,8 +494,7 @@ public final class SearchActivity extends WamLowVisionActivity {
     private void announce(String message) {
         try {
             this.mListView.announceForAccessibility(message);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private void announceResults(boolean announce, boolean nearby) {
@@ -772,7 +771,7 @@ public final class SearchActivity extends WamLowVisionActivity {
                 searchModel6.setListViewPosition(null);
             }
             announceResults(announce, nearby);
-        } catch (Throwable th) {
+        } catch (Exception | LinkageError th) {
             WamDebug.toast(this, WamDebug.describe(th));
         }
     }

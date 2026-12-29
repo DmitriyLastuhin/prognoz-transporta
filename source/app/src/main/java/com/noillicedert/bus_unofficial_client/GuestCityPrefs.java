@@ -27,8 +27,7 @@ public final class GuestCityPrefs {
             if (value != null && value.length() > 0) {
                 return value;
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         return GlobalDatabaseHelper.getCurrentCityId(context);
     }
 
@@ -42,8 +41,7 @@ public final class GuestCityPrefs {
                 editor.remove(KEY_GUEST);
             }
             editor.apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     /** Ставит основной город, только если он ещё не выбран. */
@@ -52,8 +50,7 @@ public final class GuestCityPrefs {
             if (prefs(context).getString(KEY_PRIMARY, "").length() == 0) {
                 setPrimary(context, cityId);
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     public static String getGuest(Context context) {
@@ -64,7 +61,7 @@ public final class GuestCityPrefs {
             }
             String primary = getPrimary(context);
             return guest.equals(primary) ? "" : guest;
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return "";
         }
     }
@@ -88,15 +85,13 @@ public final class GuestCityPrefs {
                 }
             }
             editor.apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     public static void clearGuest(Context context) {
         try {
             prefs(context).edit().remove(KEY_GUEST).apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     public static boolean hasGuest(Context context) {
@@ -106,7 +101,7 @@ public final class GuestCityPrefs {
         }
         try {
             return new GlobalDatabaseHelper(context).isCityInDB(guest);
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return false;
         }
     }

@@ -37,8 +37,7 @@ public final class WamSettings {
                     .putString(KEY_THEME, THEME_SYSTEM)
                     .putBoolean(KEY_THEME_DEFAULTED, true)
                     .apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     public static boolean isNightNow(Context context) {
@@ -55,7 +54,7 @@ public final class WamSettings {
                     return false;
                 }
                 return (context.getResources().getConfiguration().uiMode & 48) == 32;
-            } catch (Throwable th) {
+            } catch (Exception | LinkageError th) {
                 return false;
             }
         }
@@ -75,8 +74,7 @@ public final class WamSettings {
                 if ("light".equals(value)) {
                     return AppCompatDelegate.MODE_NIGHT_NO;
                 }
-            } catch (Throwable ignored) {
-            }
+            } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         }
         return AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM;
     }
@@ -94,7 +92,7 @@ public final class WamSettings {
         }
         try {
             return prefs(context).getBoolean(KEY_AUTO_REFRESH, true);
-        } catch (Throwable th) {
+        } catch (Exception | LinkageError th) {
             return true;
         }
     }
@@ -105,8 +103,7 @@ public final class WamSettings {
         }
         try {
             prefs(context).edit().putBoolean(KEY_AUTO_REFRESH, z).apply();
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     public static void install(PreferenceScreen preferenceScreen) {
@@ -116,7 +113,7 @@ public final class WamSettings {
         }
         try {
             context = preferenceScreen.getContext();
-        } catch (Throwable th) {
+        } catch (Exception | LinkageError th) {
             context = null;
         }
         addAutoRefresh(preferenceScreen, context);
@@ -133,8 +130,7 @@ public final class WamSettings {
                 if (general instanceof PreferenceCategory) {
                     target = (PreferenceCategory) general;
                 }
-            } catch (Throwable ignored) {
-            }
+            } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
             CheckBoxPreference checkBoxPreference = new CheckBoxPreference(context);
             checkBoxPreference.setKey(KEY_AUTO_REFRESH);
             checkBoxPreference.setTitle(AUTO_TITLE);
@@ -150,7 +146,6 @@ public final class WamSettings {
                 }
             });
             target.addPreference(checkBoxPreference);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 }

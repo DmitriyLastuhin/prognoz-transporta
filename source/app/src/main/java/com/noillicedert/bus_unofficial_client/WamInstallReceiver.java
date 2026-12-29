@@ -29,8 +29,7 @@ public final class WamInstallReceiver extends BroadcastReceiver {
                 confirmation.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 try {
                     context.startActivity(confirmation);
-                } catch (Throwable ignored) {
-                }
+                } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
             }
             return;
         }
@@ -56,7 +55,6 @@ public final class WamInstallReceiver extends BroadcastReceiver {
                 launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 context.startActivity(launch);
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 }

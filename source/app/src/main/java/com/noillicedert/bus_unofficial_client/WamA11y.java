@@ -82,8 +82,7 @@ public final class WamA11y {
         if (view != null) {
             try {
                 walk(view, 0);
-            } catch (Throwable th) {
-            }
+            } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         }
     }
 
@@ -98,8 +97,7 @@ public final class WamA11y {
             fix(decorView);
             WamA11yScreens.fixActivity(activity);
             decorView.getViewTreeObserver().addOnGlobalLayoutListener(new Layout(decorView));
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static void fixToolbars(View view) {
@@ -118,8 +116,7 @@ public final class WamA11y {
                     fixToolbars(group.getChildAt(i));
                 }
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private static String hintFor(int i) {
@@ -138,8 +135,7 @@ public final class WamA11y {
                 sApp = application;
                 application.registerActivityLifecycleCallbacks(new Callbacks());
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static String labelFor(int i) {
@@ -197,8 +193,7 @@ public final class WamA11y {
                         textView.setEllipsize(null);
                     }
                 }
-            } catch (Throwable ignored) {
-            }
+            } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         }
         if (view instanceof Toolbar) {
             Toolbar toolbar = (Toolbar) view;

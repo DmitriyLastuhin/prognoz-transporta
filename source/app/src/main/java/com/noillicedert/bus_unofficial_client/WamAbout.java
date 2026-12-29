@@ -32,8 +32,7 @@ public final class WamAbout {
                 Intent intent = new Intent("android.intent.action.VIEW", Uri.parse(str));
                 intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
                 view.getContext().startActivity(intent);
-            } catch (Throwable th) {
-            }
+            } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         }
     }
 
@@ -43,8 +42,7 @@ public final class WamAbout {
         }
         try {
             activity.startActivity(new Intent(activity, AboutActivity.class));
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     /** Собирает содержимое экрана «О приложении» для AboutActivity. */
@@ -89,7 +87,7 @@ public final class WamAbout {
             buttonParams.topMargin = dp(activity, 12);
             content.addView(button, buttonParams);
             return content;
-        } catch (Throwable th) {
+        } catch (Exception | LinkageError th) {
             return null;
         }
     }
@@ -136,7 +134,7 @@ public final class WamAbout {
             String message = "Скопировано: " + label;
             Toast.makeText(activity, message, Toast.LENGTH_SHORT).show();
             activity.getWindow().getDecorView().announceForAccessibility(message);
-        } catch (Throwable th) {
+        } catch (Exception | LinkageError th) {
             Toast.makeText(activity, "Не удалось скопировать", Toast.LENGTH_SHORT).show();
         }
     }
@@ -159,8 +157,7 @@ public final class WamAbout {
                 return;
             }
             ((Menu) invoke).add(0, MENU_ID, 100, TITLE).setCheckable(false).setIcon(R.drawable.all_about_24dp);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static String versionText(Activity activity) {
@@ -170,7 +167,7 @@ public final class WamAbout {
                 return "";
             }
             return packageInfo.versionName + " (" + packageInfo.versionCode + ")";
-        } catch (Throwable th) {
+        } catch (Exception | LinkageError th) {
             return "";
         }
     }

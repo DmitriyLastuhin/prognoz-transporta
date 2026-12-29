@@ -53,8 +53,7 @@ public final class WamHelp {
             if (invoke instanceof Menu) {
                 ((Menu) invoke).add(0, MENU_ID, 98, TITLE).setCheckable(false).setIcon(R.drawable.all_info_24dp);
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     public static void show(final Activity activity) {
@@ -63,8 +62,7 @@ public final class WamHelp {
         }
         try {
             activity.startActivity(new Intent(activity, HelpActivity.class));
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     /** Собирает содержимое экрана «Помощь» для HelpActivity. */
@@ -142,7 +140,7 @@ public final class WamHelp {
             linearLayout2.addView(button, buttonParams);
 
             return linearLayout2;
-        } catch (Throwable th) {
+        } catch (Exception | LinkageError th) {
             return null;
         }
     }

@@ -52,7 +52,7 @@ public final class WamLowVision {
         }
         try {
             return prefs(context).getBoolean(KEY_ENABLED, false);
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return false;
         }
     }
@@ -63,8 +63,7 @@ public final class WamLowVision {
         }
         try {
             prefs(context).edit().putBoolean(KEY_ENABLED, enabled).apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     public static String themeMode(Context context) {
@@ -76,8 +75,7 @@ public final class WamLowVision {
             if (THEME_LIGHT.equals(value) || THEME_DARK.equals(value)) {
                 return value;
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         return THEME_SYSTEM;
     }
 
@@ -90,8 +88,7 @@ public final class WamLowVision {
         }
         try {
             prefs(context).edit().putString(KEY_THEME, mode).apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     public static boolean isDark(Context context) {
@@ -111,7 +108,7 @@ public final class WamLowVision {
     private static boolean isSystemDark(Context context) {
         try {
             return (context.getResources().getConfiguration().uiMode & 48) == 32;
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return false;
         }
     }
@@ -135,7 +132,7 @@ public final class WamLowVision {
             }
             config.fontScale = scale;
             return base.createConfigurationContext(config);
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return base;
         }
     }
@@ -147,8 +144,7 @@ public final class WamLowVision {
         }
         try {
             activity.setTheme(isDark(activity) ? R.style.LowVisionDarkTheme : R.style.LowVisionLightTheme);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     /** Настраивает кнопку быстрого включения на главном экране. */
@@ -251,7 +247,7 @@ public final class WamLowVision {
             });
             matrix.postConcat(contrast);
             return new ColorMatrixColorFilter(matrix);
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return null;
         }
     }
@@ -277,8 +273,7 @@ public final class WamLowVision {
                     allowMenuTextWrap(navigationView, menuTextId);
                 }
             });
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private static void allowMenuTextWrap(View view, int menuTextId) {

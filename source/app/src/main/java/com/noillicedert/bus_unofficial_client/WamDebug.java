@@ -24,8 +24,7 @@ public final class WamDebug {
         public void run() {
             try {
                 Toast.makeText(this.ctx, this.msg, android.widget.Toast.LENGTH_LONG).show();
-            } catch (Throwable unused) {
-            }
+            } catch (Exception | LinkageError unused) { android.util.Log.w("Wam", "suppressed exception", unused); }
         }
     }
 
@@ -41,8 +40,7 @@ public final class WamDebug {
             if (clipboardManager != null) {
                 clipboardManager.setPrimaryClip(ClipData.newPlainText("Ошибка Bus", str));
             }
-        } catch (Throwable unused) {
-        }
+        } catch (Exception | LinkageError unused) { android.util.Log.w("Wam", "suppressed exception", unused); }
     }
 
     public static String describe(Throwable th) {
@@ -67,7 +65,7 @@ public final class WamDebug {
             }
             String sb2 = sb.toString();
             return sb2.length() > 500 ? sb2.substring(0, 500) : sb2;
-        } catch (Throwable unused) {
+        } catch (Exception | LinkageError unused) {
             return "unprintable throwable";
         }
     }
@@ -75,8 +73,7 @@ public final class WamDebug {
     public static void install(Context context) {
         try {
             Thread.setDefaultUncaughtExceptionHandler(new WamCrashHandler(context, Thread.getDefaultUncaughtExceptionHandler()));
-        } catch (Throwable unused) {
-        }
+        } catch (Exception | LinkageError unused) { android.util.Log.w("Wam", "suppressed exception", unused); }
     }
 
     public static void toast(Context context, String str) {
@@ -92,7 +89,6 @@ public final class WamDebug {
             if (mainLooper != null) {
                 new Handler(mainLooper).post(new ToastTask(context, str));
             }
-        } catch (Throwable unused) {
-        }
+        } catch (Exception | LinkageError unused) { android.util.Log.w("Wam", "suppressed exception", unused); }
     }
 }

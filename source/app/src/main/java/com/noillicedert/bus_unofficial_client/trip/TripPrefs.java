@@ -47,8 +47,7 @@ public final class TripPrefs {
         int value = DEFAULT_APPROACH;
         try {
             value = prefs(context).getInt(KEY_APPROACH, DEFAULT_APPROACH);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         for (int allowed : APPROACH_VALUES) {
             if (allowed == value) {
                 return value;
@@ -60,15 +59,14 @@ public final class TripPrefs {
     public static void setApproachMeters(Context context, int meters) {
         try {
             prefs(context).edit().putInt(KEY_APPROACH, meters).apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     /** Озвучивать ли расстояние («через 250 метров остановка …»). */
     public static boolean announceDistance(Context context) {
         try {
             return prefs(context).getBoolean(KEY_ANNOUNCE_DISTANCE, true);
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return true;
         }
     }
@@ -76,14 +74,13 @@ public final class TripPrefs {
     public static void setAnnounceDistance(Context context, boolean value) {
         try {
             prefs(context).edit().putBoolean(KEY_ANNOUNCE_DISTANCE, value).apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     public static boolean announcePassed(Context context) {
         try {
             return prefs(context).getBoolean(KEY_ANNOUNCE_PASSED, false);
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return false;
         }
     }
@@ -91,14 +88,13 @@ public final class TripPrefs {
     public static void setAnnouncePassed(Context context, boolean value) {
         try {
             prefs(context).edit().putBoolean(KEY_ANNOUNCE_PASSED, value).apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     public static boolean vibrate(Context context) {
         try {
             return prefs(context).getBoolean(KEY_VIBRATE, true);
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return true;
         }
     }
@@ -106,15 +102,14 @@ public final class TripPrefs {
     public static void setVibrate(Context context, boolean value) {
         try {
             prefs(context).edit().putBoolean(KEY_VIBRATE, value).apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     /** Объявлять только избранные остановки, а не все подряд. */
     public static boolean onlyFavorites(Context context) {
         try {
             return prefs(context).getBoolean(KEY_ONLY_FAVORITES, false);
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return false;
         }
     }
@@ -122,16 +117,14 @@ public final class TripPrefs {
     public static void setOnlyFavorites(Context context, boolean value) {
         try {
             prefs(context).edit().putBoolean(KEY_ONLY_FAVORITES, value).apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     public static float speechRate(Context context) {
         float value = 1.0f;
         try {
             value = prefs(context).getFloat(KEY_SPEECH_RATE, 1.0f);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         if (value < 0.5f) {
             return 0.5f;
         }
@@ -141,8 +134,7 @@ public final class TripPrefs {
     public static void setSpeechRate(Context context, float rate) {
         try {
             prefs(context).edit().putFloat(KEY_SPEECH_RATE, rate).apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     /**
@@ -153,7 +145,7 @@ public final class TripPrefs {
         try {
             String value = prefs(context).getString(KEY_TTS_ENGINE, "");
             return value == null ? "" : value;
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return "";
         }
     }
@@ -161,15 +153,14 @@ public final class TripPrefs {
     public static void setTtsEngine(Context context, String engine) {
         try {
             prefs(context).edit().putString(KEY_TTS_ENGINE, engine == null ? "" : engine).apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     /** Поездка была запущена (переживает перезапуск процесса для подсказки на экране). */
     public static boolean isActive(Context context) {
         try {
             return prefs(context).getBoolean(KEY_ACTIVE, false);
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return false;
         }
     }
@@ -177,7 +168,6 @@ public final class TripPrefs {
     public static void setActive(Context context, boolean active) {
         try {
             prefs(context).edit().putBoolean(KEY_ACTIVE, active).apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 }

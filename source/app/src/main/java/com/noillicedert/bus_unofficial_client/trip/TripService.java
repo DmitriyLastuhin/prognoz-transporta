@@ -128,7 +128,7 @@ public class TripService extends Service {
             }
             try {
                 tick();
-            } catch (Throwable error) {
+            } catch (Exception | LinkageError error) {
                 Log.e(TAG, "Ошибка в планировщике поездки", error);
             }
             handler.postDelayed(this, SCHEDULER_PERIOD_MS);
@@ -213,7 +213,7 @@ public class TripService extends Service {
         }
         try {
             service.applyPrefsInternal(context);
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Log.e(TAG, "Не удалось применить настройки", error);
         }
     }
@@ -293,7 +293,7 @@ public class TripService extends Service {
                 startTrip();
                 return START_NOT_STICKY;
             }
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Log.e(TAG, "Ошибка обработки команды " + action, error);
         }
         stopSelf();
@@ -337,7 +337,7 @@ public class TripService extends Service {
                 startForeground(NOTIFICATION_ID, notification);
             }
             return true;
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Log.e(TAG, "Не удалось вывести службу на передний план", error);
             return false;
         }
@@ -480,13 +480,11 @@ public class TripService extends Service {
         if (notificationManager != null) {
             try {
                 notificationManager.cancel(NOTIFICATION_ID);
-            } catch (Throwable ignored) {
-            }
+            } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         }
         try {
             stopForeground(true);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         handler.postDelayed(new Runnable() {
             @Override
             public void run() {
@@ -584,7 +582,7 @@ locationClient = LocationServices.getFusedLocationProviderClient(this);
                     for (int i = 0; i < locations.size(); i++) {
                         try {
                             handleLocation(locations.get(i));
-                        } catch (Throwable error) {
+                        } catch (Exception | LinkageError error) {
                             Log.e(TAG, "Ошибка обработки координаты", error);
                         }
                     }
@@ -600,13 +598,13 @@ locationClient = LocationServices.getFusedLocationProviderClient(this);
                 if (location != null && sRunning) {
                     try {
                         handleLocation(location);
-                    } catch (Throwable error) {
+                    } catch (Exception | LinkageError error) {
                         Log.e(TAG, "Ошибка обработки последней координаты", error);
                     }
                 }
             });
             return true;
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Log.e(TAG, "Не удалось подписаться на геолокацию", error);
             return false;
         }
@@ -616,7 +614,7 @@ locationClient = LocationServices.getFusedLocationProviderClient(this);
         if (locationClient != null && locationCallback != null) {
             try {
                 locationClient.removeLocationUpdates(locationCallback);
-            } catch (Throwable error) {
+            } catch (Exception | LinkageError error) {
                 Log.w(TAG, "Не удалось отписаться от геолокации", error);
             }
         }
@@ -786,8 +784,7 @@ locationClient = LocationServices.getFusedLocationProviderClient(this);
             } else {
                 vibrator.vibrate(pattern, -1);
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private boolean isLocationEnabled() {
@@ -801,7 +798,7 @@ locationClient = LocationServices.getFusedLocationProviderClient(this);
             }
             return manager.isProviderEnabled(LocationManager.GPS_PROVIDER)
                     || manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Log.e(TAG, "Не удалось проверить геолокацию", error);
             return false;
         }
@@ -846,7 +843,7 @@ locationClient = LocationServices.getFusedLocationProviderClient(this);
                         stop.getCoord().getLatitudeE6() / 1000000.0d,
                         stop.getCoord().getLongitudeE6() / 1000000.0d));
             }
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Log.e(TAG, "Не удалось загрузить остановки города", error);
         }
         return result;
@@ -912,7 +909,7 @@ locationClient = LocationServices.getFusedLocationProviderClient(this);
             notifiedText = text;
             lastNotifyAt = now;
             notificationManager.notify(NOTIFICATION_ID, buildNotification());
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Log.e(TAG, "Не удалось обновить уведомление", error);
         }
     }
@@ -962,7 +959,7 @@ locationClient = LocationServices.getFusedLocationProviderClient(this);
             channel.setSound(null, null);
             channel.enableVibration(false);
             notificationManager.createNotificationChannel(channel);
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Log.e(TAG, "Не удалось создать канал уведомлений", error);
         }
     }
@@ -992,7 +989,7 @@ locationClient = LocationServices.getFusedLocationProviderClient(this);
             if (!wakeLock.isHeld()) {
                 wakeLock.acquire(2 * 60 * 60 * 1000L);
             }
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Log.e(TAG, "Не удалось взять wake lock", error);
         }
     }
@@ -1002,7 +999,6 @@ locationClient = LocationServices.getFusedLocationProviderClient(this);
             if (wakeLock != null && wakeLock.isHeld()) {
                 wakeLock.release();
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 }

@@ -59,7 +59,7 @@ public final class ForecastCache {
                     tmp.delete();
                 }
             }
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Log.e(TAG, "save failed " + target.getAbsolutePath(), error);
             tmp.delete();
         }
@@ -88,7 +88,7 @@ public final class ForecastCache {
                     return new Entry(body, savedAt);
                 }
             }
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Log.e(TAG, "load failed " + source.getAbsolutePath(), error);
         }
         return null;
@@ -100,7 +100,7 @@ public final class ForecastCache {
             String name = cityId + "_" + stopId.getType() + "_" + stopId.getId();
             name = name.replaceAll("[^A-Za-z0-9_.-]", "_");
             return new File(directory, name + ".json");
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return null;
         }
     }

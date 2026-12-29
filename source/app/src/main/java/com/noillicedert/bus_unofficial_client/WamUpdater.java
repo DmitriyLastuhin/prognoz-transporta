@@ -53,8 +53,7 @@ public final class WamUpdater {
                 return;
             }
             decorView.announceForAccessibility(str);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static void launchApp(Context context) {
@@ -64,8 +63,7 @@ public final class WamUpdater {
                 launchIntentForPackage.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
                 context.startActivity(launchIntentForPackage);
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     public static void setAnchor(View view) {
@@ -127,8 +125,7 @@ public final class WamUpdater {
             // же скачанного APK, даже если приложение вернулось не на главный экран.
             WamInstaller.resume(activity);
             start(activity.getApplicationContext(), false);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     public static void onResume(Activity activity) {
@@ -186,8 +183,7 @@ public final class WamUpdater {
             }
             new File(string).delete();
             prefs.edit().remove("pending_apk").apply();
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static boolean isNewer(Context context, File file) {
@@ -201,7 +197,7 @@ public final class WamUpdater {
                 }
             }
             return false;
-        } catch (Throwable th) {
+        } catch (Exception | LinkageError th) {
             return false;
         }
     }
@@ -230,7 +226,7 @@ public final class WamUpdater {
                 synchronized (WamUpdater.class) {
                     WamUpdater.running = false;
                 }
-            } catch (Throwable th) {
+            } catch (Exception | LinkageError th) {
                 try {
                     if (this.manual) {
                         WamUpdater.toast(this.ctx, "Не удалось проверить обновления");
@@ -238,7 +234,7 @@ public final class WamUpdater {
                     synchronized (WamUpdater.class) {
                         WamUpdater.running = false;
                     }
-                } catch (Throwable th2) {
+                } catch (Exception | LinkageError th2) {
                     synchronized (WamUpdater.class) {
                         WamUpdater.running = false;
                         throw th2;
@@ -294,7 +290,7 @@ public final class WamUpdater {
                 String download = null;
                 try {
                     download = WamUpdater.download(optString2, file);
-                } catch (Throwable ignored) {
+                } catch (Exception | LinkageError ignored) {
                     file.delete();
                 }
                 prefs.edit().putString("last_sha", optString).putLong("last_sha_at", currentTimeMillis).apply();
@@ -421,8 +417,7 @@ public final class WamUpdater {
                 try {
                     Toast.makeText(context, str, android.widget.Toast.LENGTH_LONG).show();
                     WamUpdater.announce(str);
-                } catch (Throwable th) {
-                }
+                } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
             }
         });
     }

@@ -296,8 +296,7 @@ public class TransportLocationFragment extends Fragment implements TransportLoca
                 if (url != null) {
                     str = url;
                 }
-            } catch (Throwable unused) {
-            }
+            } catch (Exception | LinkageError unused) { android.util.Log.w("Wam", "suppressed exception", unused); }
         }
         showMessage(context.getString(R.string.no_internet_connection, str));
     }

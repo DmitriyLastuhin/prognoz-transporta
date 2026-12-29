@@ -58,7 +58,7 @@ public final class WamLicenseInfo {
                     .setCancelable(true)
                     .show();
             WamDialogA11y.styleButtons(dialog, activity);
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             WamDebug.toast(activity, "Не удалось открыть текст лицензии.");
         }
     }

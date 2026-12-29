@@ -42,8 +42,7 @@ public final class WamInsets {
     public static void install(Application application) {
         try {
             application.registerActivityLifecycleCallbacks(new Callbacks());
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private static void fit(Activity activity) {
@@ -101,8 +100,7 @@ public final class WamInsets {
                     });
             applyAppearance(activity);
             ViewCompat.requestApplyInsets(root);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     /** Добавляет нижний системный отступ конкретному view (например, bottom sheet). */
@@ -144,12 +142,10 @@ public final class WamInsets {
                             view.setPadding(view.getPaddingLeft(), view.getPaddingTop(),
                                     view.getPaddingRight(), wanted);
                         }
-                    } catch (Throwable ignored) {
-                    }
+                    } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
                 }
             });
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private static void applyAppearance(Activity activity) {
@@ -157,8 +153,7 @@ public final class WamInsets {
             WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(
                     activity.getWindow(), activity.getWindow().getDecorView());
             controller.setAppearanceLightStatusBars(!WamSettings.isNightNow(activity));
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private static boolean hasFitSystemWindows(View view) {

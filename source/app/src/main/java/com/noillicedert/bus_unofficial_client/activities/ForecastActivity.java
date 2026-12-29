@@ -184,8 +184,7 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
         public void run() {
             try {
                 updateTripButton();
-            } catch (Throwable ignored) {
-            }
+            } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
             tripHandler.postDelayed(this, 1500L);
         }
     };
@@ -278,12 +277,10 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
                         if (!isFinishing() && !isDestroyed()) {
                             decor.announceForAccessibility(text);
                         }
-                    } catch (Throwable ignored) {
-                    }
+                    } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
                 }
             }, 950L);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     /** При открытии остановки TalkBack начинает с кнопки «Перейти вверх». */
@@ -302,12 +299,10 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
                             up.performAccessibilityAction(
                                     AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
                         }
-                    } catch (Throwable ignored) {
-                    }
+                    } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
                 }
             }, 450L);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private static View findViewWithDescription(View view, String description) {
@@ -900,8 +895,7 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
         try {
             PowerManager powerManager = (PowerManager) getSystemService(POWER_SERVICE);
             screenOff = powerManager != null && !powerManager.isInteractive();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         if (screenOff && PreferenceStorage.isForecastAutoUpdateEnabled(this)) {
             // Экран заблокирован: не прекращаем обновление остановки, а
             // уведомление и wake lock не дают процессу уснуть.
@@ -1016,7 +1010,7 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
                     Toast.LENGTH_SHORT).show();
             tripHandler.removeCallbacks(tripPoll);
             tripHandler.postDelayed(tripPoll, 500L);
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Toast.makeText(this, "Не удалось запустить поездку: "
                     + error.getClass().getSimpleName(), Toast.LENGTH_LONG).show();
         }
@@ -1029,7 +1023,7 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
             Toast.makeText(this, "Объявление остановок выключено", Toast.LENGTH_SHORT).show();
             tripHandler.removeCallbacks(tripPoll);
             tripHandler.postDelayed(tripPoll, 400L);
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Toast.makeText(this, "Не удалось остановить объявления: "
                     + error.getClass().getSimpleName(), Toast.LENGTH_LONG).show();
         }
@@ -1107,8 +1101,7 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
             intent.addCategory("android.intent.category.DEFAULT");
             intent.setFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private void initializeTabs() {
@@ -1183,8 +1176,7 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
                             }
                         });
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     /**

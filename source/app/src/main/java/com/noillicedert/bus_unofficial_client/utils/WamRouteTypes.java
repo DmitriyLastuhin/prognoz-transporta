@@ -103,8 +103,7 @@ public final class WamRouteTypes {
                 value.append(entry.getKey()).append('=').append(entry.getValue());
             }
             prefs(context).edit().putString(cityId, value.toString()).apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     public static void load(Context context, String cityId) {        try {
@@ -125,7 +124,7 @@ public final class WamRouteTypes {
                 }
             }
             current = map;
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             current = Collections.emptyMap();
         }
     }
@@ -133,8 +132,7 @@ public final class WamRouteTypes {
     public static void remove(Context context, String cityId) {
         try {
             prefs(context).edit().remove(cityId).apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     public static boolean isEmpty() {

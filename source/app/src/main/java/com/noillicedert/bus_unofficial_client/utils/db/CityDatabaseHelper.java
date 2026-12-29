@@ -66,8 +66,7 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
             if (mInstance != null) {
                 mInstance.close();
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         mInstance = null;
         mCityId = null;
     }
@@ -80,8 +79,7 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
         closeInstance();
         try {
             context.deleteDatabase(cityId + "bus_db");
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         WamRouteTypes.remove(context, cityId);
     }
 
@@ -522,7 +520,7 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
         try (Cursor cursor = database.rawQuery("SELECT 1 FROM favstations WHERE st_id=? AND st_type=?",
                 new String[]{String.valueOf(stop.getId()), stop.getType()})) {
             return cursor.moveToFirst();
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return false;
         } finally {
             database.close();
@@ -544,7 +542,7 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
             values.put("st_type", stop.getType());
             values.put("order_num", order + 1);
             return database.insert("favstations", null, values) != -1;
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return false;
         } finally {
             database.close();
@@ -559,7 +557,7 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
         try {
             return database.delete("favstations", "st_id=? AND st_type=?",
                     new String[]{String.valueOf(stop.getId()), stop.getType()}) > 0;
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return false;
         } finally {
             database.close();
@@ -574,7 +572,7 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
             }
             return SQLiteDatabase.openDatabase(file.getAbsolutePath(), null,
                     writable ? SQLiteDatabase.OPEN_READWRITE : SQLiteDatabase.OPEN_READONLY);
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return null;
         }
     }
@@ -590,8 +588,7 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
             while (cursor.moveToNext()) {
                 result.add(cursor.getString(0) + ":" + cursor.getString(1));
             }
-        } catch (Throwable ignored) {
-        } finally {
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); } finally {
             database.close();
         }
         return result;

@@ -69,8 +69,7 @@ public class RouteId implements Parcelable {
     public static int parseType(String str) {
         try {
             return WamRouteTypes.resolve(str);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         if (str.endsWith("р")) {
             return 8;
         }

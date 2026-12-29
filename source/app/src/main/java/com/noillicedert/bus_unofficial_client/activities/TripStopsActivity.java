@@ -186,7 +186,7 @@ public class TripStopsActivity extends WamLowVisionActivity {
                 return;
             }
             url = city.getVehicleForecastUrl(this.vehicleId, String.valueOf(this.routeType));
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             showError("Не удалось подготовить запрос прогноза рейса. Попробуйте ещё раз.");
             return;
         }
@@ -211,8 +211,7 @@ public class TripStopsActivity extends WamLowVisionActivity {
                 String response = "";
                 try {
                     response = HtmlHelper.getResponse(new URL(requestUrl));
-                } catch (Throwable ignored) {
-                }
+                } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
                 final String body = response;
                 mainHandler.post(new Runnable() {
                     @Override
@@ -234,7 +233,7 @@ public class TripStopsActivity extends WamLowVisionActivity {
         List<WamTripStops.Stop> stops;
         try {
             stops = WamTripStops.parse(body);
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             if (this.adapter.getItemCount() > 0) {
                 this.status.setVisibility(View.VISIBLE);
                 this.status.setText("Не удалось обновить прогноз. Показаны ранее полученные остановки.");

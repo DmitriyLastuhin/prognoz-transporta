@@ -21,8 +21,7 @@ public final class WamDialogA11y {
         try {
             button.setTextColor(WamLowVision.isDark(context) ? Color.WHITE : Color.BLACK);
             button.setAllCaps(false);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     public static void styleButtons(AlertDialog dialog, Context context) {
@@ -42,8 +41,7 @@ public final class WamDialogA11y {
                     button.setTextColor(color);
                     button.setAllCaps(false);
                 }
-            } catch (Throwable ignored) {
-            }
+            } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         }
     }
 }

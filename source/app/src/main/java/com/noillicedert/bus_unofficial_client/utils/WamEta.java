@@ -279,7 +279,6 @@ public class WamEta {
             } else {
                 vibrator.vibrate(pattern, -1);
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 }

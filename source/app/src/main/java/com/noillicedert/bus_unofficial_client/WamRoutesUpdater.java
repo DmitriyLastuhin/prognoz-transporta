@@ -36,8 +36,7 @@ public final class WamRoutesUpdater {
                 try {
                     String config = HtmlHelper.getResponse(new URL(city.getConfigUrl()));
                     WamRouteTypes.save(context, cityId, WamRouteTypes.parseConfig(config));
-                } catch (Throwable ignored) {
-                }
+                } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
             }
             String response = HtmlHelper.getResponse(new URL(city.getRoutesUrl()));
             JSONArray routes = new JSONArray(response);
@@ -48,7 +47,7 @@ public final class WamRoutesUpdater {
             int count = database.refreshRoutes(routes);
             Log.i("WamRoutesUpdater", "город " + cityId + ", маршрутов " + count);
             return true;
-        } catch (Throwable th) {
+        } catch (Exception | LinkageError th) {
             Log.w("WamRoutesUpdater", "не удалось обновить маршруты", th);
             return false;
         }

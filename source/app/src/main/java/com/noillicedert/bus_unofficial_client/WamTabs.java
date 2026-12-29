@@ -70,8 +70,7 @@ public final class WamTabs {
                 public void onActivityDestroyed(Activity activity) {
                 }
             });
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -98,8 +97,7 @@ public final class WamTabs {
                 linearLayout.setTag(TAG_BAR);
                 try {
                     linearLayout.setFitsSystemWindows(true);
-                } catch (Throwable th) {
-                }
+                } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
                 linearLayout.addView(frameLayout, new LinearLayout.LayoutParams(-1, 0, 1.0f));
                 int barHeight = barHeight(activity);
                 View bar = buildBar(activity);
@@ -109,8 +107,7 @@ public final class WamTabs {
                 viewGroup.addView(linearLayout, new LinearLayout.LayoutParams(-1, -1));
                 sync(activity);
             }
-        } catch (Throwable th2) {
-        }
+        } catch (Exception | LinkageError th2) { android.util.Log.w("Wam", "suppressed exception", th2); }
     }
 
     private static int barHeight(Activity activity) {
@@ -209,8 +206,7 @@ public final class WamTabs {
     private static void hideFromA11y(View view) {
         try {
             view.setImportantForAccessibility(2);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static void applyTabState(Activity activity, View view, int i, boolean z) {
@@ -248,8 +244,7 @@ public final class WamTabs {
             view.setContentDescription(i == 2
                     ? "Открыть ближайшие остановки"
                     : "Открыть избранные остановки");
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     /* JADX INFO: Access modifiers changed from: private */
@@ -265,11 +260,10 @@ public final class WamTabs {
             } else {
                 startHome(activity, i);
             }
-        } catch (Throwable th) {
+        } catch (Exception | LinkageError th) {
             try {
                 startHome(activity, i);
-            } catch (Throwable th2) {
-            }
+            } catch (Exception | LinkageError th2) { android.util.Log.w("Wam", "suppressed exception", th2); }
         }
     }
 
@@ -281,7 +275,7 @@ public final class WamTabs {
             }
             sShowFragment.invoke(activity, Integer.valueOf(i), Boolean.FALSE);
             return true;
-        } catch (Throwable th) {
+        } catch (Exception | LinkageError th) {
             sShowFragment = null;
             return false;
         }
@@ -310,8 +304,7 @@ public final class WamTabs {
                 showFragment(activity, intExtra);
                 sync(activity);
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     public static void sync(Activity activity) {
@@ -333,14 +326,13 @@ public final class WamTabs {
                 sDrawerOpen.remove(activity);
             }
             sync(activity);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private static boolean isDrawerOpen(Activity activity) {
         try {
             return Boolean.TRUE.equals(sDrawerOpen.get(activity));
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return false;
         }
     }
@@ -390,8 +382,7 @@ public final class WamTabs {
                     }
                 }
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static int currentSection(Activity activity) {
@@ -402,14 +393,12 @@ public final class WamTabs {
             if (section >= 1 && section <= 4) {
                 return section;
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         Object invoke = null;
         Object invoke2;
         try {
             invoke = activity.getClass().getMethod("getSupportFragmentManager", new Class[0]).invoke(activity, new Object[0]);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         if (invoke == null) {
             return 0;
         }
@@ -419,7 +408,7 @@ public final class WamTabs {
             if (identifier == 0 || (invoke2 = method.invoke(invoke, Integer.valueOf(identifier))) == null) {
                 return 0;
             }
-        } catch (Throwable th) {
+        } catch (Exception | LinkageError th) {
             return 0;
         }
         String name = invoke2.getClass().getName();
@@ -437,8 +426,7 @@ public final class WamTabs {
             if (obj != null) {
                 obj.getClass().getMethod("closeDrawers", new Class[0]).invoke(obj, new Object[0]);
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static boolean isHome(Activity activity) {
@@ -448,7 +436,7 @@ public final class WamTabs {
     private static int dp(Activity activity, int i) {
         try {
             return Math.round(i * activity.getResources().getDisplayMetrics().density);
-        } catch (Throwable th) {
+        } catch (Exception | LinkageError th) {
             return i;
         }
     }
@@ -459,8 +447,7 @@ public final class WamTabs {
             if (identifier != 0) {
                 return activity.getResources().getColor(identifier);
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         return i;
     }
 
@@ -470,8 +457,7 @@ public final class WamTabs {
             if (identifier != 0) {
                 return activity.getString(identifier);
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         return str2;
     }
 }

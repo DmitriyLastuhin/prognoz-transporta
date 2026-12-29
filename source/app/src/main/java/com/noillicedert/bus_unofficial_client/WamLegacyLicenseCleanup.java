@@ -21,14 +21,12 @@ final class WamLegacyLicenseCleanup {
                     .edit()
                     .clear()
                     .apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         try {
             File state = new File(context.getFilesDir(), LEGACY_STATE_FILE);
             if (state.exists()) {
                 state.delete();
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 }

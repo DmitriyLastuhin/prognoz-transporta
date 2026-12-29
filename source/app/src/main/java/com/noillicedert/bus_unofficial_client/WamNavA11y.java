@@ -29,8 +29,7 @@ public final class WamNavA11y {
                         applyRows(navigationView, labelId);
                     }
                     attachListListeners(navigationView);
-                } catch (Throwable ignored) {
-                }
+                } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
             }
         });
     }
@@ -84,8 +83,7 @@ public final class WamNavA11y {
             if (labelId != 0) {
                 applyRows(navigationView, labelId);
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private static void applyRows(View view, int labelId) {
@@ -132,8 +130,7 @@ public final class WamNavA11y {
                 return guestId.length() > 0
                         && guestId.equals(GlobalDatabaseHelper.getCurrentCityId(host.getContext()));
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         return false;
     }
 

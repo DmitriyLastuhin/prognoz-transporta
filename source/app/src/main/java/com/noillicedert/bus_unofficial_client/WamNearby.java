@@ -24,8 +24,7 @@ public final class WamNearby {
             }
             sOpened = true;
             nearestStopsFragment.onViewClick(null, stop);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     public static void onCreate(Activity activity, Bundle bundle) {

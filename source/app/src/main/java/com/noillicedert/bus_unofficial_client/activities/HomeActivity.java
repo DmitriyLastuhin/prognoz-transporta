@@ -92,8 +92,7 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
         public void run() {
             try {
                 updateHomeTripButton();
-            } catch (Throwable ignored) {
-            }
+            } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
             homeTripHandler.postDelayed(this, 1500L);
         }
     };
@@ -186,8 +185,7 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
             if (menuItem != null && menuItem.isCheckable()) {
                 menuItem.setChecked(true);
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     @Override // androidx.fragment.app.FragmentActivity, android.app.Activity
@@ -211,7 +209,7 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
                 drawerLayout.closeDrawers();
             }
             startActivityForResult(new Intent(this, CityPickerActivity.class), REQUEST_CODE_PICK_CITY);
-        } catch (Throwable th) {
+        } catch (Exception | LinkageError th) {
             Toast.makeText(this, String.valueOf(th), android.widget.Toast.LENGTH_SHORT).show();
         }
     }
@@ -226,8 +224,7 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
                 textView.setImportantForAccessibility(1);
                 WamHeaderA11y.labelCity(textView);
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     @Override // androidx.appcompat.app.AppCompatActivity, androidx.fragment.app.FragmentActivity, androidx.core.app.ComponentActivity, android.app.Activity
@@ -317,12 +314,10 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
             updateLowVisionMenuItem();
             updateGuestButton();
             WamNavA11y.apply(this.mNavView);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         try {
             wamSetupCityButton();
-        } catch (Throwable unused) {
-        }
+        } catch (Exception | LinkageError unused) { android.util.Log.w("Wam", "suppressed exception", unused); }
         this.globalDB = new GlobalDatabaseHelper(this);
         this.currentCityId = GlobalDatabaseHelper.getCurrentCityId(this);
         if (this.currentCityId == null) {
@@ -503,8 +498,7 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
             if (!isFinishing() && !isDestroyed()) {
                 getWindow().getDecorView().announceForAccessibility(message);
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private void captureDrawerReturnFocus() {
@@ -519,8 +513,7 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
             if (focused != null) {
                 this.drawerReturnFocus = focused;
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private boolean restoreDrawerReturnFocus(final String exitPhrase) {
@@ -553,8 +546,7 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
                             getWindow().getDecorView().announceForAccessibility(exitPhrase);
                         }
                     }
-                } catch (Throwable ignored) {
-                }
+                } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
             }
         }, exitPhrase == null ? 100L : 300L);
         return exitPhrase == null;
@@ -661,8 +653,7 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
                     });
                 }
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private boolean isAlreadyShown(int i) {
@@ -809,7 +800,7 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
                     Toast.LENGTH_SHORT).show();
             this.homeTripHandler.removeCallbacks(this.homeTripPoll);
             this.homeTripHandler.postDelayed(this.homeTripPoll, 400L);
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Toast.makeText(this, "Не удалось запустить поездку: "
                     + error.getClass().getSimpleName(), Toast.LENGTH_LONG).show();
         }
@@ -823,7 +814,7 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
             Toast.makeText(this, "Объявление остановок выключено", Toast.LENGTH_SHORT).show();
             this.homeTripHandler.removeCallbacks(this.homeTripPoll);
             this.homeTripHandler.postDelayed(this.homeTripPoll, 400L);
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Toast.makeText(this, "Не удалось остановить объявления: "
                     + error.getClass().getSimpleName(), Toast.LENGTH_LONG).show();
         }
@@ -896,8 +887,7 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
             intent.addCategory(Intent.CATEGORY_DEFAULT);
             intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     @Override // android.app.Activity

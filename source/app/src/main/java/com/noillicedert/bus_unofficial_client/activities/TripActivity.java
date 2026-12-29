@@ -60,8 +60,7 @@ public class TripActivity extends WamLowVisionActivity {
         public void run() {
             try {
                 updateUi();
-            } catch (Throwable ignored) {
-            }
+            } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
             handler.postDelayed(this, 1000L);
         }
     };
@@ -172,7 +171,7 @@ public class TripActivity extends WamLowVisionActivity {
             intent.setAction(TripService.ACTION_START);
             ContextCompat.startForegroundService(this, intent);
             handler.postDelayed(poll, 400L);
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Toast.makeText(this, "Не удалось запустить объявления остановок: "
                     + error.getClass().getSimpleName(), Toast.LENGTH_LONG).show();
         }
@@ -184,7 +183,7 @@ public class TripActivity extends WamLowVisionActivity {
             intent.setAction(action);
             startService(intent);
             handler.postDelayed(poll, 300L);
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Toast.makeText(this, "Не удалось отправить команду: "
                     + error.getClass().getSimpleName(), Toast.LENGTH_LONG).show();
         }
@@ -244,8 +243,7 @@ public class TripActivity extends WamLowVisionActivity {
             intent.addCategory("android.intent.category.DEFAULT");
             intent.setFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(intent);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     // ------------------------------------------------------------------

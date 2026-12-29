@@ -91,8 +91,7 @@ public final class WamA11yFocus {
                         try {
                             target.performAccessibilityAction(
                                     AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
-                        } catch (Throwable ignored) {
-                        }
+                        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
                     }
                 });
             }

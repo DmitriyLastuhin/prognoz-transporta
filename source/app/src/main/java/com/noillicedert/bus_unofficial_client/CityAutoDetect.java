@@ -58,7 +58,7 @@ public final class CityAutoDetect {
         try {
             return PreferenceManager.getDefaultSharedPreferences(context)
                     .getBoolean("pref_auto_city", true);
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return true;
         }
     }
@@ -68,8 +68,7 @@ public final class CityAutoDetect {
         try {
             prefs(context).edit().putLong(KEY_LAST_MANUAL_SWITCH,
                     System.currentTimeMillis()).apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     public static void maybeSuggest(final Activity activity) {
@@ -124,7 +123,7 @@ public final class CityAutoDetect {
                             lastKnown(activity, currentCityId, client);
                         }
                     });
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             checking = false;
         }
     }
@@ -154,7 +153,7 @@ client.getLastLocation().addOnSuccessListener(new OnSuccessListener<Location>() 
                     checking = false;
                 }
             });
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             checking = false;
         }
     }
@@ -181,8 +180,7 @@ client.getLastLocation().addOnSuccessListener(new OnSuccessListener<Location>() 
                             showSuggestion(activity, currentCityId, candidate);
                         }
                     });
-                } catch (Throwable ignored) {
-                } finally {
+                } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); } finally {
                     checking = false;
                 }
             }
@@ -253,7 +251,7 @@ client.getLastLocation().addOnSuccessListener(new OnSuccessListener<Location>() 
                 }
             }
             return best;
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return Integer.MAX_VALUE;
         }
     }
@@ -332,7 +330,7 @@ client.getLastLocation().addOnSuccessListener(new OnSuccessListener<Location>() 
         try {
             NewCity current = new GlobalDatabaseHelper(context).getCityInfo(currentCityId);
             return current == null ? "текущем городе" : current.getName();
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return "текущем городе";
         }
     }

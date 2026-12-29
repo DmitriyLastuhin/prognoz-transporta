@@ -62,7 +62,7 @@ public final class StopWatchService extends Service {
                     .putExtra(EXTRA_STOP_TYPE, stopType)
                     .putExtra(EXTRA_STOP_NAME, stopName);
             ContextCompat.startForegroundService(context.getApplicationContext(), intent);
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Log.e(TAG, "Не удалось запустить фоновую службу", error);
         }
     }
@@ -73,8 +73,7 @@ public final class StopWatchService extends Service {
         }
         try {
             context.stopService(new Intent(context, StopWatchService.class));
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     /** Показывает последнюю фразу в уведомлении, если фоновая служба работает. */
@@ -149,7 +148,7 @@ public final class StopWatchService extends Service {
         if (notificationManager != null) {
             try {
                 notificationManager.notify(NOTIFICATION_ID, buildNotification());
-            } catch (Throwable error) {
+            } catch (Exception | LinkageError error) {
                 Log.e(TAG, "Не удалось обновить уведомление", error);
             }
         }
@@ -164,7 +163,7 @@ public final class StopWatchService extends Service {
             } else {
                 startForeground(NOTIFICATION_ID, notification);
             }
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Log.e(TAG, "Не удалось показать уведомление", error);
             stopSelf();
         }
@@ -213,7 +212,7 @@ public final class StopWatchService extends Service {
             channel.setSound(null, null);
             channel.enableVibration(false);
             notificationManager.createNotificationChannel(channel);
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Log.e(TAG, "Не удалось создать канал уведомлений", error);
         }
     }
@@ -238,7 +237,7 @@ public final class StopWatchService extends Service {
                 wakeLock.setReferenceCounted(false);
             }
             wakeLock.acquire(WAKE_LOCK_TIMEOUT_MS);
-        } catch (Throwable error) {
+        } catch (Exception | LinkageError error) {
             Log.e(TAG, "Не удалось взять wake lock", error);
         }
     }
@@ -248,7 +247,6 @@ public final class StopWatchService extends Service {
             if (wakeLock != null && wakeLock.isHeld()) {
                 wakeLock.release();
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 }

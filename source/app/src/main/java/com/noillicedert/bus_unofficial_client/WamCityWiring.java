@@ -12,7 +12,6 @@ public final class WamCityWiring {
             if (activity instanceof HomeActivity) {
                 ((HomeActivity) activity).wamSetupCityButton();
             }
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 }

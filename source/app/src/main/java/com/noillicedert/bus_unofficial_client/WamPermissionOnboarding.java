@@ -34,7 +34,7 @@ public final class WamPermissionOnboarding {
         }
         try {
             return prefs(context).getBoolean(KEY_DONE, false);
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return true;
         }
     }
@@ -142,7 +142,7 @@ public final class WamPermissionOnboarding {
         try {
             ActivityCompat.requestPermissions(activity,
                     permissions.toArray(new String[0]), REQUEST_ONBOARDING);
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             sActive = false;
         }
     }
@@ -166,7 +166,6 @@ public final class WamPermissionOnboarding {
     private static void markDone(Context context) {
         try {
             prefs(context).edit().putBoolean(KEY_DONE, true).apply();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 }

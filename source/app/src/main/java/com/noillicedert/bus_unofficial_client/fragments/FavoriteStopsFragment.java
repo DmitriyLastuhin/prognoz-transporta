@@ -204,8 +204,7 @@ public class FavoriteStopsFragment extends Fragment {
                 }
             }
             startFetchStop();
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private SparseIntArray[] indexFavStops(ArrayList<FavoriteStop> arrayList) {

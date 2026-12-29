@@ -29,34 +29,27 @@ public class MyApplication extends Application {
         WAM_CTX = this;
         try {
             WamLegacyLicenseCleanup.run(this);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         try {
             WamDebug.install(this);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         try {
             WamA11y.install(this);
-        } catch (Throwable th2) {
-        }
+        } catch (Exception | LinkageError th2) { android.util.Log.w("Wam", "suppressed exception", th2); }
         try {
             WamScreenFit.install(this);
-        } catch (Throwable th4) {
-        }
+        } catch (Exception | LinkageError th4) { android.util.Log.w("Wam", "suppressed exception", th4); }
         try {
             WamOrientation.install(this);
-        } catch (Throwable th7) {
-        }
+        } catch (Exception | LinkageError th7) { android.util.Log.w("Wam", "suppressed exception", th7); }
         try {
             WamInsets.install(this);
-        } catch (Throwable th5) {
-        }
+        } catch (Exception | LinkageError th5) { android.util.Log.w("Wam", "suppressed exception", th5); }
         WamTabs.install(this);
         WamUpdater.install(this);
         try {
             WamStorage.apply(this);
-        } catch (Throwable th3) {
-        }
+        } catch (Exception | LinkageError th3) { android.util.Log.w("Wam", "suppressed exception", th3); }
         RxJavaPlugins.setErrorHandler(new Consumer() { // from class: com.noillicedert.bus_unofficial_client.-$$Lambda$MyApplication$yXqfZD2XFymYYGXHPqffmcbdeig
             @Override // io.reactivex.functions.Consumer
             public final void accept(Object obj) throws Exception {
@@ -67,7 +60,6 @@ public class MyApplication extends Application {
         AppCompatDelegate.setDefaultNightMode(WamSettings.themeMode(this));
         try {
             WamRoutesScheduler.schedule(this);
-        } catch (Throwable th6) {
-        }
+        } catch (Exception | LinkageError th6) { android.util.Log.w("Wam", "suppressed exception", th6); }
     }
 }

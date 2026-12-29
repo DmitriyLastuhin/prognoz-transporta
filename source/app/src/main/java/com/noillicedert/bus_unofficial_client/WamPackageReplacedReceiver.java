@@ -38,8 +38,7 @@ public final class WamPackageReplacedReceiver extends BroadcastReceiver {
                 launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
                 context.startActivity(launch);
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     static void showOpenNotification(Context context) {
@@ -74,8 +73,7 @@ public final class WamPackageReplacedReceiver extends BroadcastReceiver {
                     .setPriority(Notification.PRIORITY_HIGH)
                     .build();
             manager.notify(NOTIFICATION_ID, notification);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     static void cancelOpenNotification(Context context) {
@@ -85,7 +83,6 @@ public final class WamPackageReplacedReceiver extends BroadcastReceiver {
             if (manager != null) {
                 manager.cancel(NOTIFICATION_ID);
             }
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 }

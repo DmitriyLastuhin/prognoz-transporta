@@ -25,8 +25,7 @@ public final class WamHeaderA11y {
                 return;
             }
             checkFocusable(findViewById, textView, textView2);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     public static void labelCity(TextView textView) {
@@ -44,8 +43,7 @@ public final class WamHeaderA11y {
                     accessibilityNodeInfo.setContentDescription(WamHeaderA11y.compose("Сменить город", view instanceof TextView ? WamHeaderA11y.textOf((TextView) view) : null, null));
                 }
             });
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     private static void checkFocusable(View view, final TextView textView, final TextView textView2) {
@@ -74,12 +72,10 @@ public final class WamHeaderA11y {
                 public void run() {
                     try {
                         view.announceForAccessibility(str);
-                    } catch (Throwable th) {
-                    }
+                    } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
                 }
             }, 800L);
-        } catch (Throwable th) {
-        }
+        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 
     /* JADX INFO: Access modifiers changed from: private */

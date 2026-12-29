@@ -52,8 +52,7 @@ public final class WamPermissions {
         try {
             ActivityCompat.requestPermissions(activity,
                     new String[]{"android.permission.POST_NOTIFICATIONS"}, requestCode);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     public static void requestLocation(Activity activity, int requestCode) {
@@ -64,8 +63,7 @@ public final class WamPermissions {
             ActivityCompat.requestPermissions(activity, new String[]{
                     Manifest.permission.ACCESS_FINE_LOCATION,
                     Manifest.permission.ACCESS_COARSE_LOCATION}, requestCode);
-        } catch (Throwable ignored) {
-        }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     /**
@@ -84,7 +82,7 @@ public final class WamPermissions {
             }
             prefs.edit().putBoolean(key, true).apply();
             return true;
-        } catch (Throwable ignored) {
+        } catch (Exception | LinkageError ignored) {
             return false;
         }
     }
