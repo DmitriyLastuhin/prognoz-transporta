@@ -265,8 +265,8 @@ public final class WamLowVision {
                 params.width = width;
                 navigationView.setLayoutParams(params);
             }
-            final int menuTextId = navigationView.getResources().getIdentifier(
-                    "design_menu_item_text", "id", navigationView.getContext().getPackageName());
+            final int menuTextId =
+                    com.google.android.material.R.id.design_menu_item_text;
             navigationView.post(new Runnable() {
                 @Override
                 public void run() {

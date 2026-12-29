@@ -60,7 +60,7 @@ import com.noillicedert.bus_unofficial_client.utils.db.CityDatabaseHelper;
 import com.noillicedert.bus_unofficial_client.utils.db.GlobalDatabaseHelper;
 import java.util.ArrayDeque;
 /* loaded from: classes.dex */
-public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsFragment.OnFragmentInteractionListener, NearestStopsFragment.OnFragmentInteractionListener {
+public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsFragment.OnFragmentInteractionListener, NearestStopsFragment.OnFragmentInteractionListener, WamTabs.Host {
     private TextView city;
     private CityDatabaseHelper cityDB;
     private String currentCityId;
@@ -463,6 +463,23 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
         supportInvalidateOptionsMenu();
         WamTabs.syncIndex(this, i);
         applyToolbarNavigation(i);
+    }
+
+    @Override
+    public void wamShowFragment(int section) {
+        showFragment(section, false);
+    }
+
+    @Override
+    public int wamCurrentSection() {
+        return this.currentSection;
+    }
+
+    @Override
+    public void wamCloseDrawer() {
+        if (this.mDrawer != null) {
+            this.mDrawer.closeDrawers();
+        }
     }
 
     private void leaveSubsection() {

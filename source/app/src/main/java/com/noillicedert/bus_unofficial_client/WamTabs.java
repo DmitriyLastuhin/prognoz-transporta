@@ -15,8 +15,6 @@ import android.widget.TextView;
 import androidx.core.view.AccessibilityDelegateCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.WeakHashMap;
 /* loaded from: classes.dex */
 public final class WamTabs {
@@ -27,7 +25,13 @@ public final class WamTabs {
     private static final String TAG_INDICATOR = "wam_tabs_indicator";
     private static boolean sInstalled = false;
     private static final WeakHashMap<Activity, Boolean> sDrawerOpen = new WeakHashMap<>();
-    private static Method sShowFragment = null;
+
+    /** Явный контракт главного экрана вместо поиска методов и полей по именам. */
+    public interface Host {
+        void wamShowFragment(int section);
+        int wamCurrentSection();
+        void wamCloseDrawer();
+    }
 
     private WamTabs() {
     }
@@ -123,7 +127,7 @@ public final class WamTabs {
         int height = barHeight(activity);
         LinearLayout linearLayout = new LinearLayout(activity);
         linearLayout.setOrientation(android.widget.LinearLayout.VERTICAL);
-        linearLayout.setBackgroundColor(lowVision ? WamLowVision.BLACK : color(activity, "primary", -6543440));
+        linearLayout.setBackgroundColor(lowVision ? WamLowVision.BLACK : activity.getColor(R.color.primary));
         linearLayout.setMinimumHeight(dp(activity, height));
         View view = new View(activity);
         view.setBackgroundColor(lowVision ? WamLowVision.WHITE : 855638016);
@@ -134,8 +138,8 @@ public final class WamTabs {
         linearLayout2.setMinimumHeight(dp(activity, Math.max(48, height - 1)));
         linearLayout.addView(linearLayout2, new LinearLayout.LayoutParams(
                 -1, ViewGroup.LayoutParams.WRAP_CONTENT));
-        View nearestTab = buildTab(activity, 2, "all_nearest_24dp", "nearest");
-        View favoritesTab = buildTab(activity, 1, "all_starfilled_24dp", "favorites");
+        View nearestTab = buildTab(activity, 2, R.drawable.all_nearest_24dp, R.string.nearest);
+        View favoritesTab = buildTab(activity, 1, R.drawable.all_starfilled_24dp, R.string.favorites);
         int tabMinHeight = dp(activity, Math.max(48, height - 1));
         nearestTab.setMinimumHeight(tabMinHeight);
         favoritesTab.setMinimumHeight(tabMinHeight);
@@ -146,14 +150,8 @@ public final class WamTabs {
         return linearLayout;
     }
 
-    private static View buildTab(final Activity activity, final int i, String str, String str2) {
-        String str3;
-        if (i == 2) {
-            str3 = "Ближайшие остановки";
-        } else {
-            str3 = "Избранные остановки";
-        }
-        String str4 = str(activity, str2, str3);
+    private static View buildTab(final Activity activity, final int i, int iconRes, int labelRes) {
+        String label = activity.getString(labelRes);
         String actionLabel = i == 2
                 ? "Открыть ближайшие остановки"
                 : "Открыть избранные остановки";
@@ -166,15 +164,12 @@ public final class WamTabs {
         linearLayout.setContentDescription(actionLabel);
         linearLayout.setPadding(0, dp(activity, 3), 0, dp(activity, 3));
         ImageView imageView = new ImageView(activity);
-        int identifier = activity.getResources().getIdentifier(str, "drawable", activity.getPackageName());
-        if (identifier != 0) {
-            imageView.setImageResource(identifier);
-        }
+        imageView.setImageResource(iconRes);
         boolean lowVision = WamLowVision.isEnabled(activity);
         imageView.setLayoutParams(new LinearLayout.LayoutParams(dp(activity, lowVision ? 28 : 22), dp(activity, lowVision ? 28 : 22)));
         hideFromA11y(imageView);
         TextView textView = new TextView(activity);
-        textView.setText(str4);
+        textView.setText(label);
         textView.setTextSize(lowVision ? 14.0f : 11.0f);
         textView.setGravity(17);
         textView.setMaxLines(3);
@@ -268,17 +263,15 @@ public final class WamTabs {
     }
 
     private static boolean showFragment(Activity activity, int i) {
-        try {
-            if (sShowFragment == null) {
-                sShowFragment = activity.getClass().getDeclaredMethod("showFragment", Integer.TYPE, Boolean.TYPE);
-                sShowFragment.setAccessible(true);
+        if (activity instanceof Host) {
+            try {
+                ((Host) activity).wamShowFragment(i);
+                return true;
+            } catch (Exception | LinkageError th) {
+                android.util.Log.w("Wam", "suppressed exception", th);
             }
-            sShowFragment.invoke(activity, Integer.valueOf(i), Boolean.FALSE);
-            return true;
-        } catch (Exception | LinkageError th) {
-            sShowFragment = null;
-            return false;
         }
+        return false;
     }
 
     private static void startHome(Activity activity, int i) {
@@ -386,51 +379,31 @@ public final class WamTabs {
     }
 
     private static int currentSection(Activity activity) {
-        try {
-            Field sectionField = activity.getClass().getDeclaredField("currentSection");
-            sectionField.setAccessible(true);
-            int section = sectionField.getInt(activity);
-            if (section >= 1 && section <= 4) {
-                return section;
+        if (activity instanceof Host) {
+            try {
+                int section = ((Host) activity).wamCurrentSection();
+                if (section >= 1 && section <= 4) {
+                    return section;
+                }
+            } catch (Exception | LinkageError ignored) {
+                android.util.Log.w("Wam", "suppressed exception", ignored);
             }
-        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
-        Object invoke = null;
-        Object invoke2;
-        try {
-            invoke = activity.getClass().getMethod("getSupportFragmentManager", new Class[0]).invoke(activity, new Object[0]);
-        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
-        if (invoke == null) {
-            return 0;
         }
-        try {
-            Method method = Class.forName("androidx.fragment.app.FragmentManager").getMethod("findFragmentById", Integer.TYPE);
-            int identifier = activity.getResources().getIdentifier("fragment_holder", "id", activity.getPackageName());
-            if (identifier == 0 || (invoke2 = method.invoke(invoke, Integer.valueOf(identifier))) == null) {
-                return 0;
-            }
-        } catch (Exception | LinkageError th) {
-            return 0;
-        }
-        String name = invoke2.getClass().getName();
-        if (name.endsWith("NearestStopsFragment")) {
-            return 2;
-        }
-        return name.endsWith("FavoriteStopsFragment") ? 1 : 0;
+        return 0;
     }
 
     private static void closeDrawer(Activity activity) {
-        try {
-            Field declaredField = activity.getClass().getDeclaredField("mDrawer");
-            declaredField.setAccessible(true);
-            Object obj = declaredField.get(activity);
-            if (obj != null) {
-                obj.getClass().getMethod("closeDrawers", new Class[0]).invoke(obj, new Object[0]);
+        if (activity instanceof Host) {
+            try {
+                ((Host) activity).wamCloseDrawer();
+            } catch (Exception | LinkageError th) {
+                android.util.Log.w("Wam", "suppressed exception", th);
             }
-        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
+        }
     }
 
     private static boolean isHome(Activity activity) {
-        return activity.getClass().getName().endsWith("activities.HomeActivity");
+        return activity instanceof Host;
     }
 
     private static int dp(Activity activity, int i) {
@@ -441,23 +414,4 @@ public final class WamTabs {
         }
     }
 
-    private static int color(Activity activity, String str, int i) {
-        try {
-            int identifier = activity.getResources().getIdentifier(str, "color", activity.getPackageName());
-            if (identifier != 0) {
-                return activity.getResources().getColor(identifier);
-            }
-        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
-        return i;
-    }
-
-    private static String str(Activity activity, String str, String str2) {
-        try {
-            int identifier = activity.getResources().getIdentifier(str, "string", activity.getPackageName());
-            if (identifier != 0) {
-                return activity.getString(identifier);
-            }
-        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
-        return str2;
-    }
 }

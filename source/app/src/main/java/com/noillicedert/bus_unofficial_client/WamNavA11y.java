@@ -22,12 +22,8 @@ public final class WamNavA11y {
             @Override
             public void run() {
                 try {
-                    int labelId = navigationView.getResources().getIdentifier(
-                            "design_menu_item_text", "id",
-                            navigationView.getContext().getPackageName());
-                    if (labelId != 0) {
-                        applyRows(navigationView, labelId);
-                    }
+                    applyRows(navigationView,
+                            com.google.android.material.R.id.design_menu_item_text);
                     attachListListeners(navigationView);
                 } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
             }
@@ -77,12 +73,8 @@ public final class WamNavA11y {
 
     private static void applyNow(NavigationView navigationView) {
         try {
-            int labelId = navigationView.getResources().getIdentifier(
-                    "design_menu_item_text", "id",
-                    navigationView.getContext().getPackageName());
-            if (labelId != 0) {
-                applyRows(navigationView, labelId);
-            }
+            applyRows(navigationView,
+                    com.google.android.material.R.id.design_menu_item_text);
         } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 

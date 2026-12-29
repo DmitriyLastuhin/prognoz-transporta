@@ -23,11 +23,6 @@ import java.util.WeakHashMap;
 public final class WamA11yX {
     private static WeakReference<ListView> sLastList;
     private static Runnable sPending;
-    private static int sIdForecastMore = -1;
-    private static int sIdStopFavorite = -1;
-    private static int sIdFavicon = -1;
-    private static int sIdSearchList = -1;
-    private static int sIdTabHost = -1;
     private static final WeakHashMap<Object, Boolean> sWatched = new WeakHashMap<>();
     private static final DataSetObserver OBS = new DataSetObserver() { // from class: com.noillicedert.bus_unofficial_client.WamA11yX.1
         @Override // android.database.DataSetObserver
@@ -75,9 +70,6 @@ public final class WamA11yX {
             return;
         }
         try {
-            if (sIdFavicon == -1) {
-                init(view.getResources(), view.getContext().getPackageName());
-            }
             if (view instanceof ActionMenuItemView) {
                 WamA11yActions.hideTooltipFromTalkBack(view);
             }
@@ -85,7 +77,7 @@ public final class WamA11yX {
             if (id == 0) {
                 return;
             }
-            if (id == sIdForecastMore) {
+            if (id == R.id.forecast_more) {
                 ViewGroup.LayoutParams layoutParams = view.getLayoutParams();
                 int dp = dp(view, 56);
                 int dp2 = dp(view, 48);
@@ -94,7 +86,7 @@ public final class WamA11yX {
                     layoutParams.height = dp2;
                     view.setLayoutParams(layoutParams);
                 }
-            } else if (id == sIdStopFavorite) {
+            } else if (id == R.id.stop_favorite) {
                 minSize(view);
                 ViewGroup.LayoutParams layoutParams2 = view.getLayoutParams();
                 if (layoutParams2 instanceof ViewGroup.MarginLayoutParams) {
@@ -105,7 +97,7 @@ public final class WamA11yX {
                         view.setLayoutParams(marginLayoutParams);
                     }
                 }
-            } else if (id == sIdFavicon) {
+            } else if (id == R.id.favicon) {
                 ViewGroup.LayoutParams layoutParams3 = view.getLayoutParams();
                 if (layoutParams3 != null && layoutParams3.width > 0) {
                     int dp4 = dp(view, 48);
@@ -118,23 +110,6 @@ public final class WamA11yX {
                 minSize(view);
             }
         } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
-    }
-
-    private static void init(Resources resources, String str) {
-        sIdForecastMore = resources.getIdentifier("forecast_more", "id", str);
-        sIdStopFavorite = resources.getIdentifier("stop_favorite", "id", str);
-        sIdFavicon = resources.getIdentifier("favicon", "id", str);
-        sIdSearchList = resources.getIdentifier("search_list", "id", str);
-        sIdTabHost = resources.getIdentifier("TabHost02", "id", str);
-        if (sIdFavicon == 0) {
-            sIdFavicon = -2;
-        }
-        if (sIdSearchList == 0) {
-            sIdSearchList = -2;
-        }
-        if (sIdTabHost == 0) {
-            sIdTabHost = -2;
-        }
     }
 
     private static void minSize(View view) {
@@ -150,7 +125,7 @@ public final class WamA11yX {
     }
 
     private static void fixSearch(Activity activity) {
-        final ListView listView = (ListView) activity.findViewById(sIdSearchList);
+        final ListView listView = (ListView) activity.findViewById(R.id.search_list);
         if (listView == null) {
             return;
         }
@@ -227,7 +202,7 @@ public final class WamA11yX {
     }
 
     private static void fixTabs(Activity activity) {
-        final TabHost tabHost = (TabHost) activity.findViewById(sIdTabHost);
+        final TabHost tabHost = (TabHost) activity.findViewById(R.id.TabHost02);
         if (tabHost == null) {
             return;
         }
