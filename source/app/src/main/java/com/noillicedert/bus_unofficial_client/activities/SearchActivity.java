@@ -850,24 +850,8 @@ public final class SearchActivity extends WamLowVisionActivity {
     @Override // android.app.Activity
     public boolean onCreateOptionsMenu(Menu menu) {
         Intrinsics.checkParameterIsNotNull(menu, "menu");
-        getMenuInflater().inflate(R.menu.search, menu);
-        Object systemService = getSystemService(android.content.Context.SEARCH_SERVICE);
-        if (systemService == null) {
-            throw new TypeCastException("null cannot be cast to non-null type android.app.SearchManager");
-        }
-        final SearchManager searchManager = (SearchManager) systemService;
-        MenuItem findItem = menu.findItem(R.id.action_search);
-        Intrinsics.checkExpressionValueIsNotNull(findItem, "menu.findItem(R.id.action_search)");
-        View actionView = findItem.getActionView();
-        if (actionView == null) {
-            throw new TypeCastException("null cannot be cast to non-null type androidx.appcompat.widget.SearchView");
-        }
-        this.mSearchView = (SearchView) actionView;
-        SearchView searchView = this.mSearchView;
-        if (searchView == null) {
-            Intrinsics.throwUninitializedPropertyAccessException("mSearchView");
-        }
-        searchView.setSearchableInfo(searchManager.getSearchableInfo(getComponentName()));
+        SearchView searchView = (SearchView) findViewById(R.id.search_field);
+        this.mSearchView = searchView;
         searchView.setIconifiedByDefault(false);
         searchView.setQueryHint("Введите остановку");
         View searchText = searchView.findViewById(androidx.appcompat.R.id.search_src_text);
