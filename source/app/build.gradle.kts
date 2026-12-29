@@ -18,7 +18,7 @@ val keystoreProperties = Properties().apply {
 // Версия всегда привязана к дате сборки: и имя APK, и экран «О приложении»
 // показывают актуальную дату. Номер пересборки растёт вместе с versionCode
 // (1174 — versionCode исходного APK, поэтому 1184 = rebuild10).
-val appVersionCode = 1349
+val appVersionCode = 1350
 val appVersionName = SimpleDateFormat("dd.MM.yyyy", Locale.US).format(Date()) +
         "-a11y-rebuild" + (appVersionCode - 1174) +
         (if (project.hasProperty("wamBeta")) "-beta" else "")
@@ -69,6 +69,10 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        viewBinding = true
     }
 
     lint {

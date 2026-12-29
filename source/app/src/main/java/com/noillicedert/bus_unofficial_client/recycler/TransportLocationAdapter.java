@@ -3,14 +3,10 @@ package com.noillicedert.bus_unofficial_client.recycler;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.ProgressBar;
-import android.widget.TextView;
-import androidx.constraintlayout.widget.Group;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
-import com.noillicedert.bus_unofficial_client.R;
 import com.noillicedert.bus_unofficial_client.WamRowA11y;
+import com.noillicedert.bus_unofficial_client.databinding.ListItemTransportLocationBinding;
 import com.noillicedert.bus_unofficial_client.entities.NewStop;
 import com.noillicedert.bus_unofficial_client.entities.StopId;
 import com.noillicedert.bus_unofficial_client.entities.TransportInfo;import com.noillicedert.bus_unofficial_client.entities.TransportLocation.DownloadElement;
@@ -59,7 +55,9 @@ public class TransportLocationAdapter extends RecyclerView.Adapter<TransportLoca
 
     @Override // androidx.recyclerview.widget.RecyclerView.Adapter
     public ViewHolder onCreateViewHolder(ViewGroup viewGroup, int i) {
-        return new ViewHolder(LayoutInflater.from(viewGroup.getContext()).inflate(R.layout.list_item_transport_location, viewGroup, false), this.mClicks);
+        ListItemTransportLocationBinding binding = ListItemTransportLocationBinding.inflate(
+                LayoutInflater.from(viewGroup.getContext()), viewGroup, false);
+        return new ViewHolder(binding, this.mClicks);
     }
 
     @Override // androidx.recyclerview.widget.RecyclerView.Adapter
@@ -67,21 +65,21 @@ public class TransportLocationAdapter extends RecyclerView.Adapter<TransportLoca
         TransportLocationElement element = this.mData.getElement(i);
         if (element.getType() == 2) {
             bindDownloadElementInfo(viewHolder, (DownloadElement) element);
-            viewHolder.vehicleStr.setVisibility(android.view.View.GONE);
-            viewHolder.progressBar.setVisibility(android.view.View.INVISIBLE);
+            viewHolder.binding.vehStr.setVisibility(android.view.View.GONE);
+            viewHolder.binding.progressBar.setVisibility(android.view.View.INVISIBLE);
         } else if (element.getType() == 1) {
             bindForecastElementInfo(viewHolder, null, (ForecastElement) element);
-            viewHolder.progressBar.setVisibility(android.view.View.INVISIBLE);
-            viewHolder.forecastButton.setVisibility(android.view.View.INVISIBLE);
-            viewHolder.vehicleStr.setVisibility(android.view.View.VISIBLE);
+            viewHolder.binding.progressBar.setVisibility(android.view.View.INVISIBLE);
+            viewHolder.binding.imageButton.setVisibility(android.view.View.INVISIBLE);
+            viewHolder.binding.vehStr.setVisibility(android.view.View.VISIBLE);
         } else if (element.getType() == 3) {
             ForecastDownloadElement forecastDownloadElement = (ForecastDownloadElement) element;
             DownloadElement downloadElement = forecastDownloadElement.getDownloadElement();
             ForecastElement forecastElement = forecastDownloadElement.getForecastElement();
             bindDownloadElementInfo(viewHolder, downloadElement);
             bindForecastElementInfo(viewHolder, downloadElement, forecastElement);
-            viewHolder.progressBar.setVisibility(android.view.View.INVISIBLE);
-            viewHolder.vehicleStr.setVisibility(android.view.View.VISIBLE);
+            viewHolder.binding.progressBar.setVisibility(android.view.View.INVISIBLE);
+            viewHolder.binding.vehStr.setVisibility(android.view.View.VISIBLE);
         }
         WamRowA11y.apply(viewHolder.itemView);
     }
@@ -105,25 +103,25 @@ public class TransportLocationAdapter extends RecyclerView.Adapter<TransportLoca
             sb2.append(" мин.\n");
         }
         viewHolder.stopId = stop.getStopId();
-        viewHolder.nameTv.setText(stop.getName());
-        viewHolder.descriptionTv.setText(stop.getDescr());
-        viewHolder.gosMumTv.setText(sb.toString().trim());
-        viewHolder.timeTv.setText(sb2.toString().trim());
+        viewHolder.binding.stopName.setText(stop.getName());
+        viewHolder.binding.stopDescription.setText(stop.getDescr());
+        viewHolder.binding.stopGosNum.setText(sb.toString().trim());
+        viewHolder.binding.stopTime.setText(sb2.toString().trim());
     }
 
     private void bindDownloadElementInfo(ViewHolder viewHolder, DownloadElement downloadElement) {
-        viewHolder.nameTv.setText(downloadElement.getStopName());
+        viewHolder.binding.stopName.setText(downloadElement.getStopName());
         viewHolder.vehId = downloadElement.getVehicleId(0);
-        viewHolder.descriptionTv.setText(downloadElement.getGosNums());
+        viewHolder.binding.stopDescription.setText(downloadElement.getGosNums());
         viewHolder.stopId = null;
         if (downloadElement.isLoaded()) {
-            viewHolder.progressBar.setVisibility(android.view.View.INVISIBLE);
-            viewHolder.forecastButton.setVisibility(android.view.View.INVISIBLE);
-            viewHolder.progressBar.setVisibility(android.view.View.INVISIBLE);
+            viewHolder.binding.progressBar.setVisibility(android.view.View.INVISIBLE);
+            viewHolder.binding.imageButton.setVisibility(android.view.View.INVISIBLE);
+            viewHolder.binding.progressBar.setVisibility(android.view.View.INVISIBLE);
             return;
         }
-        viewHolder.forecastButton.setVisibility(android.view.View.VISIBLE);
-        viewHolder.progressBar.setVisibility(android.view.View.INVISIBLE);
+        viewHolder.binding.imageButton.setVisibility(android.view.View.VISIBLE);
+        viewHolder.binding.progressBar.setVisibility(android.view.View.INVISIBLE);
     }
 
     @Override // androidx.recyclerview.widget.RecyclerView.Adapter
@@ -139,16 +137,10 @@ public class TransportLocationAdapter extends RecyclerView.Adapter<TransportLoca
 
     /* loaded from: classes.dex */
     public static class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
-        TextView descriptionTv;
-        ImageView forecastButton;
-        TextView gosMumTv;
+        final ListItemTransportLocationBinding binding;
         RecyclerItemClicks mClicks;
-        TextView nameTv;
-        ProgressBar progressBar;
         StopId stopId;
-        TextView timeTv;
         String vehId;
-        Group vehicleStr;
 
         /* loaded from: classes.dex */
         public interface RecyclerItemClicks {
@@ -157,31 +149,20 @@ public class TransportLocationAdapter extends RecyclerView.Adapter<TransportLoca
             void onItemClick(StopId stopId);
         }
 
-        public ViewHolder(View view, RecyclerItemClicks recyclerItemClicks) {
-            super(view);
-            this.nameTv = (TextView) view.findViewById(R.id.stop_name);
-            this.descriptionTv = (TextView) view.findViewById(R.id.stop_description);
-            this.gosMumTv = (TextView) view.findViewById(R.id.stop_gos_num);
-            this.timeTv = (TextView) view.findViewById(R.id.stop_time);
-            ImageView imageView = (ImageView) view.findViewById(R.id.imageButton);
-            this.forecastButton = imageView;
-            imageView.setContentDescription("Показать прогноз");
-            this.progressBar = (ProgressBar) view.findViewById(R.id.progressBar);
-            this.vehicleStr = (Group) view.findViewById(R.id.veh_str);
+        public ViewHolder(ListItemTransportLocationBinding binding, RecyclerItemClicks recyclerItemClicks) {
+            super(binding.getRoot());
+            this.binding = binding;
+            this.binding.imageButton.setContentDescription("Показать прогноз");
             this.mClicks = recyclerItemClicks;
-            this.forecastButton.setOnClickListener(new View.OnClickListener() { // from class: com.noillicedert.bus_unofficial_client.recycler.-$$Lambda$TransportLocationAdapter$ViewHolder$tVDHF9PJDDVdpaTSS3P4uyArhaw
+            this.binding.imageButton.setOnClickListener(new View.OnClickListener() {
                 @Override // android.view.View.OnClickListener
                 public final void onClick(View view2) {
-                    TransportLocationAdapter.ViewHolder.lambda$new$0(TransportLocationAdapter.ViewHolder.this, view2);
+                    ViewHolder.this.binding.imageButton.setVisibility(View.INVISIBLE);
+                    ViewHolder.this.binding.progressBar.setVisibility(View.VISIBLE);
+                    ViewHolder.this.mClicks.onDownloadButtonClicked(ViewHolder.this.vehId);
                 }
             });
-            view.setOnClickListener(this);
-        }
-
-        public static /* synthetic */ void lambda$new$0(ViewHolder viewHolder, View view) {
-            viewHolder.forecastButton.setVisibility(android.view.View.INVISIBLE);
-            viewHolder.progressBar.setVisibility(android.view.View.VISIBLE);
-            viewHolder.mClicks.onDownloadButtonClicked(viewHolder.vehId);
+            binding.getRoot().setOnClickListener(this);
         }
 
         @Override // android.view.View.OnClickListener

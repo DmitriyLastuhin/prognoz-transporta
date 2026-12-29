@@ -1,14 +1,12 @@
 package com.noillicedert.bus_unofficial_client.recycler;
 
 import android.view.LayoutInflater;
-import android.view.View;
 import android.view.ViewGroup;
-import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
-import com.noillicedert.bus_unofficial_client.R;
 import com.noillicedert.bus_unofficial_client.WamTripStops;
+import com.noillicedert.bus_unofficial_client.databinding.ListItemTripStopBinding;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -33,17 +31,17 @@ public class TripStopAdapter extends RecyclerView.Adapter<TripStopAdapter.Holder
     @NonNull
     @Override
     public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.list_item_trip_stop, parent, false);
-        return new Holder(view);
+        ListItemTripStopBinding binding = ListItemTripStopBinding.inflate(
+                LayoutInflater.from(parent.getContext()), parent, false);
+        return new Holder(binding);
     }
 
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
         WamTripStops.Stop stop = this.stops.get(position);
         int count = this.stops.size();
-        holder.name.setText(stop.name);
-        holder.meta.setText(WamTripStops.rowLabel(position, count) + " · "
+        holder.binding.tripStopName.setText(stop.name);
+        holder.binding.tripStopMeta.setText(WamTripStops.rowLabel(position, count) + " · "
                 + WamTripStops.arrivalText(stop.arrtSeconds));
         holder.itemView.setContentDescription(
                 WamTripStops.rowDescription(position, count, stop));
@@ -55,13 +53,11 @@ public class TripStopAdapter extends RecyclerView.Adapter<TripStopAdapter.Holder
     }
 
     static class Holder extends RecyclerView.ViewHolder {
-        final TextView name;
-        final TextView meta;
+        final ListItemTripStopBinding binding;
 
-        Holder(View view) {
-            super(view);
-            this.name = (TextView) view.findViewById(R.id.trip_stop_name);
-            this.meta = (TextView) view.findViewById(R.id.trip_stop_meta);
+        Holder(ListItemTripStopBinding binding) {
+            super(binding.getRoot());
+            this.binding = binding;
         }
     }
 }

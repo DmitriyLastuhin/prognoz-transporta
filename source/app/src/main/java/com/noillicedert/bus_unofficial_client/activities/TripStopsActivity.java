@@ -18,6 +18,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.noillicedert.bus_unofficial_client.R;
 import com.noillicedert.bus_unofficial_client.WamSettings;
 import com.noillicedert.bus_unofficial_client.WamTripStops;
+import com.noillicedert.bus_unofficial_client.databinding.ActivityTripStopsBinding;
 import com.noillicedert.bus_unofficial_client.entities.NewCity;
 import com.noillicedert.bus_unofficial_client.entities.NewRoute;
 import com.noillicedert.bus_unofficial_client.entities.Transport;
@@ -53,6 +54,7 @@ public class TripStopsActivity extends WamLowVisionActivity {
     private ExecutorService executor;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
+    private ActivityTripStopsBinding binding;
     private RecyclerView list;
     private TripStopAdapter adapter;
     private TextView info;
@@ -99,9 +101,10 @@ public class TripStopsActivity extends WamLowVisionActivity {
             setTheme(R.style.DarkAppTheme);
         }
         super.onCreate(bundle);
-        setContentView(R.layout.activity_trip_stops);
+        this.binding = ActivityTripStopsBinding.inflate(getLayoutInflater());
+        setContentView(this.binding.getRoot());
 
-        Toolbar toolbar = (Toolbar) findViewById(R.id.toolbarS);
+        Toolbar toolbar = this.binding.toolbarS;
         setSupportActionBar(toolbar);
         ActionBar actionBar = getSupportActionBar();
         if (actionBar != null) {
@@ -109,12 +112,12 @@ public class TripStopsActivity extends WamLowVisionActivity {
             actionBar.setTitle("Следующие остановки");
         }
 
-        this.list = (RecyclerView) findViewById(R.id.trip_stops_list);
-        this.info = (TextView) findViewById(R.id.trip_stops_info);
-        this.summary = (TextView) findViewById(R.id.trip_stops_summary);
-        this.status = (TextView) findViewById(R.id.trip_stops_status);
-        this.progress = (ProgressBar) findViewById(R.id.trip_stops_progress);
-        this.refresh = (Button) findViewById(R.id.trip_stops_refresh);
+        this.list = this.binding.tripStopsList;
+        this.info = this.binding.tripStopsInfo;
+        this.summary = this.binding.tripStopsSummary;
+        this.status = this.binding.tripStopsStatus;
+        this.progress = this.binding.tripStopsProgress;
+        this.refresh = this.binding.tripStopsRefresh;
 
         this.vehicleId = clean(getIntent().getStringExtra(EXTRA_VEHICLE_ID));
         this.cityId = clean(getIntent().getStringExtra(EXTRA_CITY_ID));
