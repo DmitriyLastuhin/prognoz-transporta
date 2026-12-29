@@ -30,11 +30,7 @@ public final class WamRoutesScheduler {
                     JOB_ID, new ComponentName(context, WamRoutesJobService.class))
                     .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
                     .setPersisted(true);
-            if (Build.VERSION.SDK_INT >= 24) {
-                builder.setPeriodic(DAY_MS, FLEX_MS);
-            } else {
-                builder.setPeriodic(DAY_MS);
-            }
+            builder.setPeriodic(DAY_MS, FLEX_MS);
             scheduler.schedule(builder.build());
         } catch (Exception | LinkageError th) {
             Log.w("WamRoutesScheduler", "не удалось запланировать обновление", th);
@@ -43,14 +39,7 @@ public final class WamRoutesScheduler {
 
     private static boolean isScheduled(JobScheduler scheduler) {
         try {
-            if (Build.VERSION.SDK_INT >= 24) {
-                return scheduler.getPendingJob(JOB_ID) != null;
-            }
-            for (JobInfo info : scheduler.getAllPendingJobs()) {
-                if (info.getId() == JOB_ID) {
-                    return true;
-                }
-            }
+            return scheduler.getPendingJob(JOB_ID) != null;
         } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         return false;
     }

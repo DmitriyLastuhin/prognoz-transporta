@@ -70,11 +70,7 @@ public class Storage {
     }
 
     public static void setTextViewBackground(TextView textView, Drawable drawable) {
-        if (Build.VERSION.SDK_INT >= 16) {
-            textView.setBackground(drawable);
-        } else {
-            textView.setBackgroundDrawable(drawable);
-        }
+        textView.setBackground(drawable);
     }
 
     public static int getTransportColor(Context context, NewRoute newRoute) {

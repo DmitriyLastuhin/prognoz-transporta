@@ -119,7 +119,7 @@ public final class WamRowA11y {
     }
 
     private static void hide(View view) {
-        if (view != null && Build.VERSION.SDK_INT >= 16) {
+        if (view != null) {
             view.setImportantForAccessibility(2);
         }
     }

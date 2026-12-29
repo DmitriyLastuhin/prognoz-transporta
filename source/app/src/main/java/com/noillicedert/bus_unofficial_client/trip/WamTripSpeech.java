@@ -93,12 +93,10 @@ public final class WamTripSpeech implements TextToSpeech.OnInitListener {
                         + (engineName.isEmpty() ? "(системный)" : engineName)
                         + ", говорю голосом по умолчанию");
             }
-            if (Build.VERSION.SDK_INT >= 21) {
-                tts.setAudioAttributes(new AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                        .build());
-            }
+            tts.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build());
             tts.setSpeechRate(rate);
             tts.setPitch(1.0f);
             tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {

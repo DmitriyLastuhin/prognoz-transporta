@@ -274,11 +274,7 @@ public class WamEta {
             long[] pattern = arriving
                     ? new long[]{0L, 250L, 100L, 250L}
                     : new long[]{0L, 120L, 80L, 120L};
-            if (Build.VERSION.SDK_INT >= 26) {
-                vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1));
-            } else {
-                vibrator.vibrate(pattern, -1);
-            }
+            vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1));
         } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 }

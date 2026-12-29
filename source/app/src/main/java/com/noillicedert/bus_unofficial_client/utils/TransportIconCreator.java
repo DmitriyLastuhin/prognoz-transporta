@@ -71,9 +71,6 @@ public class TransportIconCreator {
         Bitmap bitmap = this.bitmapCache.get(i2, null);
         if (bitmap == null) {
             Drawable drawable = ContextCompat.getDrawable(this.mContext, R.drawable.ic_mark);
-            if (Build.VERSION.SDK_INT < 21) {
-                drawable = DrawableCompat.wrap(drawable).mutate();
-            }
             int dpToPixels = dpToPixels(this.mContext.getResources(), this.sizes[0]);
             Bitmap createBitmap = Bitmap.createBitmap(dpToPixels, dpToPixels, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(createBitmap);
