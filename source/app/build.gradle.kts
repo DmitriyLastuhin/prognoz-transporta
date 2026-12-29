@@ -1,8 +1,54 @@
+import java.io.File
 import java.io.FileInputStream
+import java.security.MessageDigest
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import java.util.Properties
+import org.gradle.api.DefaultTask
+import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.provider.Property
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputDirectory
+import org.gradle.api.tasks.TaskAction
+
+/**
+ * Копирует собранный APK под стандартным именем и пишет SHA-256.
+ * Отдельный тип задачи (без замыканий на скрипт) совместим с configuration cache.
+ */
+abstract class ExportApkTask : DefaultTask() {
+    @get:InputDirectory
+    abstract val apkDirectory: DirectoryProperty
+
+    @get:Input
+    abstract val exportDirectory: Property<String>
+
+    @get:Input
+    abstract val exportFileName: Property<String>
+
+    @get:Input
+    abstract val sumsFileName: Property<String>
+
+    @TaskAction
+    fun export() {
+        val apkDir = apkDirectory.get().asFile
+        val apk = apkDir.listFiles()
+            ?.filter { it.isFile && it.name.endsWith(".apk") && !it.name.contains("unsigned") }
+            ?.maxByOrNull { it.lastModified() }
+            ?: throw GradleException("release-APK не найден в $apkDir")
+        val outDir = File(exportDirectory.get())
+        outDir.mkdirs()
+        val fileName = exportFileName.get()
+        val dest = File(outDir, fileName)
+        apk.copyTo(dest, overwrite = true)
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest(dest.readBytes())
+            .joinToString("") { "%02x".format(it.toInt() and 0xff) }
+        File(outDir, sumsFileName.get()).writeText("$digest  $fileName\n", Charsets.US_ASCII)
+        logger.lifecycle("APK выложен: ${dest.absolutePath}")
+        logger.lifecycle("SHA-256: $digest")
+    }
+}
 
 plugins {
     id("com.android.application")
@@ -132,25 +178,28 @@ dependencies {
     testImplementation(libs.junit)
 }
 
-// Release-сборка автоматически выкладывает APK в корень проекта
-// под именем «prognoz-transporta-<versionName>.apk» (versionName берётся из
-// defaultConfig этого файла, поэтому имя меняется вместе с версией).
-val apkExportName = "prognoz-transporta-${android.defaultConfig.versionName}.apk"
+// Единый стандарт имён APK для всех приложений:
+//   release: dist/bus-<versionName>.apk и dist/SHA256SUMS.txt;
+//   beta:    betas/bus-beta-<номер пересборки>.apk и
+//            betas/SHA256SUMS-beta-<номер пересборки>.txt.
+// Номер пересборки — то же число, что входит в versionName (versionCode - 1174).
+val isBetaBuild = project.hasProperty("wamBeta")
+val rebuildNumber = appVersionCode - 1174
+val apkExportName = if (isBetaBuild) {
+    "bus-beta-$rebuildNumber.apk"
+} else {
+    "bus-${android.defaultConfig.versionName}.apk"
+}
+val apkExportFolder = if (isBetaBuild) "betas" else "dist"
 
-val exportReleaseApk = tasks.register("exportReleaseApk") {
+val exportReleaseApk = tasks.register<ExportApkTask>("exportReleaseApk") {
     group = "build"
-    description = "Копирует release-APK в корень проекта как $apkExportName"
+    description = "Копирует APK в betas или dist под стандартным именем и пишет SHA-256"
+    apkDirectory.set(layout.buildDirectory.dir("outputs/apk/release"))
+    exportDirectory.set(rootProject.projectDir.parentFile.resolve(apkExportFolder).absolutePath)
+    exportFileName.set(apkExportName)
+    sumsFileName.set(if (isBetaBuild) "SHA256SUMS-beta-$rebuildNumber.txt" else "SHA256SUMS.txt")
     dependsOn("assembleRelease")
-    doLast {
-        val apkDir = layout.buildDirectory.dir("outputs/apk/release").get().asFile
-        val apk = apkDir.listFiles()
-            ?.filter { it.isFile && it.name.endsWith(".apk") && !it.name.contains("unsigned") }
-            ?.maxByOrNull { it.lastModified() }
-            ?: throw GradleException("release-APK не найден в $apkDir")
-        val dest = rootProject.projectDir.parentFile.resolve(apkExportName)
-        apk.copyTo(dest, overwrite = true)
-        println("APK выложен: ${dest.absolutePath}")
-    }
 }
 
 afterEvaluate {
