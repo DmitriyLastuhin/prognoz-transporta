@@ -48,7 +48,7 @@ public final class CityAutoDetect {
     private static final int MARGIN_METERS = 800;
     private static final int MAX_CANDIDATE_DISTANCE = 3000;
 
-    private static long lastCheckAt;
+    private static volatile long lastCheckAt;
     private static volatile boolean checking;
 
     private CityAutoDetect() {

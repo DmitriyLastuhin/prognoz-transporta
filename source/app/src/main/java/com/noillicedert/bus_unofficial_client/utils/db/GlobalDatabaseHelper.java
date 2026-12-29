@@ -14,7 +14,7 @@ import java.util.Locale;
 import org.osmdroid.util.GeoPoint;
 /* loaded from: classes.dex */
 public class GlobalDatabaseHelper extends SQLiteOpenHelper {
-    private static String cityIdCache;
+    private static volatile String cityIdCache;
 
     public GlobalDatabaseHelper(Context context) {
         super(context, "global_db", (SQLiteDatabase.CursorFactory) null, 1);

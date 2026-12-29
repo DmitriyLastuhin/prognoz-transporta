@@ -9,10 +9,10 @@ import java.net.UnknownHostException;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.TimeZone;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import okhttp3.Cookie;
 import okhttp3.CookieJar;
@@ -25,9 +25,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 /* loaded from: classes.dex */
 public class HtmlHelper {
-    private static int count;
-    private static OkHttpClient mClient;
-    private static MyCookieJar mCookies;
+    private static volatile OkHttpClient mClient;
+    private static final MyCookieJar mCookies = new MyCookieJar();
     /**
      * Некоторые IPv6-адреса bus62.ru принимают соединение, но иногда не
      * отвечают до 10-секундного тайм-аута. Повтор после него идёт через
@@ -138,8 +137,12 @@ public class HtmlHelper {
     }
 
     private static String fetchWithUa(URL url) {
+        OkHttpClient client = mClient;
+        if (client == null) {
+            return "";
+        }
         try {
-            try (Response response = mClient.newCall(new Request.Builder().url(url).header("User-Agent", "okhttp_1_2").build()).execute()) {
+            try (Response response = client.newCall(new Request.Builder().url(url).header("User-Agent", "okhttp_1_2").build()).execute()) {
                 return response.body().string();
             }
         } catch (Exception unused) {
@@ -295,7 +298,27 @@ public class HtmlHelper {
         return "";
     }
 
+    private static OkHttpClient getClient() {
+        OkHttpClient client = mClient;
+        if (client == null) {
+            synchronized (HtmlHelper.class) {
+                client = mClient;
+                if (client == null) {
+                    client = new OkHttpClient.Builder().cookieJar(mCookies)
+                            .connectTimeout(10L, TimeUnit.SECONDS).readTimeout(10L, TimeUnit.SECONDS)
+                            .dns(IPV4_FIRST_DNS).build();
+                    mClient = client;
+                }
+            }
+        }
+        return client;
+    }
+
     public static String getResponse(URL url) throws IOException {
+        return getResponse(url, 0);
+    }
+
+    private static String getResponse(URL url, int attempt) throws IOException {
         String str;
         String url2 = url.toString();
         if (url2.contains("getVehiclesMarkers.php")) {
@@ -316,16 +339,9 @@ public class HtmlHelper {
                 return tryFallback;
             }
         }
-        if (mCookies == null) {
-            mCookies = new MyCookieJar();
-        }
-        if (mClient == null) {
-            mClient = new OkHttpClient.Builder().cookieJar(mCookies)
-                    .connectTimeout(10L, TimeUnit.SECONDS).readTimeout(10L, TimeUnit.SECONDS)
-                    .dns(IPV4_FIRST_DNS).build();
-        }
+        OkHttpClient client = getClient();
         try {
-            try (Response response = mClient.newCall(new Request.Builder().url(url).build()).execute()) {
+            try (Response response = client.newCall(new Request.Builder().url(url).build()).execute()) {
                 str = response.body().string();
             }
         } catch (Exception unused) {
@@ -333,16 +349,14 @@ public class HtmlHelper {
         }
         String tryFallback2 = tryFallback(url, str);
         if (TextUtils.isEmpty(tryFallback2)) {
-            if (TextUtils.isEmpty(str) && count < 2) {
+            if (TextUtils.isEmpty(str) && attempt < 2) {
                 mCookies.resetCookie(url.getHost());
-                try (Response ignored = mClient.newCall(new Request.Builder().url(new URL(url.getProtocol() + "://" + url.getHost() + "/index.php?nomobile=1")).build()).execute()) {
-                    count++;
-                    return getResponse(url);
+                try (Response ignored = client.newCall(new Request.Builder().url(new URL(url.getProtocol() + "://" + url.getHost() + "/index.php?nomobile=1")).build()).execute()) {
+                    return getResponse(url, attempt + 1);
                 } catch (Exception unused2) {
                     str = "";
                 }
             }
-            count = 0;
             return str;
         }
         return tryFallback2;
@@ -351,21 +365,26 @@ public class HtmlHelper {
     /* JADX INFO: Access modifiers changed from: private */
     /* loaded from: classes.dex */
     public static class MyCookieJar implements CookieJar {
-        private HashMap<String, List<Cookie>> cookiesMap;
+        private final ConcurrentHashMap<String, List<Cookie>> cookiesMap;
 
         private MyCookieJar() {
-            this.cookiesMap = new HashMap<>();
+            this.cookiesMap = new ConcurrentHashMap<>();
         }
 
         @Override // okhttp3.CookieJar
         public void saveFromResponse(HttpUrl httpUrl, List<Cookie> list) {
-            this.cookiesMap.put(httpUrl.host(), list);
+            if (list == null) {
+                this.cookiesMap.remove(httpUrl.host());
+                return;
+            }
+            this.cookiesMap.put(httpUrl.host(),
+                    Collections.unmodifiableList(new ArrayList<>(list)));
         }
 
         @Override // okhttp3.CookieJar
         public List<Cookie> loadForRequest(HttpUrl httpUrl) {
-            String host = httpUrl.host();
-            return this.cookiesMap.containsKey(host) ? this.cookiesMap.get(host) : Collections.emptyList();
+            List<Cookie> cookies = this.cookiesMap.get(httpUrl.host());
+            return cookies != null ? cookies : Collections.emptyList();
         }
 
         void resetCookie(String str) {
