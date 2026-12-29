@@ -47,7 +47,10 @@ public final class WamA11yScreens {
                 activity.setTitle(titleFor);
             }
             fixTree(decorView);
-            markScreenTitle(activity);
+            if (!"com.noillicedert.bus_unofficial_client.activities.SearchActivity"
+                    .equals(activity.getClass().getName())) {
+                markScreenTitle(activity);
+            }
             WamA11yX.fixActivity(activity);
             homeNav(activity);
         } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
@@ -282,6 +285,9 @@ public final class WamA11yScreens {
                     markHeading((android.widget.TextView) view);
                 }
             }
+        }
+        if (id == R.id.search_heading && view instanceof android.widget.TextView) {
+            markHeading((android.widget.TextView) view);
         }
         if ((view instanceof ImageView) && view.getContentDescription() == null) {
             if (view.isClickable()) {
