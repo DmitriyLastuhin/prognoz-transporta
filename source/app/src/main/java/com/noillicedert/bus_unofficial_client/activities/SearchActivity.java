@@ -383,7 +383,6 @@ public final class SearchActivity extends WamLowVisionActivity {
                             stopAdapter = SearchActivity.this.mListAdapter;
                             if (stopAdapter != null) {
                                 SearchActivity.access$getMListAdapter$p(SearchActivity.this).updateFavorites$app_release(SearchActivity.access$getMModel$p(SearchActivity.this).getFavorites());
-                                SearchActivity.access$getMListAdapter$p(SearchActivity.this).notifyDataSetChanged();
                             }
                         }
                     });
@@ -1067,9 +1066,32 @@ public final class SearchActivity extends WamLowVisionActivity {
 
         public final void updateFavorites$app_release(ArrayList<FavoriteStop> favoriteStops) {
             Intrinsics.checkParameterIsNotNull(favoriteStops, "favoriteStops");
+            java.util.HashSet<String> previousKeys = new java.util.HashSet<>(this.mFavoriteKeys);
             this.mFavorites.clear();
             this.mFavorites.addAll(favoriteStops);
             rebuildFavoriteKeys(favoriteStops);
+            ListView listView = this.this$0.mListView;
+            if (listView == null) {
+                return;
+            }
+            int first = listView.getFirstVisiblePosition();
+            int last = listView.getLastVisiblePosition();
+            for (int position = first; position <= last; position++) {
+                if (position < 0 || position >= this.mDataset.size()) {
+                    continue;
+                }
+                NewStop stop = this.mDataset.get(position);
+                SearchStop hit = stop instanceof SearchStop ? (SearchStop) stop : null;
+                String cityId = hit == null ? this.this$0.currentCityId : hit.cityId;
+                String key = favoriteKey(cityId, stop);
+                if (previousKeys.contains(key) == this.mFavoriteKeys.contains(key)) {
+                    continue;
+                }
+                View child = listView.getChildAt(position - first);
+                if (child != null) {
+                    getView(position, child, listView);
+                }
+            }
         }
 
         @Override // android.widget.Adapter

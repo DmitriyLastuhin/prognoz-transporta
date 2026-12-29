@@ -243,6 +243,7 @@ public class TripStopsActivity extends WamLowVisionActivity {
             return;
         }
 
+        boolean hadStops = this.adapter.getItemCount() > 0;
         this.adapter.setStops(stops);
         if (stops.isEmpty()) {
             this.list.setVisibility(View.GONE);
@@ -256,7 +257,9 @@ public class TripStopsActivity extends WamLowVisionActivity {
         this.status.setVisibility(View.GONE);
         this.summary.setText(WamTripStops.summary(stops));
         this.summary.setVisibility(View.VISIBLE);
-        this.list.scrollToPosition(0);
+        if (!hadStops) {
+            this.list.scrollToPosition(0);
+        }
     }
 
     private void showError(String message) {
