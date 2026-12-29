@@ -17,12 +17,10 @@
          пользователя, проверенное на устройстве. -->
     <issue id="AccessibilityFocus" severity="ignore" />
 
-    <!-- Списки маленькие; полный notifyDataSetChanged после изменения
-         фильтра/избранного намеренно оставлен простым и предсказуемым. -->
-    <issue id="NotifyDataSetChanged" severity="ignore" />
-
-    <!-- Это не наблюдаемые утечки: Application/синглтоны и старые AsyncTask;
-         их переписывание не относится к безопасности и рискованно для UI. -->
+    <!-- После снятия исключения (проверено) Lint выдаёт 7 предупреждений:
+         CityDatabaseHelper.mInstance, MyApplication.WAM_CTX (application
+         context) и 5 ссылок на View в WamMapA11y. Это отдельная задача по
+         переработке синглтонов/статического состояния карт, не этап 7. -->
     <issue id="StaticFieldLeak" severity="ignore" />
 
     <!-- Вопросы компоновки, которые меняют проверенный вид интерфейса ради
