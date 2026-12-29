@@ -186,6 +186,10 @@ super.onDestroyView();
         }
     }
 
+    public ArrayList<Transport> getForecastTransport() {
+        return this.forecastTransport;
+    }
+
     public void setCenter(GeoPoint geoPoint) {
         this.centerPoint = geoPoint;
         if (this.mapView != null) {

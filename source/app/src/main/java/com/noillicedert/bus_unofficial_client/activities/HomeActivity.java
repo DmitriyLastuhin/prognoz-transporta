@@ -353,39 +353,35 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
         } else if (itemId == 2131392378) {
             WamHelp.show(homeActivity);
             return false;
-        } else {
-            switch (itemId) {
-                case R.id.nav_low_vision:
-                    homeActivity.toggleLowVision();
-                    return true;
-                case R.id.nav_guest_city:
-                    homeActivity.switchGuestCity();
-                    return true;
-                case R.id.nav_favorites /* 2131362003 */:
-                    homeActivity.showFragment(4, true);
-                    return false;
-                case R.id.nav_map /* 2131362004 */:
-                    homeActivity.showMap();
-                    return false;
-                case R.id.nav_nearest /* 2131362005 */:
-                    homeActivity.showFragment(2, true);
-                    return false;
-                case R.id.nav_routes /* 2131362006 */:
-                    homeActivity.showRoutes();
-                    return false;
-                case R.id.nav_routes_lists /* 2131362007 */:
-                    homeActivity.showFragment(3, true);
-                    return false;
-                case R.id.nav_search /* 2131362008 */:
-                    homeActivity.showSearch();
-                    return false;
-                case R.id.nav_settings /* 2131362009 */:
-                    homeActivity.showSettings();
-                    return false;
-                default:
-                    return false;
-            }
+        } else if (itemId == R.id.nav_low_vision) {
+            homeActivity.toggleLowVision();
+            return true;
+        } else if (itemId == R.id.nav_guest_city) {
+            homeActivity.switchGuestCity();
+            return true;
+        } else if (itemId == R.id.nav_favorites) {
+            homeActivity.showFragment(4, true);
+            return false;
+        } else if (itemId == R.id.nav_map) {
+            homeActivity.showMap();
+            return false;
+        } else if (itemId == R.id.nav_nearest) {
+            homeActivity.showFragment(2, true);
+            return false;
+        } else if (itemId == R.id.nav_routes) {
+            homeActivity.showRoutes();
+            return false;
+        } else if (itemId == R.id.nav_routes_lists) {
+            homeActivity.showFragment(3, true);
+            return false;
+        } else if (itemId == R.id.nav_search) {
+            homeActivity.showSearch();
+            return false;
+        } else if (itemId == R.id.nav_settings) {
+            homeActivity.showSettings();
+            return false;
         }
+        return false;
     }
 
     private void citySpecificOperations(String str) {

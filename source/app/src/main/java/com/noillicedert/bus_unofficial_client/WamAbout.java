@@ -14,6 +14,7 @@ import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
+import com.google.android.material.navigation.NavigationView;
 import com.noillicedert.bus_unofficial_client.activities.AboutActivity;
 /* loaded from: classes.dex */
 public final class WamAbout {
@@ -149,14 +150,11 @@ public final class WamAbout {
     public static void addMenuItem(Activity activity) {
         try {
             View findViewById = activity.findViewById(R.id.navigation_view);
-            if (findViewById == null) {
+            if (!(findViewById instanceof NavigationView)) {
                 return;
             }
-            Object invoke = findViewById.getClass().getMethod("getMenu", new Class[0]).invoke(findViewById, new Object[0]);
-            if (!(invoke instanceof Menu)) {
-                return;
-            }
-            ((Menu) invoke).add(0, MENU_ID, 100, TITLE).setCheckable(false).setIcon(R.drawable.all_about_24dp);
+            Menu menu = ((NavigationView) findViewById).getMenu();
+            menu.add(0, MENU_ID, 100, TITLE).setCheckable(false).setIcon(R.drawable.all_about_24dp);
         } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
     }
 

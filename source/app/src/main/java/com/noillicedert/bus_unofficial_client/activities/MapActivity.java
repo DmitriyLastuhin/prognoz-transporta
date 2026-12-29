@@ -41,6 +41,7 @@ import com.noillicedert.bus_unofficial_client.utils.Storage;
 import com.noillicedert.bus_unofficial_client.utils.db.CityDatabaseHelper;
 import com.noillicedert.bus_unofficial_client.utils.db.GlobalDatabaseHelper;
 import java.util.ArrayList;
+import java.util.List;
 import kotlin.Unit;
 import kotlin.jvm.functions.Function1;
 import kotlin.jvm.internal.DefaultConstructorMarker;
@@ -50,7 +51,7 @@ import org.jetbrains.anko.AsyncKt;
 import org.osmdroid.util.GeoPoint;
 /* compiled from: MapActivity.kt */
 /* loaded from: classes.dex */
-public final class MapActivity extends WamLowVisionActivity implements GoogleApiClient.ConnectionCallbacks, TransportMapFragment.OnFragmentInteractionListener {
+public final class MapActivity extends WamLowVisionActivity implements GoogleApiClient.ConnectionCallbacks, TransportMapFragment.OnFragmentInteractionListener, WamMapA11y.StopMapHost {
     public static final Companion Companion = new Companion(null);
     private CityDatabaseHelper cityDB;
     private FloatingActionButton fabIn;
@@ -629,6 +630,33 @@ Location lastLocation = LocationServices.FusedLocationApi.getLastLocation(this.m
                 ForecastActivity.startActivity(MapActivity.this, stop.getStopId());
             }
         });
+    }
+
+    @Override
+    public List<NewStop> wamGetStops() {
+        MapModel model = this.mapModel;
+        if (model != null) {
+            ArrayList<NewStop> stops = model.getStops();
+            if (stops != null && !stops.isEmpty()) {
+                return stops;
+            }
+        }
+        return this.cityDB == null ? null : this.cityDB.getAllStations();
+    }
+
+    @Override
+    public List<NewRoute> wamGetRoutes() {
+        return this.cityDB == null ? null : this.cityDB.getAllRoutes();
+    }
+
+    @Override
+    public TransportMapFragment wamGetMapFragment() {
+        return this.mapFragment;
+    }
+
+    @Override
+    public void wamChooseStop(NewStop stop) {
+        markerClicked(stop);
     }
 
     /* compiled from: MapActivity.kt */

@@ -400,56 +400,47 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
     }
 
     public static /* synthetic */ boolean lambda$getMenuItemListener$7(final TransportMapLocationActivity transportMapLocationActivity, MenuItem menuItem) {
-        switch (menuItem.getItemId()) {
-            case R.id.action_autorefresh /* 2131361807 */:
-                boolean z = !menuItem.isChecked();
-                PreferenceStorage.setMapAutoUpdateEnabled(transportMapLocationActivity, z);
-                menuItem.setChecked(z);
-                if (menuItem.isChecked()) {
-                    transportMapLocationActivity.refreshMarkers(transportMapLocationActivity.routes);
-                    break;
-                } else {
-                    transportMapLocationActivity.stopMapAutoUpdate();
-                    break;
-                }
-            case R.id.action_delete /* 2131361817 */:
-                if (transportMapLocationActivity.routes instanceof RoutesList) {
-                    final RoutesList routesList = (RoutesList) transportMapLocationActivity.routes;
-                    AlertDialog.Builder builder = new AlertDialog.Builder(transportMapLocationActivity);
-                    builder.setTitle("Удаление списка маршрутов");
-                    builder.setMessage("Список маршрутов " + routesList.getName() + " будет удалён");
-                    builder.setPositiveButton("Удалить", new DialogInterface.OnClickListener() { // from class: com.noillicedert.bus_unofficial_client.activities.-$$Lambda$TransportMapLocationActivity$u7bVq0RFz_YHqCtHrII-aGeHx6M
-                        @Override // android.content.DialogInterface.OnClickListener
-                        public final void onClick(DialogInterface dialogInterface, int i) {
-                            TransportMapLocationActivity.lambda$null$5(transportMapLocationActivity, routesList, dialogInterface, i);
-                        }
-                    });
-                    builder.setNegativeButton("Отмена", new DialogInterface.OnClickListener() { // from class: com.noillicedert.bus_unofficial_client.activities.-$$Lambda$TransportMapLocationActivity$6ReGJCtbu4OZgPZ23PNteuwZ460
-                        @Override // android.content.DialogInterface.OnClickListener
-                        public final void onClick(DialogInterface dialogInterface, int i) {
-                            TransportMapLocationActivity.lambda$null$6(dialogInterface, i);
-                        }
-                    });
-                    builder.create().show();
-                    break;
-                }
-                break;
-            case R.id.action_edit /* 2131361820 */:
-                if (transportMapLocationActivity.routes instanceof RoutesList) {
-                    EditRoutesListActivity.Companion.showActivity(transportMapLocationActivity, ((RoutesList) transportMapLocationActivity.routes).getId(), false);
-                    break;
-                }
-                break;
-            case R.id.action_refresh /* 2131361830 */:
-                transportMapLocationActivity.previousCurk = 0;
+        int itemId = menuItem.getItemId();
+        if (itemId == R.id.action_autorefresh) {
+            boolean z = !menuItem.isChecked();
+            PreferenceStorage.setMapAutoUpdateEnabled(transportMapLocationActivity, z);
+            menuItem.setChecked(z);
+            if (menuItem.isChecked()) {
                 transportMapLocationActivity.refreshMarkers(transportMapLocationActivity.routes);
-                break;
-            case R.id.action_routes /* 2131361831 */:
-                if (!transportMapLocationActivity.noRoutes) {
-                    TransportRoutesActivity.startRoutesList(transportMapLocationActivity, transportMapLocationActivity.getIntent().getLongExtra("rlId", 0L));
-                    break;
-                }
-                break;
+            } else {
+                transportMapLocationActivity.stopMapAutoUpdate();
+            }
+        } else if (itemId == R.id.action_delete) {
+            if (transportMapLocationActivity.routes instanceof RoutesList) {
+                final RoutesList routesList = (RoutesList) transportMapLocationActivity.routes;
+                AlertDialog.Builder builder = new AlertDialog.Builder(transportMapLocationActivity);
+                builder.setTitle("Удаление списка маршрутов");
+                builder.setMessage("Список маршрутов " + routesList.getName() + " будет удалён");
+                builder.setPositiveButton("Удалить", new DialogInterface.OnClickListener() { // from class: com.noillicedert.bus_unofficial_client.activities.-$$Lambda$TransportMapLocationActivity$u7bVq0RFz_YHqCtHrII-aGeHx6M
+                    @Override // android.content.DialogInterface.OnClickListener
+                    public final void onClick(DialogInterface dialogInterface, int i) {
+                        TransportMapLocationActivity.lambda$null$5(transportMapLocationActivity, routesList, dialogInterface, i);
+                    }
+                });
+                builder.setNegativeButton("Отмена", new DialogInterface.OnClickListener() { // from class: com.noillicedert.bus_unofficial_client.activities.-$$Lambda$TransportMapLocationActivity$6ReGJCtbu4OZgPZ23PNteuwZ460
+                    @Override // android.content.DialogInterface.OnClickListener
+                    public final void onClick(DialogInterface dialogInterface, int i) {
+                        TransportMapLocationActivity.lambda$null$6(dialogInterface, i);
+                    }
+                });
+                builder.create().show();
+            }
+        } else if (itemId == R.id.action_edit) {
+            if (transportMapLocationActivity.routes instanceof RoutesList) {
+                EditRoutesListActivity.Companion.showActivity(transportMapLocationActivity, ((RoutesList) transportMapLocationActivity.routes).getId(), false);
+            }
+        } else if (itemId == R.id.action_refresh) {
+            transportMapLocationActivity.previousCurk = 0;
+            transportMapLocationActivity.refreshMarkers(transportMapLocationActivity.routes);
+        } else if (itemId == R.id.action_routes) {
+            if (!transportMapLocationActivity.noRoutes) {
+                TransportRoutesActivity.startRoutesList(transportMapLocationActivity, transportMapLocationActivity.getIntent().getLongExtra("rlId", 0L));
+            }
         }
         return false;
     }

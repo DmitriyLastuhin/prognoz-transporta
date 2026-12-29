@@ -5,12 +5,6 @@
     <issue id="PropertyEscape">
         <ignore path="local.properties" />
     </issue>
-    <!-- Иконка вкладки «Ближайшие» берётся по имени через getIdentifier
-         в WamTabs, поэтому статический анализ не видит её использование. -->
-    <issue id="UnusedResources">
-        <ignore path="app/src/main/res/drawable-anydpi-v21/all_nearest_24dp.xml" />
-    </issue>
-
     <!-- Осознанные исключения для унаследованного кода. Это не найденные
          ошибки сборки; они перечислены здесь явно, чтобы отчёт Lint был
          честным и не тонул в старых предупреждениях. -->
@@ -18,14 +12,6 @@
     <!-- minSdk 29: старые проверки версий и qualifier-каталоги сохранены как
          совместимый код; удаление меняет ветвление, выигрыша нет. -->
     <issue id="ObsoleteSdkInt" severity="ignore" />
-
-    <!-- В проекте намеренно включён android.nonFinalResIds=false, поэтому
-         switch по R.id.* работают и остаются читаемыми. -->
-    <issue id="NonConstantResourceId" severity="ignore" />
-
-    <!-- getIdentifier используется для поиска старых View по именам в общем
-         accessibility-обходе; это осознанный подход проекта. -->
-    <issue id="DiscouragedApi" severity="ignore" />
 
     <!-- Начальный фокус TalkBack и возврат фокуса на «Меню» — требование
          пользователя, проверенное на устройстве. -->

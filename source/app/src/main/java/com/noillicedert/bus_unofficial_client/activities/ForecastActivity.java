@@ -96,6 +96,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -106,7 +107,7 @@ import java.util.concurrent.RejectedExecutionException;
 import org.json.JSONArray;
 import org.json.JSONObject;
 /* loaded from: classes.dex */
-public class ForecastActivity extends WamLowVisionActivity implements TransportMapFragment.OnFragmentInteractionListener {
+public class ForecastActivity extends WamLowVisionActivity implements TransportMapFragment.OnFragmentInteractionListener, WamMapA11y.VehicleMapHost {
     private static final String TAG = "ForecastActivity";
     private static final ExecutorService FORECAST_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
         Thread thread = new Thread(r, "wam-forecast");
@@ -335,45 +336,37 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
     }
 
     public static /* synthetic */ boolean lambda$getOnMenuItemClickListener$0(ForecastActivity forecastActivity, MenuItem menuItem) {
-        switch (menuItem.getItemId()) {
-            case R.id.action_add_transport /* 2131361806 */:
-                forecastActivity.showAdditionalTransportDialog();
-                break;
-            case R.id.action_autorefresh /* 2131361807 */:
-                boolean z = !menuItem.isChecked();
-                PreferenceStorage.setForecastAutoUpdateEnabled(forecastActivity, z);
-                menuItem.setChecked(z);
-                if (menuItem.isChecked()) {
-                    forecastActivity.refreshData();
-                    break;
-                } else {
-                    forecastActivity.stopAutoUpdateSchedule();
-                    break;
-                }
-            case R.id.action_favorite /* 2131361821 */:
-                if (forecastActivity.cityDB.isFavoriteStop(forecastActivity.stop)) {
-                    forecastActivity.cityDB.deleteFavoriteStop(forecastActivity.stop);
-                    Toast.makeText(forecastActivity, forecastActivity.getString(R.string.fav_stop_deleted, new Object[]{forecastActivity.stop.getName()}), android.widget.Toast.LENGTH_SHORT).show();
-                    menuItem.setIcon(Storage.getColoredDrawable(forecastActivity, R.drawable.all_staroutlined_24dp, R.color.icons));
-                    menuItem.setTitle(R.string.add_to_fav);
-                    break;
-                } else {
-                    forecastActivity.cityDB.insertFavoriteStop(forecastActivity.stop);
-                    Toast.makeText(forecastActivity, forecastActivity.getString(R.string.fav_stop_added, new Object[]{forecastActivity.stop.getName()}), android.widget.Toast.LENGTH_SHORT).show();
-                    menuItem.setIcon(Storage.getColoredDrawable(forecastActivity, R.drawable.all_starfilled_24dp, R.color.favorite));
-                    menuItem.setTitle(R.string.delete_from_fav);
-                    break;
-                }
-            case R.id.action_filter /* 2131361822 */:
-                forecastActivity.showFilterDialog();
-                break;
-            case R.id.action_refresh /* 2131361830 */:
-                forecastActivity.wamAnnounceResult = true;
+        int itemId = menuItem.getItemId();
+        if (itemId == R.id.action_add_transport) {
+            forecastActivity.showAdditionalTransportDialog();
+        } else if (itemId == R.id.action_autorefresh) {
+            boolean z = !menuItem.isChecked();
+            PreferenceStorage.setForecastAutoUpdateEnabled(forecastActivity, z);
+            menuItem.setChecked(z);
+            if (menuItem.isChecked()) {
                 forecastActivity.refreshData();
-                break;
-            default:
-                forecastActivity.finish();
-                break;
+            } else {
+                forecastActivity.stopAutoUpdateSchedule();
+            }
+        } else if (itemId == R.id.action_favorite) {
+            if (forecastActivity.cityDB.isFavoriteStop(forecastActivity.stop)) {
+                forecastActivity.cityDB.deleteFavoriteStop(forecastActivity.stop);
+                Toast.makeText(forecastActivity, forecastActivity.getString(R.string.fav_stop_deleted, new Object[]{forecastActivity.stop.getName()}), android.widget.Toast.LENGTH_SHORT).show();
+                menuItem.setIcon(Storage.getColoredDrawable(forecastActivity, R.drawable.all_staroutlined_24dp, R.color.icons));
+                menuItem.setTitle(R.string.add_to_fav);
+            } else {
+                forecastActivity.cityDB.insertFavoriteStop(forecastActivity.stop);
+                Toast.makeText(forecastActivity, forecastActivity.getString(R.string.fav_stop_added, new Object[]{forecastActivity.stop.getName()}), android.widget.Toast.LENGTH_SHORT).show();
+                menuItem.setIcon(Storage.getColoredDrawable(forecastActivity, R.drawable.all_starfilled_24dp, R.color.favorite));
+                menuItem.setTitle(R.string.delete_from_fav);
+            }
+        } else if (itemId == R.id.action_filter) {
+            forecastActivity.showFilterDialog();
+        } else if (itemId == R.id.action_refresh) {
+            forecastActivity.wamAnnounceResult = true;
+            forecastActivity.refreshData();
+        } else {
+            forecastActivity.finish();
         }
         return false;
     }
@@ -1290,7 +1283,30 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
         super.onRequestPermissionsResult(i, strArr, iArr);
     }
 
-    @Override // com.noillicedert.bus_unofficial_client.fragments.TransportMapFragment.OnFragmentInteractionListener
+    @Override
+    public List<Transport> wamGetMapVehicles() {
+        if (this.mapFragment != null) {
+            ArrayList<Transport> fromMap = this.mapFragment.getForecastTransport();
+            if (fromMap != null && !fromMap.isEmpty()) {
+                return fromMap;
+            }
+        }
+        return this.transportForMap == null ? new ArrayList<>() : this.transportForMap;
+    }
+
+    @Override
+    public String wamGetStopName() {
+        return this.stop == null ? "" : this.stop.getName();
+    }
+
+    @Override
+    public void wamOpenVehicle(Transport transport) {
+        if (transport == null || transport.route == null) {
+            return;
+        }
+        markerClicked(null, transport, transport.route);
+    }
+
     public void markerClicked(TransportMarkerInfo transportMarkerInfo, Transport transport, NewRoute newRoute) {
         this.rName.setText(Storage.getRouteLongName(this, newRoute));
         if (transport.stop != null) {

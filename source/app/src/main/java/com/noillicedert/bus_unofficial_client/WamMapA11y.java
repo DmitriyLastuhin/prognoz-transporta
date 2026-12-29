@@ -26,7 +26,12 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import com.noillicedert.bus_unofficial_client.activities.TransportMapLocationActivity;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
-import java.lang.reflect.Field;
+import com.noillicedert.bus_unofficial_client.entities.NewRoute;
+import com.noillicedert.bus_unofficial_client.entities.NewStop;
+import com.noillicedert.bus_unofficial_client.entities.RouteId;
+import com.noillicedert.bus_unofficial_client.entities.Transport;
+import com.noillicedert.bus_unofficial_client.fragments.TransportMapFragment;
+import com.noillicedert.bus_unofficial_client.utils.CoordsDownloader;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -38,9 +43,9 @@ import java.util.Locale;
 import java.util.Set;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import org.osmdroid.util.GeoPoint;
 /* loaded from: classes.dex */
 public final class WamMapA11y {
-    private static final String COORDS_DOWNLOADER = "com.noillicedert.bus_unofficial_client.utils.CoordsDownloader";
     private static final int ID_FAB_LOCATION = 2131361927;
     private static final int ID_FAB_ZOOM_IN = 2131361928;
     private static final int ID_FAB_ZOOM_OUT = 2131361929;
@@ -51,9 +56,6 @@ public final class WamMapA11y {
     private static final int ID_STOP_MAP_TAB = 2131361992;
     private static final double ROUTE_RADIUS_M = 50.0d;
     private static final String STOP_VEHICLES_TAG = "wam_stop_vehicles_button";
-    private static final String T_NEW_ROUTE = "com.noillicedert.bus_unofficial_client.entities.NewRoute";
-    private static final String T_TRANSPORT = "com.noillicedert.bus_unofficial_client.entities.Transport";
-    private static final String T_TRANSPORT_INFO = "com.noillicedert.bus_unofficial_client.entities.TransportMarkerInfo";
     private static List<Item> allItems;
     private static AlertDialog dialog;
     private static ListView listView;
@@ -66,7 +68,22 @@ public final class WamMapA11y {
     private static TextView vehiclesStatus;
     private static ArrayList<Item> shown = new ArrayList<>();
     private static String query = "";
-    private static ArrayList<Object> vehiclesShown = new ArrayList<>();
+    private static ArrayList<Transport> vehiclesShown = new ArrayList<>();
+
+    /** Явный контракт карты остановок (MapActivity). */
+    public interface StopMapHost {
+        List<NewStop> wamGetStops();
+        List<NewRoute> wamGetRoutes();
+        TransportMapFragment wamGetMapFragment();
+        void wamChooseStop(NewStop stop);
+    }
+
+    /** Явный контракт данных карты остановки (ForecastActivity). */
+    public interface VehicleMapHost {
+        List<Transport> wamGetMapVehicles();
+        String wamGetStopName();
+        void wamOpenVehicle(Transport transport);
+    }
 
     public static void installVehicleMap(Activity activity) {
         if (activity == null) {
@@ -208,18 +225,6 @@ public final class WamMapA11y {
     }
 
     /* JADX INFO: Access modifiers changed from: private */
-    public static Object call(Object obj, String str) {
-        if (obj == null) {
-            return null;
-        }
-        try {
-            return obj.getClass().getMethod(str, new Class[0]).invoke(obj, new Object[0]);
-        } catch (Exception | LinkageError th) {
-            return null;
-        }
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
     public static String text(Object obj) {
         if (obj == null) {
             return "";
@@ -227,37 +232,24 @@ public final class WamMapA11y {
         return String.valueOf(obj).trim();
     }
 
-    private static List<Object> loadStops(Activity activity) {
-        try {
-            Object invoke = activity.getClass().getMethod("access$getMapModel$p", activity.getClass()).invoke(null, activity);
-            if (invoke != null) {
-                Object call = call(invoke, "getStops");
-                if ((call instanceof List) && !((List) call).isEmpty()) {
-                    return (List) call;
-                }
+    private static List<NewStop> loadStops(Activity activity) {
+        if (activity instanceof StopMapHost) {
+            try {
+                return ((StopMapHost) activity).wamGetStops();
+            } catch (Exception | LinkageError th) {
+                android.util.Log.w("Wam", "suppressed exception", th);
             }
-            Object invoke2 = activity.getClass().getMethod("access$getCityDB$p", activity.getClass()).invoke(null, activity);
-            if (invoke2 != null) {
-                Object call2 = call(invoke2, "getAllStations");
-                if (call2 instanceof List) {
-                    return (List) call2;
-                }
-            }
-        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
+        }
         return null;
     }
 
-    private static List<Object> loadRoutes(Activity activity) {
-        Object invoke = null;
-        try {
-            invoke = activity.getClass().getMethod("access$getCityDB$p", activity.getClass()).invoke(null, activity);
-        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
-        if (invoke == null) {
-            return null;
-        }
-        Object call = call(invoke, "getAllRoutes");
-        if (call instanceof List) {
-            return (List) call;
+    private static List<NewRoute> loadRoutes(Activity activity) {
+        if (activity instanceof StopMapHost) {
+            try {
+                return ((StopMapHost) activity).wamGetRoutes();
+            } catch (Exception | LinkageError th) {
+                android.util.Log.w("Wam", "suppressed exception", th);
+            }
         }
         return null;
     }
@@ -280,54 +272,26 @@ public final class WamMapA11y {
 
     /* JADX INFO: Access modifiers changed from: private */
     public static void showStops(Activity activity) {
-        String str = null;
-        int i = 0;
-        int i2 = 0;
-        int i3 = 0;
-        int i4 = 0;
-        List<Object> loadStops = loadStops(activity);
+        List<NewStop> loadStops = loadStops(activity);
         if (loadStops == null || loadStops.isEmpty()) {
             Toast.makeText(activity, "Остановки ещё загружаются. Попробуйте ещё раз через пару секунд.", android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
-        ArrayList arrayList = new ArrayList(loadStops.size());
+        ArrayList<Item> arrayList = new ArrayList<>(loadStops.size());
         for (int i5 = 0; i5 < loadStops.size(); i5++) {
-            Object obj = loadStops.get(i5);
-            if (obj != null) {
-                String text = text(call(obj, "getName"));
-                String text2 = text(call(obj, "getDescr"));
-                if (text.length() != 0 || text2.length() != 0) {
-                    if (text.length() != 0) {
-                        str = text;
-                    } else {
-                        str = "Без названия";
+            NewStop stop = loadStops.get(i5);
+            if (stop != null) {
+                String name = text(stop.getName());
+                String description = text(stop.getDescr());
+                if (name.length() != 0 || description.length() != 0) {
+                    if (name.length() == 0) {
+                        name = "Без названия";
                     }
-                    try {
-                        Object call = call(obj, "getCoord");
-                        Object call2 = call(call, "getLatitudeE6");
-                        Object call3 = call(call, "getLongitudeE6");
-                        if (!(call2 instanceof Integer)) {
-                            i = 0;
-                        } else {
-                            i = ((Integer) call2).intValue();
-                        }
-                        try {
-                            if (!(call3 instanceof Integer)) {
-                                i4 = 0;
-                            } else {
-                                i4 = ((Integer) call3).intValue();
-                            }
-                            i3 = i4;
-                            i2 = i;
-                        } catch (Exception | LinkageError th) {
-                            i2 = i;
-                            i3 = 0;
-                            arrayList.add(new Item(obj, str, text2, i2, i3, str + "|" + i2 + "|" + i3));
-                        }
-                    } catch (Exception | LinkageError th2) {
-                        i = 0;
-                    }
-                    arrayList.add(new Item(obj, str, text2, i2, i3, str + "|" + i2 + "|" + i3));
+                    GeoPoint coord = stop.getCoord();
+                    int lat = coord.getLatitudeE6();
+                    int lng = coord.getLongitudeE6();
+                    arrayList.add(new Item(stop, name, description, lat, lng,
+                            name + "|" + lat + "|" + lng));
                 }
             }
         }
@@ -541,16 +505,22 @@ public final class WamMapA11y {
     /* JADX INFO: Access modifiers changed from: private */
     public static void choose(Activity activity, Item item) {
         String str;
-        Object call = call(item.stop, "getCoord");
-        try {
-            Object invoke = activity.getClass().getMethod("access$getMapFragment$p", activity.getClass()).invoke(null, activity);
-            if (invoke != null && call != null) {
-                invoke.getClass().getMethod("setCenter", call.getClass()).invoke(invoke, call);
+        if (activity instanceof StopMapHost) {
+            StopMapHost host = (StopMapHost) activity;
+            try {
+                TransportMapFragment mapFragment = host.wamGetMapFragment();
+                if (mapFragment != null) {
+                    mapFragment.setCenter(item.stop.getCoord());
+                }
+            } catch (Exception | LinkageError th) {
+                android.util.Log.w("Wam", "suppressed exception", th);
             }
-        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
-        try {
-            activity.getClass().getMethod("markerClicked", item.stop.getClass()).invoke(activity, item.stop);
-        } catch (Exception | LinkageError th2) { android.util.Log.w("Wam", "suppressed exception", th2); }
+            try {
+                host.wamChooseStop(item.stop);
+            } catch (Exception | LinkageError th2) {
+                android.util.Log.w("Wam", "suppressed exception", th2);
+            }
+        }
         if (item.description.length() == 0) {
             str = item.name;
         } else {
@@ -618,28 +588,21 @@ public final class WamMapA11y {
 
     /* JADX INFO: Access modifiers changed from: private */
     public static void routePicker(final Activity activity) {
-        int i;
-        List<Object> loadRoutes = loadRoutes(activity);
+        List<NewRoute> loadRoutes = loadRoutes(activity);
         int i2 = 0;
         if (loadRoutes == null || loadRoutes.isEmpty()) {
             Toast.makeText(activity, "Маршруты ещё загружаются. Попробуйте ещё раз через пару секунд.", android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
-        final ArrayList arrayList = new ArrayList();
-        ArrayList arrayList2 = new ArrayList();
+        final ArrayList<NewRoute> arrayList = new ArrayList<>();
+        ArrayList<String> arrayList2 = new ArrayList<>();
         for (int i3 = 0; i3 < loadRoutes.size(); i3++) {
-            Object obj = loadRoutes.get(i3);
+            NewRoute obj = loadRoutes.get(i3);
             if (obj != null) {
-                String text = text(call(obj, "getNum"));
+                String text = text(obj.getNum());
                 if (text.length() != 0) {
-                    Object call = call(call(obj, "getRouteId"), "getIntType");
-                    if (!(call instanceof Integer)) {
-                        i = 0;
-                    } else {
-                        i = ((Integer) call).intValue();
-                    }
                     arrayList.add(obj);
-                    arrayList2.add(text + ", " + typeName(i));
+                    arrayList2.add(text + ", " + typeName(obj.getIntType()));
                 }
             }
         }
@@ -661,8 +624,8 @@ public final class WamMapA11y {
                 if (routeIntType != routeIntType2) {
                     return routeIntType < routeIntType2 ? -1 : 1;
                 }
-                String text2 = WamMapA11y.text(WamMapA11y.call(arrayList.get(num.intValue()), "getNum"));
-                String text3 = WamMapA11y.text(WamMapA11y.call(arrayList.get(num2.intValue()), "getNum"));
+                String text2 = WamMapA11y.text(arrayList.get(num.intValue()).getNum());
+                String text3 = WamMapA11y.text(arrayList.get(num2.intValue()).getNum());
                 int numericPart = WamMapA11y.numericPart(text2);
                 int numericPart2 = WamMapA11y.numericPart(text3);
                 if (numericPart != numericPart2) {
@@ -694,17 +657,16 @@ public final class WamMapA11y {
     }
 
     /* JADX INFO: Access modifiers changed from: private */
-    public static int routeIntType(Object obj) {
-        Object call = call(call(obj, "getRouteId"), "getIntType");
-        if (call instanceof Integer) {
-            return ((Integer) call).intValue();
+    public static int routeIntType(NewRoute obj) {
+        if (obj != null) {
+            return obj.getIntType();
         }
         return 0;
     }
 
     /* JADX INFO: Access modifiers changed from: private */
-    public static void applyRoute(final Activity activity, final Object obj) {
-        final String str = text(call(obj, "getNum")) + ", " + typeName(routeIntType(obj));
+    public static void applyRoute(final Activity activity, final NewRoute obj) {
+        final String str = text(obj.getNum()) + ", " + typeName(routeIntType(obj));
         if (status != null) {
             status.setText("Загружаю маршрут " + str + "…");
         }
@@ -739,13 +701,14 @@ public final class WamMapA11y {
     }
 
     /* JADX INFO: Access modifiers changed from: private */
-    public static Set<String> stopsOnRoute(Activity activity, Object obj) {
+    public static Set<String> stopsOnRoute(Activity activity, NewRoute obj) {
         String routeCoords;
         JSONArray jSONArray;
         int length;
         try {
-            Object call = call(obj, "getRouteId");
-            if (call == null || (routeCoords = routeCoords(activity, call)) == null || (length = (jSONArray = new JSONArray(routeCoords)).length()) == 0) {
+            if (obj == null
+                    || (routeCoords = routeCoords(activity, obj.getRouteId())) == null
+                    || (length = (jSONArray = new JSONArray(routeCoords)).length()) == 0) {
                 return null;
             }
             double[] dArr = new double[length];
@@ -772,23 +735,12 @@ public final class WamMapA11y {
         }
     }
 
-    private static String routeCoords(Context context, Object obj) {
-        Class<?> cls = null;
-        Object invoke = null;
-        try {
-            cls = Class.forName(COORDS_DOWNLOADER);
-            invoke = cls.getMethod("fetchOrDownload", Context.class, obj.getClass()).invoke(null, context, obj);
-        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
-        if (!(invoke instanceof String)) {
-            try {
-                Object invoke2 = cls.getMethod("getRunnableForDownload", Context.class, obj.getClass()).invoke(null, context, obj);
-                if (invoke2 instanceof String) {
-                    return (String) invoke2;
-                }
-            } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
-            return null;
+    private static String routeCoords(Context context, RouteId routeId) {
+        String coords = CoordsDownloader.fetchOrDownload(context, routeId);
+        if (coords != null) {
+            return coords;
         }
-        return (String) invoke;
+        return CoordsDownloader.getRunnableForDownload(context, routeId);
     }
 
     private static double distanceToPolyline(double d, double d2, double[] dArr, double[] dArr2) {
@@ -858,11 +810,10 @@ public final class WamMapA11y {
     }
 
     private static String stopTitle(Activity activity) {
-        Object fieldValue = fieldValue(activity, "stop");
-        if (fieldValue == null) {
-            return "";
+        if (activity instanceof VehicleMapHost) {
+            return text(((VehicleMapHost) activity).wamGetStopName());
         }
-        return text(call(fieldValue, "getName"));
+        return "";
     }
 
     private static void labelStopMap(Activity activity) {
@@ -977,81 +928,64 @@ public final class WamMapA11y {
         viewGroup.addView(frameLayout, new ViewGroup.LayoutParams(-1, -1));
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    public static Object fieldValue(Object obj, String str) {
-        if (obj == null) {
-            return null;
-        }
-        for (Class<?> cls = obj.getClass(); cls != null; cls = cls.getSuperclass()) {
-            try {
-                Field declaredField = cls.getDeclaredField(str);
-                declaredField.setAccessible(true);
-                return declaredField.get(obj);
-            } catch (NoSuchFieldException e) {
-            } catch (Exception | LinkageError th) {
-                return null;
-            }
-        }
-        return null;
-    }
-
-    /* JADX INFO: Access modifiers changed from: private */
-    public static int intValue(Object obj) {
-        if (obj instanceof Number) {
-            return ((Number) obj).intValue();
-        }
-        return Integer.MAX_VALUE;
-    }
-
-    private static ArrayList<Object> loadVehicles(Activity activity) {
-        ArrayList<Object> arrayList = new ArrayList<>();
-        Object fieldValue = fieldValue(fieldValue(activity, "mapFragment"), "forecastTransport");
-        if (!(fieldValue instanceof List) || ((List) fieldValue).isEmpty()) {
-            fieldValue = fieldValue(activity, "transportForMap");
-        }
-        if (!(fieldValue instanceof List)) {
+    private static ArrayList<Transport> loadVehicles(Activity activity) {
+        ArrayList<Transport> arrayList = new ArrayList<>();
+        if (!(activity instanceof VehicleMapHost)) {
             return arrayList;
         }
-        List list = (List) fieldValue;
-        for (int i = 0; i < list.size(); i++) {
-            Object obj = list.get(i);
-            if (obj != null && obj.getClass().getName().equals(T_TRANSPORT)) {
-                arrayList.add(obj);
-            }
-        }
-        Collections.sort(arrayList, new Comparator<Object>() { // from class: com.noillicedert.bus_unofficial_client.WamMapA11y.11
-            @Override // java.util.Comparator
-            public int compare(Object obj2, Object obj3) {
-                int intValue = WamMapA11y.intValue(WamMapA11y.call(obj2, "getTime"));
-                int intValue2 = WamMapA11y.intValue(WamMapA11y.call(obj3, "getTime"));
-                if (intValue != intValue2) {
-                    return intValue < intValue2 ? -1 : 1;
+        try {
+            List<Transport> vehicles = ((VehicleMapHost) activity).wamGetMapVehicles();
+            if (vehicles != null) {
+                for (int i = 0; i < vehicles.size(); i++) {
+                    Transport transport = vehicles.get(i);
+                    if (transport != null) {
+                        arrayList.add(transport);
+                    }
                 }
-                int numericPart = WamMapA11y.numericPart(WamMapA11y.text(WamMapA11y.call(WamMapA11y.fieldValue(obj2, "route"), "getNum")));
-                int numericPart2 = WamMapA11y.numericPart(WamMapA11y.text(WamMapA11y.call(WamMapA11y.fieldValue(obj3, "route"), "getNum")));
+            }
+        } catch (Exception | LinkageError th) {
+            android.util.Log.w("Wam", "suppressed exception", th);
+        }
+        Collections.sort(arrayList, new Comparator<Transport>() {
+            @Override // java.util.Comparator
+            public int compare(Transport first, Transport second) {
+                int firstTime = first.getTime();
+                int secondTime = second.getTime();
+                if (firstTime != secondTime) {
+                    return firstTime < secondTime ? -1 : 1;
+                }
+                NewRoute firstRoute = first.route;
+                NewRoute secondRoute = second.route;
+                int numericPart = WamMapA11y.numericPart(WamMapA11y.text(
+                        firstRoute == null ? null : firstRoute.getNum()));
+                int numericPart2 = WamMapA11y.numericPart(WamMapA11y.text(
+                        secondRoute == null ? null : secondRoute.getNum()));
                 if (numericPart != numericPart2) {
                     return numericPart < numericPart2 ? -1 : 1;
                 }
-                return WamMapA11y.text(WamMapA11y.fieldValue(obj2, "gosNum")).compareToIgnoreCase(WamMapA11y.text(WamMapA11y.fieldValue(obj3, "gosNum")));
+                return WamMapA11y.text(first.gosNum).compareToIgnoreCase(
+                        WamMapA11y.text(second.gosNum));
             }
         });
         return arrayList;
     }
 
-    private static String vehicleLabel(Object obj) {
-        int intValue;
-        Object fieldValue = fieldValue(obj, "route");
-        int intValue2 = intValue(call(fieldValue, "getIntType"));
-        String text = text(call(fieldValue, "getNum"));
-        String text2 = text(fieldValue(obj, "gosNum"));
-        String text3 = text(fieldValue(obj, "min"));
-        String text4 = text(fieldValue(obj, "stop"));
+    private static String vehicleLabel(Transport transport) {
+        if (transport == null) {
+            return "";
+        }
+        NewRoute route = transport.route;
+        int intValue2 = route == null ? Integer.MAX_VALUE : route.getIntType();
+        String text = text(route == null ? null : route.getNum());
+        String text2 = text(transport.gosNum);
+        String text3 = text(transport.min);
+        String text4 = text(transport.stop);
         StringBuilder sb = new StringBuilder(capitalize(typeName(intValue2)));
         if (text.length() > 0) {
             sb.append(" ").append(text);
         }
-        if (text3.length() == 0 && (intValue = intValue(call(obj, "getTime"))) != Integer.MAX_VALUE && intValue >= 0) {
-            text3 = String.valueOf(intValue);
+        if (text3.length() == 0 && transport.getTime() >= 0) {
+            text3 = String.valueOf(transport.getTime());
         }
         if (text3.length() > 0) {
             sb.append(", примерно через ").append(text3).append(" мин.");
@@ -1074,15 +1008,15 @@ public final class WamMapA11y {
 
     /* JADX INFO: Access modifiers changed from: private */
     public static void showVehicles(Activity activity) {
-        ArrayList<Object> loadVehicles = loadVehicles(activity);
-        if (loadVehicles.isEmpty()) {
+        ArrayList<Transport> vehicles = loadVehicles(activity);
+        if (vehicles.isEmpty()) {
             Toast.makeText(activity, "На карте сейчас нет машин. Прогноз обновляется автоматически — попробуйте через пару минут.", android.widget.Toast.LENGTH_LONG).show();
         } else {
-            openVehiclesDialog(activity, loadVehicles);
+            openVehiclesDialog(activity, vehicles);
         }
     }
 
-    private static void openVehiclesDialog(final Activity activity, ArrayList<Object> arrayList) {
+    private static void openVehiclesDialog(final Activity activity, ArrayList<Transport> arrayList) {
         vehiclesShown = arrayList;
         LinearLayout linearLayout = new LinearLayout(activity);
         linearLayout.setOrientation(android.widget.LinearLayout.VERTICAL);
@@ -1132,11 +1066,11 @@ public final class WamMapA11y {
                 @Override // android.widget.AdapterView.OnItemClickListener
                 public void onItemClick(AdapterView<?> adapterView, View view, int i2, long j) {
                     if (i2 >= 0 && i2 < WamMapA11y.vehiclesShown.size()) {
-                        Object obj = WamMapA11y.vehiclesShown.get(i2);
+                        Transport transport = WamMapA11y.vehiclesShown.get(i2);
                         if (WamMapA11y.vehiclesDialog != null) {
                             WamMapA11y.vehiclesDialog.dismiss();
                         }
-                        WamMapA11y.openVehicle(activity, obj);
+                        WamMapA11y.openVehicle(activity, transport);
                     }
                 }
             });
@@ -1168,16 +1102,19 @@ public final class WamMapA11y {
     }
 
     /* JADX INFO: Access modifiers changed from: private */
-    public static void openVehicle(Activity activity, Object obj) {
-        Object fieldValue = fieldValue(obj, "route");
-        if (fieldValue == null) {
+    public static void openVehicle(Activity activity, Transport transport) {
+        if (transport == null || transport.route == null) {
             return;
         }
+        if (activity instanceof VehicleMapHost) {
+            try {
+                ((VehicleMapHost) activity).wamOpenVehicle(transport);
+            } catch (Exception | LinkageError th) {
+                android.util.Log.w("Wam", "suppressed exception", th);
+            }
+        }
         try {
-            activity.getClass().getMethod("markerClicked", Class.forName(T_TRANSPORT_INFO), Class.forName(T_TRANSPORT), Class.forName(T_NEW_ROUTE)).invoke(activity, null, obj, fieldValue);
-        } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
-        try {
-            activity.getWindow().getDecorView().postDelayed(new Spoken(activity, "Открыта карточка машины. " + vehicleLabel(obj)), 450L);
+            activity.getWindow().getDecorView().postDelayed(new Spoken(activity, "Открыта карточка машины. " + vehicleLabel(transport)), 450L);
         } catch (Exception | LinkageError th2) { android.util.Log.w("Wam", "suppressed exception", th2); }
     }
 
@@ -1209,10 +1146,10 @@ public final class WamMapA11y {
         final int lng;
         final String name;
         final String search;
-        final Object stop;
+        final NewStop stop;
 
-        Item(Object obj, String str, String str2, int i, int i2, String str3) {
-            this.stop = obj;
+        Item(NewStop stop, String str, String str2, int i, int i2, String str3) {
+            this.stop = stop;
             this.name = str;
             this.description = str2;
             this.lat = i;
