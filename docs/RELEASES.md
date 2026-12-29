@@ -4,6 +4,7 @@
 
 [Раздел «Релизы» на GitHub](https://github.com/DmitriyLastuhin/prognoz-transporta/releases) содержит все перечисленные версии.
 
+- **1370** — [29.12.2026, rebuild196](https://github.com/DmitriyLastuhin/prognoz-transporta/releases/tag/v1.96)
 - **1330** — [26.12.2026, rebuild156](https://github.com/DmitriyLastuhin/prognoz-transporta/releases/tag/v26.12.2026-a11y-rebuild156)
 - **1322** — [26.12.2026, rebuild148](https://github.com/DmitriyLastuhin/prognoz-transporta/releases/tag/v26.12.2026-a11y-rebuild148)
 - **1320** — [25.12.2026, rebuild146](https://github.com/DmitriyLastuhin/prognoz-transporta/releases/tag/v25.12.2026-a11y-rebuild146)
