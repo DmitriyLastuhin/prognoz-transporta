@@ -55,8 +55,6 @@ import com.noillicedert.bus_unofficial_client.utils.db.GlobalDatabaseHelper;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Map;
-import java.util.Timer;
-import java.util.TimerTask;
 import java.util.TreeMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -76,7 +74,6 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
         thread.setDaemon(true);
         return thread;
     });
-    private Timer autoUpdateTimer;
     private LinearLayout bottomView;
     private NewCity cityConfig;
     private CityDatabaseHelper cityDB;
@@ -89,6 +86,8 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
     private final Handler vehicleForecastHandler = new Handler(Looper.getMainLooper());
     private Future<?> vehicleForecastFuture;
     private long vehicleForecastGeneration;
+    private final Handler mapAutoUpdateHandler = new Handler(Looper.getMainLooper());
+    private Runnable mapAutoUpdateTick;
     private View.OnClickListener locationButtonListener;
     private BottomSheetBehavior mBottomSheetBehavior;
     private GoogleApiClient mGoogleApiClient;
@@ -105,7 +104,6 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
     private TransportMarkerInfo selectedVehicle;
     private NewRoute selectedVehicleRoute;
     private ArrayList<NewRoute> routes;
-    private int updateIntervalSec;
     private FloatingActionButton zoomIn;
     private FloatingActionButton zoomOut;
     private final int REQUEST_CODE_STORAGE_PERMISSION = 123;
@@ -223,7 +221,6 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
         ViewCompat.requestApplyInsets(findViewById(R.id.coordination));
         this.cityDB = CityDatabaseHelper.getInstance(this, GlobalDatabaseHelper.getCurrentCityId(this));
         this.cityConfig = new GlobalDatabaseHelper(this).getCityInfo(GlobalDatabaseHelper.getCurrentCityId(this));
-        this.updateIntervalSec = PreferenceStorage.getAutoUpdateInterval(this);
         Intent intent = getIntent();
         if (intent.getIntExtra("type", 1) == 0) {
             NewRoute route = this.cityDB.getRoute(new RouteId(intent.getIntExtra("routeId", 1), intent.getIntExtra("routeType", 1)));
@@ -283,7 +280,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
     private void refreshMarkers(ArrayList<NewRoute> arrayList) {
         if (!arrayList.isEmpty()) {
             if (PreferenceStorage.isMapAutoUpdateEnabled(this)) {
-                createRepeatingAsyncTask(arrayList);
+                scheduleMapAutoUpdate(arrayList);
                 return;
             }
             startMarkersLoad(arrayList);
@@ -412,7 +409,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
                     transportMapLocationActivity.refreshMarkers(transportMapLocationActivity.routes);
                     break;
                 } else {
-                    transportMapLocationActivity.autoUpdateTimer.cancel();
+                    transportMapLocationActivity.stopMapAutoUpdate();
                     break;
                 }
             case R.id.action_delete /* 2131361817 */:
@@ -583,51 +580,34 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
         map.invalidate();
     }
 
-    private void createRepeatingAsyncTask(ArrayList<NewRoute> arrayList) {
-        if (this.autoUpdateTimer != null) {
-            this.autoUpdateTimer.cancel();
+    private void scheduleMapAutoUpdate(ArrayList<NewRoute> arrayList) {
+        stopMapAutoUpdate();
+        final ArrayList<NewRoute> routesSnapshot = new ArrayList<>(arrayList);
+        int intervalSec = PreferenceStorage.getAutoUpdateInterval(this);
+        if (intervalSec <= 0) {
+            intervalSec = 15;
         }
-        this.autoUpdateTimer = new Timer();
-        this.autoUpdateTimer.schedule(createAutoUpdatingTask(arrayList), 0L, this.updateIntervalSec * 1000);
-    }
-
-    /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: com.noillicedert.bus_unofficial_client.activities.TransportMapLocationActivity$2  reason: invalid class name */
-    /* loaded from: classes.dex */
-    public class AnonymousClass2 extends TimerTask {
-        final /* synthetic */ Handler val$handler;
-        final /* synthetic */ ArrayList val$routes;
-
-        AnonymousClass2(Handler handler, ArrayList arrayList) {
-            this.val$handler = handler;
-            this.val$routes = arrayList;
-        }
-
-        @Override // java.util.TimerTask, java.lang.Runnable
-        public void run() {
-            Handler handler = this.val$handler;
-            final ArrayList arrayList = this.val$routes;
-            handler.post(new Runnable() { // from class: com.noillicedert.bus_unofficial_client.activities.-$$Lambda$TransportMapLocationActivity$2$6kOh4P4pbhhu3sjhbdKYajoQQHc
-                @Override // java.lang.Runnable
-                public final void run() {
-                    TransportMapLocationActivity.AnonymousClass2.lambda$run$0(TransportMapLocationActivity.AnonymousClass2.this, TransportMapLocationActivity.this, arrayList);
+        final long intervalMs = intervalSec * 1000L;
+        mapAutoUpdateTick = new Runnable() {
+            @Override
+            public void run() {
+                if (isFinishing() || isDestroyed()) {
+                    return;
                 }
-            });
-        }
-
-        public static /* synthetic */ void lambda$run$0(AnonymousClass2 anonymousClass2, TransportMapLocationActivity transportMapLocationActivity, ArrayList arrayList) {
-            if (transportMapLocationActivity.markersFuture != null
-                    || transportMapLocationActivity.isFinishing()
-                    || transportMapLocationActivity.isDestroyed()) {
-                return;
+                if (markersFuture == null) {
+                    Toast.makeText(getApplicationContext(), "Загрузка данных",
+                            Toast.LENGTH_SHORT).show();
+                    startMarkersLoad(routesSnapshot);
+                }
+                mapAutoUpdateHandler.postDelayed(this, intervalMs);
             }
-            Toast.makeText(transportMapLocationActivity.getApplicationContext(), "Загрузка данных", android.widget.Toast.LENGTH_SHORT).show();
-            transportMapLocationActivity.startMarkersLoad(arrayList);
-        }
+        };
+        mapAutoUpdateHandler.postDelayed(mapAutoUpdateTick, 0L);
     }
 
-    private TimerTask createAutoUpdatingTask(ArrayList<NewRoute> arrayList) {
-        return new AnonymousClass2(new Handler(), arrayList);
+    private void stopMapAutoUpdate() {
+        mapAutoUpdateHandler.removeCallbacksAndMessages(null);
+        mapAutoUpdateTick = null;
     }
 
     @Override // androidx.appcompat.app.AppCompatActivity, androidx.fragment.app.FragmentActivity, android.app.Activity
@@ -640,9 +620,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
     @Override // androidx.fragment.app.FragmentActivity, android.app.Activity
     public void onPause() {
         super.onPause();
-        if (this.autoUpdateTimer != null) {
-            this.autoUpdateTimer.cancel();
-        }
+        stopMapAutoUpdate();
         cancelMarkersLoad();
         cancelVehicleForecastLoad();
         this.lastUpdateTime = Calendar.getInstance();
@@ -650,10 +628,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
 
     @Override
     protected void onDestroy() {
-        if (this.autoUpdateTimer != null) {
-            this.autoUpdateTimer.cancel();
-            this.autoUpdateTimer = null;
-        }
+        stopMapAutoUpdate();
         cancelMarkersLoad();
         cancelVehicleForecastLoad();
         super.onDestroy();

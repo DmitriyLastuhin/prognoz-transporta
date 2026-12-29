@@ -97,8 +97,6 @@ import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Locale;
-import java.util.Timer;
-import java.util.TimerTask;
 import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.concurrent.ExecutorService;
@@ -120,7 +118,6 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
     private static final int REQUEST_TRIP_NOTIFICATIONS = 302;
     private static final int REQUEST_STOPWATCH_NOTIFICATIONS = 303;
     private static final int REQUEST_REMINDER_NOTIFICATIONS = 304;
-    private Timer autoUpdateTimer;
     private NewCity cityConfig;
     private CityDatabaseHelper cityDB;
     private RoutesList filter;
@@ -131,6 +128,20 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
     private final Handler forecastHandler = new Handler(Looper.getMainLooper());
     private Future<?> forecastFuture;
     private long forecastRequestGeneration;
+    private final Handler autoUpdateHandler = new Handler(Looper.getMainLooper());
+    private final Runnable autoUpdateTick = new Runnable() {
+        @Override
+        public void run() {
+            if (isFinishing() || isDestroyed()
+                    || !PreferenceStorage.isForecastAutoUpdateEnabled(ForecastActivity.this)) {
+                return;
+            }
+            if (ForecastActivity.this.forecastFuture == null) {
+                ForecastActivity.this.startForecastLoad();
+            }
+            autoUpdateHandler.postDelayed(this, updateIntervalSec * 1000L);
+        }
+    };
     private ForecastListAdapter mAdapter;
     private BottomSheetBehavior mBottomSheetBehavior;
     private Calendar mCalendar;
@@ -341,7 +352,7 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
                     forecastActivity.refreshData();
                     break;
                 } else {
-                    forecastActivity.autoUpdateTimer.cancel();
+                    forecastActivity.stopAutoUpdateSchedule();
                     break;
                 }
             case R.id.action_favorite /* 2131361821 */:
@@ -774,7 +785,7 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
             this.mSwipeLayout.setRefreshing(true);
         }
         if (PreferenceStorage.isForecastAutoUpdateEnabled(this)) {
-            createRepeatingAsyncTask();
+            scheduleAutoUpdate();
             return;
         }
         startForecastLoad();
@@ -837,55 +848,21 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
         }
     }
 
-    private void createRepeatingAsyncTask() {
-        if (this.autoUpdateTimer != null) {
-            this.autoUpdateTimer.cancel();
-        }
-        this.autoUpdateTimer = new Timer();
-        TimerTask createAutoUpdatingTask = createAutoUpdatingTask();
-        Timer timer = this.autoUpdateTimer;
+    private void scheduleAutoUpdate() {
+        autoUpdateHandler.removeCallbacks(autoUpdateTick);
         int autoUpdateInterval = PreferenceStorage.getAutoUpdateInterval(this);
-        this.updateIntervalSec = autoUpdateInterval;
         if (autoUpdateInterval > 0) {
             autoUpdateInterval = 15;
         }
-        timer.scheduleAtFixedRate(createAutoUpdatingTask, 0L, autoUpdateInterval * 1000);
+        if (autoUpdateInterval <= 0) {
+            autoUpdateInterval = 15;
+        }
+        this.updateIntervalSec = autoUpdateInterval;
+        autoUpdateHandler.postDelayed(autoUpdateTick, 0L);
     }
 
-    /* JADX INFO: Access modifiers changed from: package-private */
-    /* renamed from: com.noillicedert.bus_unofficial_client.activities.ForecastActivity$2  reason: invalid class name */
-    /* loaded from: classes.dex */
-    public class AnonymousClass2 extends TimerTask {
-        final /* synthetic */ Handler val$handler;
-
-        AnonymousClass2(Handler handler) {
-            this.val$handler = handler;
-        }
-
-        @Override // java.util.TimerTask, java.lang.Runnable
-        public void run() {
-            if (PreferenceStorage.isForecastAutoUpdateEnabled(ForecastActivity.this)) {
-                this.val$handler.post(new Runnable() { // from class: com.noillicedert.bus_unofficial_client.activities.-$$Lambda$ForecastActivity$2$bMQJ1xipkn13yLcLc3USHZSl7us
-                    @Override // java.lang.Runnable
-                    public final void run() {
-                        ForecastActivity.AnonymousClass2.this.lambda$run$0();
-                    }
-                });
-            }
-        }
-
-        public /* synthetic */ void lambda$run$0() {
-            if (ForecastActivity.this.isFinishing() || ForecastActivity.this.isDestroyed()) {
-                return;
-            }
-            if (ForecastActivity.this.forecastFuture == null) {
-                ForecastActivity.this.startForecastLoad();
-            }
-        }
-    }
-
-    private TimerTask createAutoUpdatingTask() {
-        return new AnonymousClass2(new Handler());
+    private void stopAutoUpdateSchedule() {
+        autoUpdateHandler.removeCallbacks(autoUpdateTick);
     }
 
     /* JADX INFO: Access modifiers changed from: protected */
@@ -940,10 +917,7 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
     }
 
     private void stopForecastUpdates() {
-        if (this.autoUpdateTimer != null) {
-            this.autoUpdateTimer.cancel();
-            this.autoUpdateTimer = null;
-        }
+        stopAutoUpdateSchedule();
         cancelForecastLoad();
     }
 
