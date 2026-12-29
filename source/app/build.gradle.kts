@@ -18,7 +18,7 @@ val keystoreProperties = Properties().apply {
 // Версия всегда привязана к дате сборки: и имя APK, и экран «О приложении»
 // показывают актуальную дату. Номер пересборки растёт вместе с versionCode
 // (1174 — versionCode исходного APK, поэтому 1184 = rebuild10).
-val appVersionCode = 1354
+val appVersionCode = 1355
 val appVersionName = SimpleDateFormat("dd.MM.yyyy", Locale.US).format(Date()) +
         "-a11y-rebuild" + (appVersionCode - 1174) +
         (if (project.hasProperty("wamBeta")) "-beta" else "")
@@ -99,37 +99,37 @@ android {
 }
 
 dependencies {
-    implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("androidx.core:core:1.13.1")
-    implementation("androidx.fragment:fragment:1.8.5")
-    implementation("androidx.recyclerview:recyclerview:1.3.2")
-    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
-    implementation("androidx.viewpager:viewpager:1.0.0")
-    implementation("androidx.drawerlayout:drawerlayout:1.2.0")
-    implementation("androidx.constraintlayout:constraintlayout:2.2.0")
-    implementation("androidx.lifecycle:lifecycle-viewmodel:2.8.7")
-    implementation("androidx.lifecycle:lifecycle-process:2.8.7")
-    implementation("androidx.preference:preference:1.2.1")
+    implementation(libs.androidx.appcompat)
+    implementation(libs.androidx.core)
+    implementation(libs.androidx.fragment)
+    implementation(libs.androidx.recyclerview)
+    implementation(libs.androidx.swiperefreshlayout)
+    implementation(libs.androidx.viewpager)
+    implementation(libs.androidx.drawerlayout)
+    implementation(libs.androidx.constraintlayout)
+    implementation(libs.androidx.lifecycle.viewmodel)
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.androidx.preference)
 
-    implementation("com.google.android.material:material:1.12.0")
-    implementation("com.google.android.gms:play-services-location:21.3.0")
+    implementation(libs.material)
+    implementation(libs.play.services.location)
 
-    implementation("io.reactivex.rxjava2:rxjava:2.2.21")
-    implementation("io.reactivex.rxjava2:rxandroid:2.1.1")
+    implementation(libs.rxjava)
+    implementation(libs.rxandroid)
 
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation(libs.okhttp)
 
-    implementation("org.osmdroid:osmdroid-android:6.1.18")
-    implementation("com.github.MKergall:osmbonuspack:6.9.0")
+    implementation(libs.osmdroid)
+    implementation(libs.osmbonuspack)
     // osmbonuspack тянет старые версии с известными уязвимостями (OSV):
     // поднимаем их явно до исправленных.
-    implementation("com.google.code.gson:gson:2.13.2")
-    implementation("org.apache.commons:commons-lang3:3.18.0")
+    implementation(libs.gson)
+    implementation(libs.commons.lang3)
 
-    implementation("org.jetbrains.kotlin:kotlin-stdlib:1.9.24")
+    implementation(libs.kotlin.stdlib)
     // Anko Р±РѕР»СЊС€Рµ РЅРµ РїСѓР±Р»РёРєСѓРµС‚СЃСЏ: РёСЃРїРѕР»СЊР·СѓРµС‚СЃСЏ Р»РѕРєР°Р»СЊРЅР°СЏ Р·Р°РјРµРЅР° org.jetbrains.anko.AsyncKt
 
-    testImplementation("junit:junit:4.13.2")
+    testImplementation(libs.junit)
 }
 
 // Release-сборка автоматически выкладывает APK в корень проекта
