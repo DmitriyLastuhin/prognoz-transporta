@@ -27,9 +27,9 @@ public final class WamTripStops {
         public final int arrtSeconds;
         public final String name;
         public final String description;
-        final int sourceIndex;
+        public final int sourceIndex;
 
-        Stop(int arrtSeconds, String name, String description, int sourceIndex) {
+        public Stop(int arrtSeconds, String name, String description, int sourceIndex) {
             this.arrtSeconds = arrtSeconds;
             this.name = name;
             this.description = description;

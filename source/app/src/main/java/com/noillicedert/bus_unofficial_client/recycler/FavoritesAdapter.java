@@ -212,8 +212,12 @@ public class FavoritesAdapter extends RecyclerView.Adapter<FavoritesAdapter.View
     }
 
     public void clearSelection() {
+        for (int i = 0; i < this.mSelected.size(); i++) {
+            if (this.mSelected.valueAt(i)) {
+                notifyItemChanged(this.mSelected.keyAt(i));
+            }
+        }
         this.mSelected.clear();
-        notifyDataSetChanged();
     }
 
     public void deleteSelectedItems() {

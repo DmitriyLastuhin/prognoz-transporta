@@ -5,6 +5,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 import com.noillicedert.bus_unofficial_client.R;
 import com.noillicedert.bus_unofficial_client.WamTripStops;
@@ -20,10 +21,13 @@ public class TripStopAdapter extends RecyclerView.Adapter<TripStopAdapter.Holder
     private List<WamTripStops.Stop> stops = Collections.emptyList();
 
     public void setStops(List<WamTripStops.Stop> newStops) {
-        this.stops = newStops == null
+        List<WamTripStops.Stop> next = newStops == null
                 ? Collections.<WamTripStops.Stop>emptyList()
                 : new ArrayList<>(newStops);
-        notifyDataSetChanged();
+        DiffUtil.DiffResult diff = DiffUtil.calculateDiff(
+                new TripStopDiffCallback(this.stops, next));
+        this.stops = next;
+        diff.dispatchUpdatesTo(this);
     }
 
     @NonNull

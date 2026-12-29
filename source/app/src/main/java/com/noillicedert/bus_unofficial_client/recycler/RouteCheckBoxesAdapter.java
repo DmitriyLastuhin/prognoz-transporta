@@ -80,12 +80,12 @@ public class RouteCheckBoxesAdapter extends RecyclerView.Adapter<RouteCheckBoxes
     public void checkAll() {
         this.mChecked.clear();
         this.mChecked.addAll(this.mDataset);
-        notifyDataSetChanged();
+        notifyItemRangeChanged(0, getItemCount());
     }
 
     public void unCheckAll() {
         this.mChecked.clear();
-        notifyDataSetChanged();
+        notifyItemRangeChanged(0, getItemCount());
     }
 
     private boolean isChecked(NewRoute newRoute) {
