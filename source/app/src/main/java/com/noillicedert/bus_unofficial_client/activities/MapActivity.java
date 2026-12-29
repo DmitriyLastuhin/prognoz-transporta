@@ -15,14 +15,9 @@ import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.widget.Toolbar;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
 import androidx.fragment.app.FragmentTransaction;
 import androidx.lifecycle.ViewModel;
 import androidx.lifecycle.ViewModelProviders;
-import com.google.android.gms.common.ConnectionResult;
-import com.google.android.gms.common.api.GoogleApiClient;
-import com.google.android.gms.location.LocationServices;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.noillicedert.bus_unofficial_client.R;
@@ -31,6 +26,7 @@ import com.noillicedert.bus_unofficial_client.WamInsets;
 import com.noillicedert.bus_unofficial_client.WamLowVision;
 import com.noillicedert.bus_unofficial_client.WamSettings;
 import com.noillicedert.bus_unofficial_client.WamMapA11y;
+import com.noillicedert.bus_unofficial_client.WamLocationOnce;
 import com.noillicedert.bus_unofficial_client.entities.NewRoute;
 import com.noillicedert.bus_unofficial_client.entities.NewStop;
 import com.noillicedert.bus_unofficial_client.entities.RouteId;
@@ -51,7 +47,7 @@ import org.jetbrains.anko.AsyncKt;
 import org.osmdroid.util.GeoPoint;
 /* compiled from: MapActivity.kt */
 /* loaded from: classes.dex */
-public final class MapActivity extends WamLowVisionActivity implements GoogleApiClient.ConnectionCallbacks, TransportMapFragment.OnFragmentInteractionListener, WamMapA11y.StopMapHost {
+public final class MapActivity extends WamLowVisionActivity implements TransportMapFragment.OnFragmentInteractionListener, WamMapA11y.StopMapHost {
     public static final Companion Companion = new Companion(null);
     private CityDatabaseHelper cityDB;
     private FloatingActionButton fabIn;
@@ -61,7 +57,7 @@ public final class MapActivity extends WamLowVisionActivity implements GoogleApi
     private View.OnClickListener locationButtonListener;
     private BottomSheetBehavior<?> mBottomSheetBehavior;
     private boolean mClusterAddNeeded = true;
-    private GoogleApiClient mGoogleApiClient;
+    private WamLocationOnce locationOnce;
     private ProgressBar mProgress;
     private TransportMapFragment mapFragment;
     private MapModel mapModel;
@@ -182,10 +178,6 @@ public final class MapActivity extends WamLowVisionActivity implements GoogleApi
                 }
             });
         }
-    }
-
-    @Override // com.google.android.gms.common.api.GoogleApiClient.ConnectionCallbacks
-    public void onConnectionSuspended(int i) {
     }
 
     public static final /* synthetic */ CityDatabaseHelper access$getCityDB$p(MapActivity mapActivity) {
@@ -368,6 +360,7 @@ public final class MapActivity extends WamLowVisionActivity implements GoogleApi
         imageView.setContentDescription("Добавить остановку в избранное");
         View findViewById8 = findViewById(R.id.fab_location);
         FloatingActionButton floatingActionButton3 = (FloatingActionButton) findViewById8;
+        this.locationButtonListener = getLocationButtonListener();
         floatingActionButton3.setOnClickListener(this.locationButtonListener);
         Intrinsics.checkExpressionValueIsNotNull(findViewById8, "findViewById<FloatingAct…ButtonListener)\n        }");
         this.fabLocation = floatingActionButton3;
@@ -377,7 +370,6 @@ public final class MapActivity extends WamLowVisionActivity implements GoogleApi
             supportActionBar.setTitle(R.string.map);
             supportActionBar.setDisplayHomeAsUpEnabled(true);
         }
-        this.locationButtonListener = getLocationButtonListener();
         ViewModel viewModel = ViewModelProviders.of(this).get(MapModel.class);
         Intrinsics.checkExpressionValueIsNotNull(viewModel, "ViewModelProviders.of(th…get(MapModel::class.java)");
         this.mapModel = (MapModel) viewModel;
@@ -388,24 +380,43 @@ public final class MapActivity extends WamLowVisionActivity implements GoogleApi
         return new View.OnClickListener() { // from class: com.noillicedert.bus_unofficial_client.activities.MapActivity$getLocationButtonListener$1
             @Override // android.view.View.OnClickListener
             public final void onClick(View view) {
-                GoogleApiClient googleApiClient;
                 if (WamPermissions.hasLocation(MapActivity.this)) {
-                    MapActivity.this.mGoogleApiClient = new GoogleApiClient.Builder(MapActivity.this).addConnectionCallbacks(MapActivity.this).addOnConnectionFailedListener(new GoogleApiClient.OnConnectionFailedListener() { // from class: com.noillicedert.bus_unofficial_client.activities.MapActivity$getLocationButtonListener$1.1
-                        @Override // com.google.android.gms.common.api.GoogleApiClient.OnConnectionFailedListener
-                        public final void onConnectionFailed(ConnectionResult connectionResult) {
-                            Intrinsics.checkParameterIsNotNull(connectionResult, "<anonymous parameter 0>");
-                        }
-                    }).addApi(LocationServices.API).build();
-                    googleApiClient = MapActivity.this.mGoogleApiClient;
-                    if (googleApiClient == null) {
-                        Intrinsics.throwNpe();
-                    }
-                    googleApiClient.connect();
+                    MapActivity.this.requestCurrentLocation();
                     return;
                 }
                 WamPermissions.requestLocation(MapActivity.this, 124);
             }
         };
+    }
+
+    private void requestCurrentLocation() {
+        if (this.locationOnce == null) {
+            this.locationOnce = new WamLocationOnce(this);
+        }
+        this.locationOnce.start(new WamLocationOnce.Listener() {
+            @Override
+            public void onLocationResult(int result, Location location) {
+                if (isFinishing() || isDestroyed()) {
+                    return;
+                }
+                if (result == WamLocationOnce.RESULT_SUCCESS && location != null) {
+                    if (mapFragment != null) {
+                        mapFragment.drawUserLocation(location);
+                    }
+                } else {
+                    Toast.makeText(MapActivity.this, WamLocationOnce.message(result),
+                            Toast.LENGTH_LONG).show();
+                }
+            }
+        });
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (this.locationOnce != null) {
+            this.locationOnce.cancel();
+        }
+        super.onDestroy();
     }
 
     @Override // android.app.Activity
@@ -530,32 +541,6 @@ public final class MapActivity extends WamLowVisionActivity implements GoogleApi
                 super.onRequestPermissionsResult(i, permissions, grantResults);
                 return;
         }
-    }
-
-@Override // com.google.android.gms.common.api.GoogleApiClient.ConnectionCallbacks
-public void onConnected(Bundle bundle) {
-    if (ContextCompat.checkSelfPermission(this, android.Manifest.permission.ACCESS_FINE_LOCATION)
-            != android.content.pm.PackageManager.PERMISSION_GRANTED
-            && ContextCompat.checkSelfPermission(this,
-            android.Manifest.permission.ACCESS_COARSE_LOCATION)
-            != android.content.pm.PackageManager.PERMISSION_GRANTED) {
-        GoogleApiClient googleApiClient = this.mGoogleApiClient;
-        if (googleApiClient != null) googleApiClient.disconnect();
-        return;
-    }
-Location lastLocation = LocationServices.FusedLocationApi.getLastLocation(this.mGoogleApiClient);
-        if (lastLocation != null) {
-            TransportMapFragment transportMapFragment = this.mapFragment;
-            if (transportMapFragment == null) {
-                Intrinsics.throwUninitializedPropertyAccessException("mapFragment");
-            }
-            transportMapFragment.drawUserLocation(lastLocation);
-        }
-        GoogleApiClient googleApiClient = this.mGoogleApiClient;
-        if (googleApiClient == null) {
-            Intrinsics.throwNpe();
-        }
-        googleApiClient.disconnect();
     }
 
     @Override // com.noillicedert.bus_unofficial_client.fragments.TransportMapFragment.OnFragmentInteractionListener
