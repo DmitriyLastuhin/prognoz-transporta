@@ -122,6 +122,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
             setTheme(R.style.DarkAppTheme);
         }
         super.onCreate(bundle);
+        installBackHandler();
         setContentView(R.layout.activity_transport_map_location);
         WamMapA11y.installVehicleMap(this);
         this.rName = (TextView) findViewById(R.id.route_name);
@@ -474,13 +475,22 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
         return super.onOptionsItemSelected(menuItem);
     }
 
-    @Override // androidx.fragment.app.FragmentActivity, android.app.Activity
-    public void onBackPressed() {
-        if (this.mBottomSheetBehavior.getState() != com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN) {
-            this.mBottomSheetBehavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
-        } else {
-            super.onBackPressed();
-        }
+    private void installBackHandler() {
+        getOnBackPressedDispatcher().addCallback(this,
+                new androidx.activity.OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        if (mBottomSheetBehavior.getState()
+                                != com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN) {
+                            mBottomSheetBehavior.setState(
+                                    com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
+                        } else {
+                            setEnabled(false);
+                            TransportMapLocationActivity.this
+                                    .getOnBackPressedDispatcher().onBackPressed();
+                        }
+                    }
+                });
     }
 
     @Override // com.noillicedert.bus_unofficial_client.fragments.TransportMapFragment.OnFragmentInteractionListener

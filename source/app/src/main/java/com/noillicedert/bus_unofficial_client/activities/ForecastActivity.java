@@ -211,6 +211,7 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
             setTheme(R.style.DarkAppTheme);
         }
         super.onCreate(bundle);
+        installBackHandler();
         if (bundle != null) {
             String savedDirection = bundle.getString("wam_direction_filter");
             if (savedDirection != null && savedDirection.length() > 0) {
@@ -761,13 +762,21 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
         return super.onOptionsItemSelected(menuItem);
     }
 
-    @Override // androidx.fragment.app.FragmentActivity, android.app.Activity
-    public void onBackPressed() {
-        if (this.mBottomSheetBehavior.getState() != com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN) {
-            this.mBottomSheetBehavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
-        } else {
-            super.onBackPressed();
-        }
+    private void installBackHandler() {
+        getOnBackPressedDispatcher().addCallback(this,
+                new androidx.activity.OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        if (mBottomSheetBehavior.getState()
+                                != com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN) {
+                            mBottomSheetBehavior.setState(
+                                    com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
+                        } else {
+                            setEnabled(false);
+                            ForecastActivity.this.getOnBackPressedDispatcher().onBackPressed();
+                        }
+                    }
+                });
     }
 
     public void refreshData() {

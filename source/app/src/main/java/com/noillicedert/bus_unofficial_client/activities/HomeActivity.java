@@ -233,6 +233,7 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
             setTheme(R.style.DarkAppTheme);
         }
         super.onCreate(bundle);
+        installBackHandler();
         WamNearby.onCreate(this, bundle);
         setContentView(R.layout.activity_home);
         this.homeTripButton = (Button) findViewById(R.id.home_trip_button);
@@ -422,20 +423,26 @@ public class HomeActivity extends WamLowVisionActivity implements FavoriteStopsF
         }
     }
 
-    @Override // androidx.fragment.app.FragmentActivity, android.app.Activity
-    public void onBackPressed() {
-        if (this.mActionMode != null) {
-            this.mActionMode.finish();
-        } else if (this.mDrawer.isDrawerOpen(GravityCompat.START)) {
-            this.mDrawer.closeDrawer(GravityCompat.START);
-        } else if (isSubsection()) {
-            leaveSubsection();
-        } else if (this.fragmentsOrder.size() > 1) {
-            this.fragmentsOrder.pollFirst();
-            showFragment(this.fragmentsOrder.peekFirst().intValue(), false);
-        } else {
-            super.onBackPressed();
-        }
+    private void installBackHandler() {
+        getOnBackPressedDispatcher().addCallback(this,
+                new androidx.activity.OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        if (mActionMode != null) {
+                            mActionMode.finish();
+                        } else if (mDrawer.isDrawerOpen(GravityCompat.START)) {
+                            mDrawer.closeDrawer(GravityCompat.START);
+                        } else if (isSubsection()) {
+                            leaveSubsection();
+                        } else if (fragmentsOrder.size() > 1) {
+                            fragmentsOrder.pollFirst();
+                            showFragment(fragmentsOrder.peekFirst().intValue(), false);
+                        } else {
+                            setEnabled(false);
+                            HomeActivity.this.getOnBackPressedDispatcher().onBackPressed();
+                        }
+                    }
+                });
     }
 
     private void showFragment(int i, boolean z) {

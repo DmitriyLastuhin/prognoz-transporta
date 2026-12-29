@@ -54,6 +54,7 @@ public class CityPickerActivity extends WamLowVisionActivity {
             setTheme(R.style.DarkAppTheme);
         }
         super.onCreate(bundle);
+        installBackHandler();
         setContentView(R.layout.activity_city_picker);
         setSupportActionBar((Toolbar) findViewById(R.id.toolbar));
         getSupportActionBar().setTitle(getString(R.string.city_picker));
@@ -218,16 +219,22 @@ public class CityPickerActivity extends WamLowVisionActivity {
         return super.onOptionsItemSelected(menuItem);
     }
 
-    @Override // androidx.fragment.app.FragmentActivity, android.app.Activity
-    public void onBackPressed() {
-        if (this.firstStart) {
-            Intent intent = new Intent("android.intent.action.MAIN");
-            intent.addCategory("android.intent.category.HOME");
-            intent.setFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(intent);
-            return;
-        }
-        super.onBackPressed();
+    private void installBackHandler() {
+        getOnBackPressedDispatcher().addCallback(this,
+                new androidx.activity.OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        if (firstStart) {
+                            Intent intent = new Intent("android.intent.action.MAIN");
+                            intent.addCategory(android.content.Intent.CATEGORY_HOME);
+                            intent.setFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(intent);
+                            return;
+                        }
+                        setEnabled(false);
+                        CityPickerActivity.this.getOnBackPressedDispatcher().onBackPressed();
+                    }
+                });
     }
 
     private boolean isFirstStart() {

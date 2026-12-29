@@ -270,6 +270,7 @@ public final class MapActivity extends WamLowVisionActivity implements Transport
             setTheme(R.style.DarkAppTheme);
         }
         super.onCreate(bundle);
+        installBackHandler();
         setContentView(R.layout.activity_map);
         MapActivity mapActivity = this;
         CityDatabaseHelper cityDatabaseHelper = CityDatabaseHelper.getInstance(mapActivity, GlobalDatabaseHelper.getCurrentCityId(mapActivity));
@@ -438,21 +439,22 @@ public final class MapActivity extends WamLowVisionActivity implements Transport
         return super.onOptionsItemSelected(item);
     }
 
-    @Override // androidx.fragment.app.FragmentActivity, android.app.Activity
-    public void onBackPressed() {
-        BottomSheetBehavior<?> bottomSheetBehavior = this.mBottomSheetBehavior;
-        if (bottomSheetBehavior == null) {
-            Intrinsics.throwUninitializedPropertyAccessException("mBottomSheetBehavior");
-        }
-        if (bottomSheetBehavior.getState() != com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN) {
-            BottomSheetBehavior<?> bottomSheetBehavior2 = this.mBottomSheetBehavior;
-            if (bottomSheetBehavior2 == null) {
-                Intrinsics.throwUninitializedPropertyAccessException("mBottomSheetBehavior");
-            }
-            bottomSheetBehavior2.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
-            return;
-        }
-        super.onBackPressed();
+    private void installBackHandler() {
+        getOnBackPressedDispatcher().addCallback(this,
+                new androidx.activity.OnBackPressedCallback(true) {
+                    @Override
+                    public void handleOnBackPressed() {
+                        if (mBottomSheetBehavior != null
+                                && mBottomSheetBehavior.getState()
+                                != com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN) {
+                            mBottomSheetBehavior.setState(
+                                    com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
+                            return;
+                        }
+                        setEnabled(false);
+                        MapActivity.this.getOnBackPressedDispatcher().onBackPressed();
+                    }
+                });
     }
 
     /* JADX INFO: Access modifiers changed from: private */
