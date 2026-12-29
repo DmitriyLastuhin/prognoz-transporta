@@ -40,7 +40,7 @@ public final class WamInstaller {
 
     public static void install(Context context, final File file) {
         final Context applicationContext = context.getApplicationContext();
-        boolean allowed = Build.VERSION.SDK_INT < 26 || Api26.allowed(applicationContext);
+        boolean allowed = Api26.allowed(applicationContext);
         if (!allowed) {
             prefs(applicationContext).edit().putString(PENDING, file.getAbsolutePath()).apply();
             toast(applicationContext, "Разрешите установку обновления из этого приложения");
@@ -57,16 +57,14 @@ public final class WamInstaller {
                 if (started) {
                     return;
                 }
-                if (Build.VERSION.SDK_INT >= 29) {
-                    try {
-                        Uri published = Api29.publish(applicationContext, file);
-                        if (published != null) {
-                            toast(applicationContext, "Открываю установщик");
-                            openFile(applicationContext, published);
-                            return;
-                        }
-                    } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
-                }
+                try {
+                    Uri published = Api29.publish(applicationContext, file);
+                    if (published != null) {
+                        toast(applicationContext, "Открываю установщик");
+                        openFile(applicationContext, published);
+                        return;
+                    }
+                } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
                 openPage(applicationContext);
             }
         }, "wam-install").start();
@@ -129,7 +127,7 @@ public final class WamInstaller {
                 preferences.edit().remove(PENDING).apply();
                 return;
             }
-            if (Build.VERSION.SDK_INT >= 26 && !Api26.allowed(applicationContext)) {
+            if (!Api26.allowed(applicationContext)) {
                 toast(applicationContext, "Установка не разрешена. Разрешите установку из этого приложения и повторите проверку");
                 return;
             }

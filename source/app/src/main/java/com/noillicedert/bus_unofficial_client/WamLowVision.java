@@ -210,11 +210,7 @@ public final class WamLowVision {
         background.setCornerRadius(dp(view.getContext(), 8));
         view.setTextColor(BLACK);
         view.setTypeface(Typeface.DEFAULT_BOLD);
-        if (android.os.Build.VERSION.SDK_INT >= 16) {
-            view.setBackground(background);
-        } else {
-            view.setBackgroundDrawable(background);
-        }
+        view.setBackground(background);
     }
 
     public static int accentColor(Context context) {

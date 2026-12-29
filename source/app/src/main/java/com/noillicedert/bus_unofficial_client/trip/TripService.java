@@ -330,12 +330,8 @@ public class TripService extends Service {
         }
         try {
             Notification notification = buildNotification();
-            if (Build.VERSION.SDK_INT >= 29) {
-                startForeground(NOTIFICATION_ID, notification,
-                        ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
-            } else {
-                startForeground(NOTIFICATION_ID, notification);
-            }
+            startForeground(NOTIFICATION_ID, notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
             return true;
         } catch (Exception | LinkageError error) {
             Log.e(TAG, "Не удалось вывести службу на передний план", error);
@@ -779,11 +775,7 @@ locationClient = LocationServices.getFusedLocationProviderClient(this);
             if (vibrator == null || !vibrator.hasVibrator()) {
                 return;
             }
-            if (Build.VERSION.SDK_INT >= 26) {
-                vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1));
-            } else {
-                vibrator.vibrate(pattern, -1);
-            }
+            vibrator.vibrate(VibrationEffect.createWaveform(pattern, -1));
         } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
@@ -793,11 +785,7 @@ locationClient = LocationServices.getFusedLocationProviderClient(this);
             if (manager == null) {
                 return false;
             }
-            if (Build.VERSION.SDK_INT >= 28) {
-                return manager.isLocationEnabled();
-            }
-            return manager.isProviderEnabled(LocationManager.GPS_PROVIDER)
-                    || manager.isProviderEnabled(LocationManager.NETWORK_PROVIDER);
+            return manager.isLocationEnabled();
         } catch (Exception | LinkageError error) {
             Log.e(TAG, "Не удалось проверить геолокацию", error);
             return false;
@@ -948,7 +936,7 @@ locationClient = LocationServices.getFusedLocationProviderClient(this);
     }
 
     private void createChannel() {
-        if (Build.VERSION.SDK_INT < 26 || notificationManager == null) {
+        if (notificationManager == null) {
             return;
         }
         try {
@@ -966,9 +954,7 @@ locationClient = LocationServices.getFusedLocationProviderClient(this);
 
     private static int pendingFlags() {
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-        if (Build.VERSION.SDK_INT >= 23) {
-            flags |= PendingIntent.FLAG_IMMUTABLE;
-        }
+        flags |= PendingIntent.FLAG_IMMUTABLE;
         return flags;
     }
 

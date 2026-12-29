@@ -157,12 +157,8 @@ public final class StopWatchService extends Service {
     private void startForegroundCompat() {
         try {
             Notification notification = buildNotification();
-            if (Build.VERSION.SDK_INT >= 29) {
-                startForeground(NOTIFICATION_ID, notification,
-                        ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
-            } else {
-                startForeground(NOTIFICATION_ID, notification);
-            }
+            startForeground(NOTIFICATION_ID, notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         } catch (Exception | LinkageError error) {
             Log.e(TAG, "Не удалось показать уведомление", error);
             stopSelf();
@@ -200,7 +196,7 @@ public final class StopWatchService extends Service {
     }
 
     private void createChannel() {
-        if (Build.VERSION.SDK_INT < 26 || notificationManager == null) {
+        if (notificationManager == null) {
             return;
         }
         try {
@@ -219,9 +215,7 @@ public final class StopWatchService extends Service {
 
     private static int pendingFlags() {
         int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-        if (Build.VERSION.SDK_INT >= 23) {
-            flags |= PendingIntent.FLAG_IMMUTABLE;
-        }
+        flags |= PendingIntent.FLAG_IMMUTABLE;
         return flags;
     }
 

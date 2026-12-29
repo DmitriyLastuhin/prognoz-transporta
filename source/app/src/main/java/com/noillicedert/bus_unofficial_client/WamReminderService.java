@@ -119,12 +119,8 @@ public final class WamReminderService extends Service {
             return START_NOT_STICKY;
         }
         Notification notification = buildNotification("Подготовка напоминания…");
-        if (Build.VERSION.SDK_INT >= 29) {
-            startForeground(NOTIFICATION_ID, notification,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
-        } else {
-            startForeground(NOTIFICATION_ID, notification);
-        }
+        startForeground(NOTIFICATION_ID, notification,
+                ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC);
         ensureSpeech();
         WamReminderStore.removeExpired(this, System.currentTimeMillis());
         if (WamReminderStore.load(this).isEmpty()) {
