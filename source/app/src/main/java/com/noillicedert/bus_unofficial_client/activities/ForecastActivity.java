@@ -9,13 +9,13 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.location.Location;
 import android.location.LocationManager;
-import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.Parcelable;
 import android.os.PowerManager;
+import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
@@ -101,16 +101,25 @@ import java.util.Timer;
 import java.util.TimerTask;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.RejectedExecutionException;
 import org.json.JSONArray;
 import org.json.JSONObject;
 /* loaded from: classes.dex */
 public class ForecastActivity extends WamLowVisionActivity implements TransportMapFragment.OnFragmentInteractionListener {
+    private static final String TAG = "ForecastActivity";
+    private static final ExecutorService FORECAST_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "wam-forecast");
+        thread.setDaemon(true);
+        return thread;
+    });
     private final int REQUEST_CODE_STORAGE_PERMISSION = 123;
     private static final int REQUEST_TRIP_LOCATION = 301;
     private static final int REQUEST_TRIP_NOTIFICATIONS = 302;
     private static final int REQUEST_STOPWATCH_NOTIFICATIONS = 303;
     private static final int REQUEST_REMINDER_NOTIFICATIONS = 304;
-    private static final long CACHE_MAX_AGE_MS = 5L * 60L * 1000L;
     private Timer autoUpdateTimer;
     private NewCity cityConfig;
     private CityDatabaseHelper cityDB;
@@ -119,7 +128,9 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
     private String directionFilter;
     private ArrayList<ArrayList<Transport>> allForecast = new ArrayList<>();
     private ArrayList<String> directionOptions = new ArrayList<>();
-    private GetVehicles getVehiclesTask;
+    private final Handler forecastHandler = new Handler(Looper.getMainLooper());
+    private Future<?> forecastFuture;
+    private long forecastRequestGeneration;
     private ForecastListAdapter mAdapter;
     private BottomSheetBehavior mBottomSheetBehavior;
     private Calendar mCalendar;
@@ -766,12 +777,64 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
             createRepeatingAsyncTask();
             return;
         }
-        if (this.getVehiclesTask != null) {
-            this.getVehiclesTask.cancel(true);
+        startForecastLoad();
+    }
+
+    /** Запускает загрузку без ссылки на Activity в фоновой задаче. */
+    private void startForecastLoad() {
+        cancelForecastLoad();
+        final long generation = forecastRequestGeneration;
+        final ForecastLoader.Request request = new ForecastLoader.Request(
+                getApplicationContext(), cityDB, cityConfig, stop, snapshotFilter(filter));
+        try {
+            forecastFuture = FORECAST_EXECUTOR.submit(new Runnable() {
+                @Override
+                public void run() {
+                    final ForecastLoader.Result result = ForecastLoader.load(request);
+                    if (Thread.currentThread().isInterrupted()) {
+                        return;
+                    }
+                    forecastHandler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (generation != forecastRequestGeneration
+                                    || isFinishing() || isDestroyed()) {
+                                return;
+                            }
+                            forecastFuture = null;
+                            applyForecastResult(result);
+                        }
+                    });
+                }
+            });
+        } catch (RejectedExecutionException error) {
+            forecastFuture = null;
+            Log.e(TAG, "forecast executor rejected task", error);
+            if (mSwipeLayout != null && mSwipeLayout.isRefreshing()) {
+                mSwipeLayout.setRefreshing(false);
+            }
         }
-        this.getVehiclesTask = new GetVehicles();
-        GetVehicles getVehicles = this.getVehiclesTask;
-        getVehicles.execute(this.stop.getId() + "");
+    }
+
+    private static RoutesList snapshotFilter(RoutesList source) {
+        if (source == null) {
+            return null;
+        }
+        RoutesList copy = new RoutesList(source.getId(), source.getName());
+        copy.addAll(source);
+        copy.setDescription(source.getDescription());
+        return copy;
+    }
+
+    /** Отменяет ожидающий и уже выполняющийся запрос; ответ после отмены игнорируется. */
+    private void cancelForecastLoad() {
+        forecastRequestGeneration++;
+        forecastHandler.removeCallbacksAndMessages(null);
+        Future<?> running = forecastFuture;
+        forecastFuture = null;
+        if (running != null) {
+            running.cancel(true);
+        }
     }
 
     private void createRepeatingAsyncTask() {
@@ -812,15 +875,11 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
         }
 
         public /* synthetic */ void lambda$run$0() {
-            try {
-                if (ForecastActivity.this.getVehiclesTask != null) {
-                    return;
-                }
-                ForecastActivity.this.getVehiclesTask = new GetVehicles();
-                GetVehicles getVehicles = ForecastActivity.this.getVehiclesTask;
-                getVehicles.execute(ForecastActivity.this.stop.getId() + "");
-            } catch (Exception e) {
-                e.printStackTrace();
+            if (ForecastActivity.this.isFinishing() || ForecastActivity.this.isDestroyed()) {
+                return;
+            }
+            if (ForecastActivity.this.forecastFuture == null) {
+                ForecastActivity.this.startForecastLoad();
             }
         }
     }
@@ -883,12 +942,9 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
     private void stopForecastUpdates() {
         if (this.autoUpdateTimer != null) {
             this.autoUpdateTimer.cancel();
+            this.autoUpdateTimer = null;
         }
-        GetVehicles getVehicles = this.getVehiclesTask;
-        if (getVehicles != null) {
-            getVehicles.cancel(true);
-            this.getVehiclesTask = null;
-        }
+        cancelForecastLoad();
     }
 
     @Override
@@ -1499,369 +1555,160 @@ public class ForecastActivity extends WamLowVisionActivity implements TransportM
             this.mSwipeLayout.announceForAccessibility(message);
         }
     }
-    public class GetVehicles extends AsyncTask<String, Void, ArrayList<ArrayList<Transport>>> {
-        private int count;
-        private boolean loadFailed;
-        private boolean noInternet;
-        private boolean fromCache;
-        private boolean staleExpired;
-        private long cacheTime;
-
-        private GetVehicles() {
+    /** Публикует результат фоновой загрузки в главном потоке. */
+    private void applyForecastResult(ForecastLoader.Result result) {
+        if (result.replaceTransportForMap) {
+            this.transportForMap = result.transportForMap;
         }
-
-        /* JADX INFO: Access modifiers changed from: protected */
-        @Override // android.os.AsyncTask
-        public ArrayList<ArrayList<Transport>> doInBackground(String... strArr) {
-            NewStop newStop;
-            TreeMap treeMap = new TreeMap();
-            try {
-                String response;
-                try {
-                    response = HtmlHelper.getResponse(new URL(ForecastActivity.this.cityConfig.getStationForecastUrl(ForecastActivity.this.stop.getStopId())));
-                    if (response == null || response.trim().length() == 0) {
-                        throw new java.io.IOException("empty forecast response");
-                    }
-                } catch (Throwable networkError) {
-                    ForecastCache.Entry cached = ForecastCache.load(ForecastActivity.this,
-                            ForecastActivity.this.cityConfig.getId(), ForecastActivity.this.stop.getStopId());
-                    if (cached == null) {
-                        if (networkError instanceof UnknownHostException) {
-                            this.noInternet = true;
-                        } else {
-                            this.loadFailed = true;
-                        }
-                        return new ArrayList<>();
-                    }
-                    response = cached.body;
-                    this.cacheTime = cached.savedAt;
-                    this.noInternet = true;
-                    ForecastActivity.this.mCalendar = GregorianCalendar.getInstance();
-                    ForecastActivity.this.mCalendar.setTimeInMillis(cached.savedAt);
-                    if (System.currentTimeMillis() - cached.savedAt > CACHE_MAX_AGE_MS) {
-                        this.staleExpired = true;
-                        return new ArrayList<>();
-                    }
-                    this.fromCache = true;
-                }
-                if (!this.staleExpired) {
-                    if (this.fromCache) {
-                        ForecastActivity.this.mCalendar = GregorianCalendar.getInstance();
-                        ForecastActivity.this.mCalendar.setTimeInMillis(this.cacheTime);
-                    } else {
-                        ForecastActivity.this.mCalendar = GregorianCalendar.getInstance();
-                    }
-                }
-                HashSet hashSet = new HashSet();
-                JSONArray jSONArray = new JSONArray(response);
-                if (!this.fromCache) {
-                    ForecastCache.save(ForecastActivity.this, ForecastActivity.this.cityConfig.getId(),
-                            ForecastActivity.this.stop.getStopId(), response);
-                }
-                HashMap hashMap = new HashMap();
-                for (int i = 0; i < jSONArray.length(); i++) {
-                    JSONObject jSONObject = jSONArray.getJSONObject(i);
-                    int i2 = jSONObject.getInt("arrt");
-                    String string = jSONObject.getString("lastst");
-                    int i3 = jSONObject.getInt("rid");
-                    hashSet.add(Integer.valueOf(i3));
-                    String string2 = jSONObject.getString("vehid");
-                    String string3 = jSONObject.getString("rtype");
-                    NewRoute vehicleRoute = ForecastActivity.this.cityDB.getRoute(i3, string3);
-                    Transport transport = new Transport(i2, vehicleRoute, string2, string,
-                            Storage.getTransportColor(ForecastActivity.this, string3));
-                    String direction = jSONObject.optString("where", "").trim();
-                    if (direction.length() == 0 && vehicleRoute != null) {
-                        NewStop lastStation = ForecastActivity.this.cityDB.getLastStation(vehicleRoute);
-                        if (lastStation != null && lastStation.getName() != null) {
-                            String last = lastStation.getName().trim();
-                            if (last.length() > 0 && (ForecastActivity.this.stop == null
-                                    || !last.equals(ForecastActivity.this.stop.getName()))) {
-                                direction = last;
-                            }
-                        }
-                    }
-                    transport.addDirection(direction);
-                    if (i2 <= 30 && (newStop = ForecastActivity.this.stop) != null) {
-                        transport.stop = newStop.getName();
-                    }
-                    hashMap.put(string2, transport);
-                }
-                Iterator<NewRoute> it = ForecastActivity.this.cityDB.getMergedRoutesListForStop(ForecastActivity.this.stop.getStopId()).getRoutes().iterator();
-                while (it.hasNext()) {
-                    hashSet.add(Integer.valueOf(it.next().getId()));
-                }
-                ArrayList arrayList = new ArrayList();
-                try {
-                    if (hashSet.size() > 0) {
-                    StringBuilder sb = new StringBuilder();
-                    Iterator it2 = hashSet.iterator();
-                    while (it2.hasNext()) {
-                        sb.append((Integer) it2.next());
-                        sb.append('-');
-                        sb.append(ForecastActivity.this.stop.getStopId().getType());
-                        sb.append(',');
-                    }
-                    JSONObject jSONObject2 = new JSONObject(HtmlHelper.getResponse(new URL(ForecastActivity.this.cityConfig.getVehicleMarkersUrl(sb.substring(0, sb.length() - 1)))));
-                    if (jSONObject2.has("anims")) {
-                        JSONArray jSONArray2 = jSONObject2.getJSONArray("anims");
-                        for (int i4 = 0; i4 < jSONArray2.length(); i4++) {
-                            JSONObject jSONObject3 = jSONArray2.getJSONObject(i4);
-                            String string4 = jSONObject3.getString("id");
-                            int i5 = jSONObject3.getInt("lon");
-                            int i6 = jSONObject3.getInt("lat");
-                            int i7 = jSONObject3.getInt("rid");
-                            String string5 = jSONObject3.getString("gos_num");
-                            String string6 = jSONObject3.getString("rtype");
-                            int i8 = jSONObject3.getInt("dir");
-                            if (hashMap.containsKey(string4)) {
-                                Transport transport2 = (Transport) hashMap.get(string4);
-                                transport2.addGosNum(string5);
-                                transport2.addCoords(i5, i6);
-                                transport2.addDirectory(i8);
-                                arrayList.add(transport2);
-                            } else {
-                                Transport transport3 = new Transport(ForecastActivity.this.cityDB.getRoute(i7, string6), i5, i6, string5);
-                                transport3.vehicleId = string4;
-                                transport3.addDirectory(i8);
-                                arrayList.add(transport3);
-                            }
-                        }
-                    }
-                    }
-                } catch (Throwable ignored) {
-                }
-                ArrayList arrayList2 = new ArrayList(hashMap.values());
-                Collections.sort(arrayList2, new Comparator() { // from class: com.noillicedert.bus_unofficial_client.activities.-$$Lambda$ForecastActivity$GetVehicles$skVa7uCN2ftwI7IDaXalwRgzF3o
-                    @Override // java.util.Comparator
-                    public final int compare(Object obj, Object obj2) {
-                        int compare;
-                        compare = Integer.compare(((Transport) obj).getTime(), ((Transport) obj2).getTime());
-                        return compare;
-                    }
-                });
-                Iterator it3 = arrayList2.iterator();
-                while (it3.hasNext()) {
-                    Transport transport4 = (Transport) it3.next();
-                    if (treeMap.containsKey(transport4.getUniqStr())) {
-                        ((ArrayList) treeMap.get(transport4.getUniqStr())).add(transport4);
-                    } else {
-                        ArrayList arrayList3 = new ArrayList();
-                        arrayList3.add(transport4);
-                        treeMap.put(transport4.getUniqStr(), arrayList3);
-                    }
-                }
-                ForecastActivity.this.transportForMap = arrayList;
-            } catch (Exception e) {
-                e.printStackTrace();
-                this.loadFailed = true;
-            }
-            TreeSet treeSet = new TreeSet(new ListComparator(treeMap));
-            treeSet.addAll(treeMap.values());
-            return new ArrayList<>(treeSet);
+        this.mCalendar = GregorianCalendar.getInstance();
+        this.mCalendar.setTimeInMillis(result.calendarTime);
+        ArrayList<ArrayList<Transport>> allData = result.allForecast;
+        this.allForecast = allData;
+        ArrayList<ArrayList<Transport>> filtered = filterForecastByDirection(allData);
+        updateDirectionFilterUi(allData);
+        ArrayList<ArrayList<Transport>> arrayList = filtered;
+        int count = filtered.size();
+        ArrayList arrayList2 = null;
+        if (progressIsShow) {
+            progressIsShow = false;
         }
+        if (mSwipeLayout.isRefreshing()) {
+            mSwipeLayout.setRefreshing(false);
+        }
+        String time = new SimpleDateFormat("HH:mm:ss", Locale.US)
+                .format(mCalendar.getTime());
+        String cachedTime = new SimpleDateFormat("dd.MM HH:mm", Locale.US)
+                .format(mCalendar.getTime());
+        String staleMessage = "Нет сети. Показан сохранённый прогноз на " + cachedTime;
+        String expiredMessage = "Данные устарели. Нужен интернет для свежего прогноза.";
+        if (result.staleExpired) {
+            // Устаревшие минуты не показываем; статус виден в баннере.
+            mNoTransport.setVisibility(android.view.View.GONE);
+        } else if (result.noInternet && !result.fromCache) {
+            Toast.makeText(ForecastActivity.this, "Отсутствует подключение к интернету", android.widget.Toast.LENGTH_LONG).show();
+            mNoTransport.setVisibility(android.view.View.VISIBLE);
+            mNoTransport.setText("Нет сети. Сохранённого прогноза нет. Подключитесь к интернету и обновите.");
+        } else if (result.loadFailed) {
+            mNoTransport.setVisibility(android.view.View.VISIBLE);
+            mNoTransport.setText("Не удалось загрузить прогноз. Потяните список вниз, чтобы повторить.");
+        } else if (arrayList.isEmpty() && !allData.isEmpty()
+                && directionFilter != null) {
+            mNoTransport.setVisibility(android.view.View.VISIBLE);
+            mNoTransport.setText("В выбранном направлении транспорта сейчас нет. "
+                    + "Нажмите «Направление», чтобы показать все.");
+        } else if (arrayList.size() == 0) {
+            mNoTransport.setVisibility(android.view.View.VISIBLE);
+            mNoTransport.setText(result.fromCache
+                    ? "Нет сети. В сохранённом прогнозе транспорта нет."
+                    : getString(R.string.no_transport_message, new Object[]{cityConfig.getUrl()}));
+        } else if (result.fromCache) {
+            // Статус выводится отдельной строкой над списком, чтобы его
+            // было легко найти и чтобы он не перекрывал элементы прогноза.
+            mNoTransport.setVisibility(android.view.View.GONE);
+        } else {
+            mNoTransport.setVisibility(android.view.View.GONE);
+        }
+        if (result.staleExpired) {
+            mOfflineBanner.setText(expiredMessage);
+            mOfflineBanner.setVisibility(android.view.View.VISIBLE);
+        } else if (result.fromCache) {
+            mOfflineBanner.setText(staleMessage);
+            mOfflineBanner.setVisibility(android.view.View.VISIBLE);
+        } else if (result.noInternet) {
+            mOfflineBanner.setText("Нет сети. Сохранённого прогноза нет");
+            mOfflineBanner.setVisibility(android.view.View.VISIBLE);
+        } else {
+            mOfflineBanner.setVisibility(android.view.View.GONE);
+        }
+        if (mAdapter == null) {
+            mAdapter = new ForecastListAdapter(arrayList, new ForecastListAdapter.ViewHolder.RecyclerItemClicks() { // from class: com.noillicedert.bus_unofficial_client.activities.-$$Lambda$ForecastActivity$GetVehicles$_3Tj7JvDzdTGu1PlobLfNi5m1QY
+                @Override // com.noillicedert.bus_unofficial_client.recycler.ForecastListAdapter.ViewHolder.RecyclerItemClicks
+                public final void onItemClick(NewRoute newRoute) {
+                    openForecastRoute(newRoute);
+                }
 
-        /* JADX INFO: Access modifiers changed from: protected */
-        @Override // android.os.AsyncTask
-        public void onPostExecute(ArrayList<ArrayList<Transport>> arrayList) {
-            ArrayList arrayList2 = null;
-            ArrayList<ArrayList<Transport>> allData = arrayList;
-            ForecastActivity.this.allForecast = allData;
-            arrayList = ForecastActivity.this.filterForecastByDirection(allData);
-            ForecastActivity.this.updateDirectionFilterUi(allData);
-            this.count = arrayList.size();
-            if (ForecastActivity.this.progressIsShow) {
-                ForecastActivity.this.progressIsShow = false;
-            }
-            if (ForecastActivity.this.mSwipeLayout.isRefreshing()) {
-                ForecastActivity.this.mSwipeLayout.setRefreshing(false);
-            }
-            String time = new SimpleDateFormat("HH:mm:ss", Locale.US)
-                    .format(ForecastActivity.this.mCalendar.getTime());
-            String cachedTime = new SimpleDateFormat("dd.MM HH:mm", Locale.US)
-                    .format(ForecastActivity.this.mCalendar.getTime());
-            String staleMessage = "Нет сети. Показан сохранённый прогноз на " + cachedTime;
-            String expiredMessage = "Данные устарели. Нужен интернет для свежего прогноза.";
-            if (this.staleExpired) {
-                // Устаревшие минуты не показываем; статус виден в баннере.
-                ForecastActivity.this.mNoTransport.setVisibility(android.view.View.GONE);
-            } else if (this.noInternet && !this.fromCache) {
-                Toast.makeText(ForecastActivity.this, "Отсутствует подключение к интернету", android.widget.Toast.LENGTH_LONG).show();
-                ForecastActivity.this.mNoTransport.setVisibility(android.view.View.VISIBLE);
-                ForecastActivity.this.mNoTransport.setText("Нет сети. Сохранённого прогноза нет. Подключитесь к интернету и обновите.");
-            } else if (this.loadFailed) {
-                ForecastActivity.this.mNoTransport.setVisibility(android.view.View.VISIBLE);
-                ForecastActivity.this.mNoTransport.setText("Не удалось загрузить прогноз. Потяните список вниз, чтобы повторить.");
-            } else if (arrayList.isEmpty() && !allData.isEmpty()
-                    && ForecastActivity.this.directionFilter != null) {
-                ForecastActivity.this.mNoTransport.setVisibility(android.view.View.VISIBLE);
-                ForecastActivity.this.mNoTransport.setText("В выбранном направлении транспорта сейчас нет. "
-                        + "Нажмите «Направление», чтобы показать все.");
-            } else if (arrayList.size() == 0) {
-                ForecastActivity.this.mNoTransport.setVisibility(android.view.View.VISIBLE);
-                ForecastActivity.this.mNoTransport.setText(this.fromCache
-                        ? "Нет сети. В сохранённом прогнозе транспорта нет."
-                        : ForecastActivity.this.getString(R.string.no_transport_message, new Object[]{ForecastActivity.this.cityConfig.getUrl()}));
-            } else if (this.fromCache) {
-                // Статус выводится отдельной строкой над списком, чтобы его
-                // было легко найти и чтобы он не перекрывал элементы прогноза.
-                ForecastActivity.this.mNoTransport.setVisibility(android.view.View.GONE);
-            } else {
-                ForecastActivity.this.mNoTransport.setVisibility(android.view.View.GONE);
-            }
-            if (this.staleExpired) {
-                ForecastActivity.this.mOfflineBanner.setText(expiredMessage);
-                ForecastActivity.this.mOfflineBanner.setVisibility(android.view.View.VISIBLE);
-            } else if (this.fromCache) {
-                ForecastActivity.this.mOfflineBanner.setText(staleMessage);
-                ForecastActivity.this.mOfflineBanner.setVisibility(android.view.View.VISIBLE);
-            } else if (this.noInternet) {
-                ForecastActivity.this.mOfflineBanner.setText("Нет сети. Сохранённого прогноза нет");
-                ForecastActivity.this.mOfflineBanner.setVisibility(android.view.View.VISIBLE);
-            } else {
-                ForecastActivity.this.mOfflineBanner.setVisibility(android.view.View.GONE);
-            }
-            if (ForecastActivity.this.mAdapter == null) {
-                ForecastActivity.this.mAdapter = new ForecastListAdapter(arrayList, new ForecastListAdapter.ViewHolder.RecyclerItemClicks() { // from class: com.noillicedert.bus_unofficial_client.activities.-$$Lambda$ForecastActivity$GetVehicles$_3Tj7JvDzdTGu1PlobLfNi5m1QY
-                    @Override // com.noillicedert.bus_unofficial_client.recycler.ForecastListAdapter.ViewHolder.RecyclerItemClicks
-                    public final void onItemClick(NewRoute newRoute) {
-                        ForecastActivity.GetVehicles.this.lambda$onPostExecute$1(newRoute);
-                    }
-
-                    @Override
-                    public void onReminderClick(NewRoute newRoute) {
-                        ForecastActivity.this.showReminderDialog(newRoute);
-                    }
-                }, ForecastActivity.this, WamSettings.isNightNow(ForecastActivity.this),
-                        ForecastActivity.this.cityConfig.getId());
-                ForecastActivity.this.mRecyclerView.setAdapter(ForecastActivity.this.mAdapter);
-            } else {
-                Parcelable onSaveInstanceState = ForecastActivity.this.mRecyclerView.getLayoutManager().onSaveInstanceState();
-                ForecastListAdapter forecastListAdapter = ForecastActivity.this.mAdapter;
-                arrayList2 = forecastListAdapter.getDataset();
-                WamA11yFocus.Focus focused = WamA11yFocus.capture(ForecastActivity.this.mRecyclerView);
-                forecastListAdapter.updateData(arrayList);
-                ForecastActivity.this.mRecyclerView.getLayoutManager().onRestoreInstanceState(onSaveInstanceState);
-                WamA11yFocus.restore(ForecastActivity.this.mRecyclerView, focused);
-            }
-            if (!this.fromCache && !this.staleExpired && !this.noInternet && !this.loadFailed) {
-                String etaMessage = WamEta.announceChanges(ForecastActivity.this.mSwipeLayout,
-                        ForecastActivity.this.announcementSpeech(), arrayList2, arrayList);
-                if (etaMessage != null) {
-                    StopWatchService.updateAnnouncement(etaMessage);
+                @Override
+                public void onReminderClick(NewRoute newRoute) {
+                    showReminderDialog(newRoute);
                 }
+            }, ForecastActivity.this, WamSettings.isNightNow(ForecastActivity.this),
+                    cityConfig.getId());
+            mRecyclerView.setAdapter(mAdapter);
+        } else {
+            Parcelable onSaveInstanceState = mRecyclerView.getLayoutManager().onSaveInstanceState();
+            ForecastListAdapter forecastListAdapter = mAdapter;
+            arrayList2 = forecastListAdapter.getDataset();
+            WamA11yFocus.Focus focused = WamA11yFocus.capture(mRecyclerView);
+            forecastListAdapter.updateData(arrayList);
+            mRecyclerView.getLayoutManager().onRestoreInstanceState(onSaveInstanceState);
+            WamA11yFocus.restore(mRecyclerView, focused);
+        }
+        if (!result.fromCache && !result.staleExpired && !result.noInternet && !result.loadFailed) {
+            String etaMessage = WamEta.announceChanges(mSwipeLayout,
+                    announcementSpeech(), arrayList2, arrayList);
+            if (etaMessage != null) {
+                StopWatchService.updateAnnouncement(etaMessage);
             }
-            if (this.staleExpired) {
-                ForecastActivity.this.mLastUpdate.setText("Сохранённый прогноз устарел (на " + cachedTime + ")");
-            } else if (this.fromCache) {
-                ForecastActivity.this.mLastUpdate.setText("Сохранённый прогноз на " + cachedTime + " (нет сети)");
-            } else {
-                ForecastActivity.this.lastCacheAnnouncedAt = -1L;
-                ForecastActivity.this.mLastUpdate.setText(
-                        ForecastActivity.this.getString(R.string.last_update, new Object[]{time}));
+        }
+        if (result.staleExpired) {
+            mLastUpdate.setText("Сохранённый прогноз устарел (на " + cachedTime + ")");
+        } else if (result.fromCache) {
+            mLastUpdate.setText("Сохранённый прогноз на " + cachedTime + " (нет сети)");
+        } else {
+            lastCacheAnnouncedAt = -1L;
+            mLastUpdate.setText(
+                    getString(R.string.last_update, new Object[]{time}));
+        }
+        ForecastActivity forecastActivity = ForecastActivity.this;
+        boolean manualAnnounce = forecastActivity.wamAnnounceResult;
+        if (manualAnnounce) {
+            forecastActivity.wamAnnounceResult = false;
+        }
+        if (result.staleExpired) {
+            if (manualAnnounce || result.cacheTime != lastCacheAnnouncedAt) {
+                lastCacheAnnouncedAt = result.cacheTime;
+                mSwipeLayout.announceForAccessibility(expiredMessage);
             }
-            ForecastActivity forecastActivity = ForecastActivity.this;
-            boolean manualAnnounce = forecastActivity.wamAnnounceResult;
-            if (manualAnnounce) {
-                forecastActivity.wamAnnounceResult = false;
+        } else if (result.fromCache) {
+            if (manualAnnounce || result.cacheTime != lastCacheAnnouncedAt) {
+                lastCacheAnnouncedAt = result.cacheTime;
+                mSwipeLayout.announceForAccessibility(staleMessage);
             }
-            if (this.staleExpired) {
-                if (manualAnnounce || this.cacheTime != ForecastActivity.this.lastCacheAnnouncedAt) {
-                    ForecastActivity.this.lastCacheAnnouncedAt = this.cacheTime;
-                    ForecastActivity.this.mSwipeLayout.announceForAccessibility(expiredMessage);
-                }
-            } else if (this.fromCache) {
-                if (manualAnnounce || this.cacheTime != ForecastActivity.this.lastCacheAnnouncedAt) {
-                    ForecastActivity.this.lastCacheAnnouncedAt = this.cacheTime;
-                    ForecastActivity.this.mSwipeLayout.announceForAccessibility(staleMessage);
-                }
-            } else if (manualAnnounce) {
-                StringBuilder sb = new StringBuilder();
-                if (this.noInternet) {
-                    sb.append("Нет сети. Сохранённого прогноза нет");
-                } else if (this.loadFailed) {
-                    sb.append("Не удалось загрузить прогноз");
-                } else if (this.count == 0) {
-                    if (!allData.isEmpty() && ForecastActivity.this.directionFilter != null) {
-                        sb.append("В выбранном направлении транспорта нет");
-                    } else {
-                        sb.append("Транспорта нет");
-                    }
+        } else if (manualAnnounce) {
+            StringBuilder sb = new StringBuilder();
+            if (result.noInternet) {
+                sb.append("Нет сети. Сохранённого прогноза нет");
+            } else if (result.loadFailed) {
+                sb.append("Не удалось загрузить прогноз");
+            } else if (count == 0) {
+                if (!allData.isEmpty() && directionFilter != null) {
+                    sb.append("В выбранном направлении транспорта нет");
                 } else {
-                    sb.append("Обновлено, маршрутов: ");
-                    sb.append(this.count);
+                    sb.append("Транспорта нет");
                 }
-                ForecastActivity.this.mSwipeLayout.announceForAccessibility(sb.toString());
+            } else {
+                sb.append("Обновлено, маршрутов: ");
+                sb.append(count);
             }
-            if (ForecastActivity.this.mapFragment != null) {
-                ForecastActivity.this.mapFragment.clearRoutesCoordinates();
-                ForecastActivity.this.mapFragment.clearVehicles();
-                ForecastActivity.this.mapFragment.setVehicles(ForecastActivity.this.transportForMap);
-                ForecastActivity.this.mBottomSheetBehavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
-                ForecastActivity.this.mapFragment.setStopPosition(ForecastActivity.this.stop.getCoord());
-            }
-            ForecastActivity.this.getVehiclesTask = null;
+            mSwipeLayout.announceForAccessibility(sb.toString());
         }
-
-        public /* synthetic */ void lambda$onPostExecute$1(NewRoute newRoute) {
-            if (newRoute.getNum().equals("Неизвестный")) {
-                Intent intent = new Intent(ForecastActivity.this, UnknownRouteActivity.class);
-                intent.putExtra("routeId", newRoute.getId());
-                intent.putExtra("routeType", newRoute.getIntType());
-                ForecastActivity.this.startActivity(intent);
-                return;
-            }
-            TransportLocationActivity.start(ForecastActivity.this, newRoute.getRouteId(), true);
+        if (mapFragment != null) {
+            mapFragment.clearRoutesCoordinates();
+            mapFragment.clearVehicles();
+            mapFragment.setVehicles(transportForMap);
+            mBottomSheetBehavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_HIDDEN);
+            mapFragment.setStopPosition(stop.getCoord());
         }
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    /* loaded from: classes.dex */
-    public class ListComparator implements Comparator<ArrayList<Transport>> {
-        TreeMap<String, ArrayList<Transport>> base;
-
-        ListComparator(TreeMap<String, ArrayList<Transport>> treeMap) {
-            this.base = treeMap;
+    private void openForecastRoute(NewRoute newRoute) {
+        if (newRoute.getNum().equals("Неизвестный")) {
+            Intent intent = new Intent(this, UnknownRouteActivity.class);
+            intent.putExtra("routeId", newRoute.getId());
+            intent.putExtra("routeType", newRoute.getIntType());
+            startActivity(intent);
+            return;
         }
-
-        @Override // java.util.Comparator
-        public int compare(ArrayList<Transport> arrayList, ArrayList<Transport> arrayList2) {
-            if (ForecastActivity.this.filter != null) {
-                boolean isFilterContainsRoute = isFilterContainsRoute(ForecastActivity.this.filter, arrayList);
-                boolean isFilterContainsRoute2 = isFilterContainsRoute(ForecastActivity.this.filter, arrayList2);
-                if (isFilterContainsRoute && isFilterContainsRoute2) {
-                    return compareTime(arrayList, arrayList2);
-                }
-                if (isFilterContainsRoute) {
-                    return -1;
-                }
-                if (isFilterContainsRoute2) {
-                    return 1;
-                }
-                return compareTime(arrayList, arrayList2);
-            }
-            return compareTime(arrayList, arrayList2);
-        }
-
-        private int compareTime(ArrayList<Transport> arrayList, ArrayList<Transport> arrayList2) {
-            int time = arrayList.get(0).getTime();
-            int time2 = arrayList2.get(0).getTime();
-            if (time == time2) {
-                time--;
-            }
-            return Integer.compare(time, time2);
-        }
-
-        private boolean isFilterContainsRoute(RoutesList routesList, ArrayList<Transport> arrayList) {
-            Transport transport = arrayList.get(0);
-            Iterator<NewRoute> it = routesList.iterator();
-            while (it.hasNext()) {
-                NewRoute next = it.next();
-                if (next.getNum().equals(transport.route.getNum()) && next.getType().equals(transport.route.getType())) {
-                    return true;
-                }
-            }
-            return false;
-        }
+        TransportLocationActivity.start(this, newRoute.getRouteId(), true);
     }
 }
