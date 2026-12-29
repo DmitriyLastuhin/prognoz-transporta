@@ -301,7 +301,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
         this.noRoutesTV.setVisibility(android.view.View.VISIBLE);
     }
 
-    /** Р—Р°РіСЂСѓР¶Р°РµС‚ РјР°С€РёРЅС‹ Р±РµР· СЃСЃС‹Р»РєРё РЅР° Activity РІ С„РѕРЅРѕРІРѕР№ Р·Р°РґР°С‡Рµ. */
+    /** Загружает машины без ссылки на Activity в фоновой задаче. */
     private void startMarkersLoad(ArrayList<NewRoute> routesToLoad) {
         cancelMarkersLoad();
         final long generation = markersGeneration;
@@ -351,7 +351,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
             lastUpdateTime = null;
         }
         if (result.noInternet) {
-            Toast.makeText(this, "РћС‚СЃСѓС‚СЃС‚РІСѓРµС‚ РїРѕРґРєР»СЋС‡РµРЅРёРµ Рє РёРЅС‚РµСЂРЅРµС‚Сѓ", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Отсутствует подключение к интернету", Toast.LENGTH_LONG).show();
             return;
         }
         ArrayList<TransportMarkerInfo> markers = result.markers;
@@ -386,7 +386,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
     public void onRequestPermissionsResult(int i, String[] strArr, int[] iArr) {
         if (i == 123) {
             if (iArr[0] != 0) {
-                Toast.makeText(this, "РќРµС‚ РґРѕСЃС‚СѓРїР° Рє РЅР°РєРѕРїРёС‚РµР»СЋ", android.widget.Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Нет доступа к накопителю", android.widget.Toast.LENGTH_SHORT).show();
                 return;
             }
             Intent intent = getIntent();
@@ -423,15 +423,15 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
                 if (transportMapLocationActivity.routes instanceof RoutesList) {
                     final RoutesList routesList = (RoutesList) transportMapLocationActivity.routes;
                     AlertDialog.Builder builder = new AlertDialog.Builder(transportMapLocationActivity);
-                    builder.setTitle("РЈРґР°Р»РµРЅРёРµ СЃРїРёСЃРєР° РјР°СЂС€СЂСѓС‚РѕРІ");
-                    builder.setMessage("РЎРїРёСЃРѕРє РјР°СЂС€СЂСѓС‚РѕРІ " + routesList.getName() + " Р±СѓРґРµС‚ СѓРґР°Р»С‘РЅ");
-                    builder.setPositiveButton("РЈРґР°Р»РёС‚СЊ", new DialogInterface.OnClickListener() { // from class: com.noillicedert.bus_unofficial_client.activities.-$$Lambda$TransportMapLocationActivity$u7bVq0RFz_YHqCtHrII-aGeHx6M
+                    builder.setTitle("Удаление списка маршрутов");
+                    builder.setMessage("Список маршрутов " + routesList.getName() + " будет удалён");
+                    builder.setPositiveButton("Удалить", new DialogInterface.OnClickListener() { // from class: com.noillicedert.bus_unofficial_client.activities.-$$Lambda$TransportMapLocationActivity$u7bVq0RFz_YHqCtHrII-aGeHx6M
                         @Override // android.content.DialogInterface.OnClickListener
                         public final void onClick(DialogInterface dialogInterface, int i) {
                             TransportMapLocationActivity.lambda$null$5(transportMapLocationActivity, routesList, dialogInterface, i);
                         }
                     });
-                    builder.setNegativeButton("РћС‚РјРµРЅР°", new DialogInterface.OnClickListener() { // from class: com.noillicedert.bus_unofficial_client.activities.-$$Lambda$TransportMapLocationActivity$6ReGJCtbu4OZgPZ23PNteuwZ460
+                    builder.setNegativeButton("Отмена", new DialogInterface.OnClickListener() { // from class: com.noillicedert.bus_unofficial_client.activities.-$$Lambda$TransportMapLocationActivity$6ReGJCtbu4OZgPZ23PNteuwZ460
                         @Override // android.content.DialogInterface.OnClickListener
                         public final void onClick(DialogInterface dialogInterface, int i) {
                             TransportMapLocationActivity.lambda$null$6(dialogInterface, i);
@@ -507,7 +507,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
         this.rTo.setText(this.cityDB.getStation(newRoute.getToStId(), newRoute.getRouteId().getSimpleType()).getName());
         this.rGos.setText(transportMarkerInfo.getGosNum());
         TextView textView = this.rLast;
-        textView.setText(transportMarkerInfo.minutesLast() + " РјРёРЅ. РЅР°Р·Р°Рґ");
+        textView.setText(transportMarkerInfo.minutesLast() + " мин. назад");
         this.mBottomSheetBehavior.setPeekHeight((int) getCardHeight());
         this.mBottomSheetBehavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_COLLAPSED);
         this.selectedVehicle = transportMarkerInfo;
@@ -568,7 +568,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
                     || transportMapLocationActivity.isDestroyed()) {
                 return;
             }
-            Toast.makeText(transportMapLocationActivity.getApplicationContext(), "Р—Р°РіСЂСѓР·РєР° РґР°РЅРЅС‹С…", android.widget.Toast.LENGTH_SHORT).show();
+            Toast.makeText(transportMapLocationActivity.getApplicationContext(), "Загрузка данных", android.widget.Toast.LENGTH_SHORT).show();
             transportMapLocationActivity.startMarkersLoad(arrayList);
         }
     }
@@ -644,7 +644,7 @@ Location lastLocation = LocationServices.FusedLocationApi.getLastLocation(this.m
                 for (int i = 0; i < jSONArray.length(); i++) {
                     JSONObject jSONObject = jSONArray.getJSONObject(i);
                     int i2 = jSONObject.getInt("arrt");
-                    treeMap.put(Integer.valueOf(i2), new NewStop(42, "Рђ", jSONObject.getString("stname"), jSONObject.getString("stdescr"), Integer.parseInt(jSONObject.getString("lat0")), Integer.parseInt(jSONObject.getString("lng0"))));
+                    treeMap.put(Integer.valueOf(i2), new NewStop(42, "А", jSONObject.getString("stname"), jSONObject.getString("stdescr"), Integer.parseInt(jSONObject.getString("lat0")), Integer.parseInt(jSONObject.getString("lng0"))));
                 }
             } catch (Exception e) {
                 e.printStackTrace();
