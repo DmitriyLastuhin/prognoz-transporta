@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.location.Location;
-import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -15,14 +14,12 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.accessibility.AccessibilityManager;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
@@ -50,20 +47,13 @@ import com.noillicedert.bus_unofficial_client.entities.Transport;
 import com.noillicedert.bus_unofficial_client.entities.TransportMarkerInfo;
 import com.noillicedert.bus_unofficial_client.fragments.TransportMapFragment;
 import com.noillicedert.bus_unofficial_client.recycler.WamForecastA11y;
-import com.noillicedert.bus_unofficial_client.utils.HtmlHelper;
 import com.noillicedert.bus_unofficial_client.utils.MenuTintUtils;
 import com.noillicedert.bus_unofficial_client.utils.PreferenceStorage;
 import com.noillicedert.bus_unofficial_client.utils.Storage;
 import com.noillicedert.bus_unofficial_client.utils.db.CityDatabaseHelper;
 import com.noillicedert.bus_unofficial_client.utils.db.GlobalDatabaseHelper;
-import java.net.URL;
-import java.net.UnknownHostException;
-import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Calendar;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.Timer;
 import java.util.TimerTask;
@@ -72,14 +62,17 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.RejectedExecutionException;
-import org.json.JSONArray;
-import org.json.JSONObject;
 import org.osmdroid.util.GeoPoint;
 /* loaded from: classes.dex */
 public class TransportMapLocationActivity extends WamLowVisionActivity implements GoogleApiClient.ConnectionCallbacks, TransportMapFragment.OnFragmentInteractionListener {
     private static final String TAG = "TransportMapLocation";
     private static final ExecutorService MARKERS_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
         Thread thread = new Thread(r, "wam-map-markers");
+        thread.setDaemon(true);
+        return thread;
+    });
+    private static final ExecutorService VEHICLE_FORECAST_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "wam-vehicle-forecast");
         thread.setDaemon(true);
         return thread;
     });
@@ -93,10 +86,12 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
     private final Handler markersHandler = new Handler(Looper.getMainLooper());
     private Future<?> markersFuture;
     private long markersGeneration;
+    private final Handler vehicleForecastHandler = new Handler(Looper.getMainLooper());
+    private Future<?> vehicleForecastFuture;
+    private long vehicleForecastGeneration;
     private View.OnClickListener locationButtonListener;
     private BottomSheetBehavior mBottomSheetBehavior;
     private GoogleApiClient mGoogleApiClient;
-    private VehicleForecast mVehForecastTask;
     private boolean noRoutes;
     private int navBottomInset;
     private TextView noRoutesTV;
@@ -179,6 +174,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
                         TransportMapLocationActivity.this.current.clearRoutesCoordinates();
                         TransportMapLocationActivity.this.current.clearStops();
                     }
+                    TransportMapLocationActivity.this.cancelVehicleForecastLoad();
                     TransportMapLocationActivity.this.getSupportActionBar().setHomeAsUpIndicator(0);
                 }
                 if (i == 3 || i == 4) {
@@ -524,10 +520,67 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
             }
         }
         this.current.clearStops();
-        this.mVehForecastTask = new VehicleForecast();
-        this.mVehForecastTask.execute(transportMarkerInfo.getVehId(), String.valueOf(newRoute.getRouteId().getSimpleType()));
+        startVehicleForecastLoad(transportMarkerInfo.getVehId(),
+                String.valueOf(newRoute.getRouteId().getSimpleType()));
         this.current.drawRoutesCoordinates(newRoute);
         WamVehicleCardA11y.update(this);
+    }
+
+    /** Загружает остановки выбранной машины без ссылки на Activity в фоновой задаче. */
+    private void startVehicleForecastLoad(String vehicleId, String routeType) {
+        cancelVehicleForecastLoad();
+        final long generation = vehicleForecastGeneration;
+        final VehicleForecastLoader.Request request =
+                new VehicleForecastLoader.Request(cityConfig, vehicleId, routeType);
+        try {
+            vehicleForecastFuture = VEHICLE_FORECAST_EXECUTOR.submit(new Runnable() {
+                @Override
+                public void run() {
+                    final TreeMap<Integer, NewStop> stops = VehicleForecastLoader.load(request);
+                    if (Thread.currentThread().isInterrupted()) {
+                        return;
+                    }
+                    vehicleForecastHandler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (generation != vehicleForecastGeneration
+                                    || isFinishing() || isDestroyed()) {
+                                return;
+                            }
+                            vehicleForecastFuture = null;
+                            applyVehicleForecastLoad(stops);
+                        }
+                    });
+                }
+            });
+        } catch (RejectedExecutionException error) {
+            vehicleForecastFuture = null;
+            Log.e(TAG, "vehicle forecast executor rejected task", error);
+        }
+    }
+
+    private void cancelVehicleForecastLoad() {
+        vehicleForecastGeneration++;
+        vehicleForecastHandler.removeCallbacksAndMessages(null);
+        Future<?> running = vehicleForecastFuture;
+        vehicleForecastFuture = null;
+        if (running != null) {
+            running.cancel(true);
+        }
+    }
+
+    private void applyVehicleForecastLoad(TreeMap<Integer, NewStop> stops) {
+        TransportMapFragment map = current;
+        if (map == null) {
+            return;
+        }
+        for (Map.Entry<Integer, NewStop> entry : stops.entrySet()) {
+            map.drawStop(entry.getValue(), entry.getKey().intValue() / 60);
+        }
+        ViewGroup.LayoutParams layoutParams = bottomView.getLayoutParams();
+        layoutParams.height = (int) getCardHeight();
+        bottomView.setLayoutParams(layoutParams);
+        map.invalidate();
     }
 
     private void createRepeatingAsyncTask(ArrayList<NewRoute> arrayList) {
@@ -591,10 +644,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
             this.autoUpdateTimer.cancel();
         }
         cancelMarkersLoad();
-        if (this.mVehForecastTask != null) {
-            this.mVehForecastTask.cancel(true);
-            this.mVehForecastTask = null;
-        }
+        cancelVehicleForecastLoad();
         this.lastUpdateTime = Calendar.getInstance();
     }
 
@@ -605,10 +655,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
             this.autoUpdateTimer = null;
         }
         cancelMarkersLoad();
-        if (this.mVehForecastTask != null) {
-            this.mVehForecastTask.cancel(true);
-            this.mVehForecastTask = null;
-        }
+        cancelVehicleForecastLoad();
         super.onDestroy();
     }
 
@@ -628,42 +675,6 @@ Location lastLocation = LocationServices.FusedLocationApi.getLastLocation(this.m
             this.current.drawUserLocation(lastLocation);
         }
         this.mGoogleApiClient.disconnect();
-    }
-
-    /* loaded from: classes.dex */
-    private class VehicleForecast extends AsyncTask<String, Void, TreeMap<Integer, NewStop>> {
-        private VehicleForecast() {
-        }
-
-        /* JADX INFO: Access modifiers changed from: protected */
-        @Override // android.os.AsyncTask
-        public TreeMap<Integer, NewStop> doInBackground(String... strArr) {
-            TreeMap<Integer, NewStop> treeMap = new TreeMap<>();
-            try {
-                JSONArray jSONArray = new JSONArray(HtmlHelper.getResponse(new URL(TransportMapLocationActivity.this.cityConfig.getVehicleForecastUrl(strArr[0], strArr[1]))));
-                for (int i = 0; i < jSONArray.length(); i++) {
-                    JSONObject jSONObject = jSONArray.getJSONObject(i);
-                    int i2 = jSONObject.getInt("arrt");
-                    treeMap.put(Integer.valueOf(i2), new NewStop(42, "А", jSONObject.getString("stname"), jSONObject.getString("stdescr"), Integer.parseInt(jSONObject.getString("lat0")), Integer.parseInt(jSONObject.getString("lng0"))));
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-            return treeMap;
-        }
-
-        /* JADX INFO: Access modifiers changed from: protected */
-        @Override // android.os.AsyncTask
-        public void onPostExecute(TreeMap<Integer, NewStop> treeMap) {
-            super.onPostExecute(treeMap);
-            for (Map.Entry<Integer, NewStop> entry : treeMap.entrySet()) {
-                TransportMapLocationActivity.this.current.drawStop(entry.getValue(), entry.getKey().intValue() / 60);
-            }
-            ViewGroup.LayoutParams layoutParams = TransportMapLocationActivity.this.bottomView.getLayoutParams();
-            layoutParams.height = (int) TransportMapLocationActivity.this.getCardHeight();
-            TransportMapLocationActivity.this.bottomView.setLayoutParams(layoutParams);
-            TransportMapLocationActivity.this.current.invalidate();
-        }
     }
 
     private float getHeaderHeight() {
