@@ -33,12 +33,12 @@ public class GlobalDatabaseHelper extends SQLiteOpenHelper {
 
     public ArrayList<NewCity> getAllCities() {
         ArrayList<NewCity> result = new ArrayList<>();
-        Cursor cursor = getReadableDatabase().rawQuery("SELECT id FROM cities", null);
         ArrayList<String> ids = new ArrayList<>();
-        while (cursor.moveToNext()) {
-            ids.add(cursor.getString(0));
+        try (Cursor cursor = getReadableDatabase().rawQuery("SELECT id FROM cities", null)) {
+            while (cursor.moveToNext()) {
+                ids.add(cursor.getString(0));
+            }
         }
-        cursor.close();
         for (int i = 0; i < ids.size(); i++) {
             NewCity city = getCityInfo(ids.get(i));
             if (city != null) {
@@ -49,41 +49,18 @@ public class GlobalDatabaseHelper extends SQLiteOpenHelper {
     }
 
     public NewCity getCityInfo(String str) {
-        boolean z = true;
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM cities WHERE id=?", new String[]{str});
         NewCity newCity = null;
-        try {
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM cities WHERE id=?", new String[]{str})) {
             if (rawQuery.getCount() > 0) {
                 rawQuery.moveToFirst();
                 NewCity newCity2 = new NewCity(rawQuery.getString(rawQuery.getColumnIndexOrThrow("id")), rawQuery.getString(rawQuery.getColumnIndexOrThrow("name")), "", rawQuery.getInt(rawQuery.getColumnIndexOrThrow("lat")), rawQuery.getInt(rawQuery.getColumnIndexOrThrow("lng")));
-                if (rawQuery.getColumnIndex("mobile") != 1) {
-                    z = false;
-                }
+                boolean z = rawQuery.getColumnIndex("mobile") == 1;
                 newCity2.setHasMobile(z);
                 newCity2.setUrl(rawQuery.getString(rawQuery.getColumnIndexOrThrow("url")), rawQuery.getString(rawQuery.getColumnIndexOrThrow("info")).contains("secure"));
                 newCity = newCity2;
             }
-            if (rawQuery != null) {
-                rawQuery.close();
-            }
-            return newCity;
-        } catch (Throwable th) {
-            try {
-                throw th;
-            } catch (Throwable th2) {
-                if (rawQuery != null) {
-                    if (th != null) {
-                        try {
-                            rawQuery.close();
-                        } catch (Throwable unused) {
-                        }
-                    } else {
-                        rawQuery.close();
-                    }
-                }
-                throw th2;
-            }
         }
+        return newCity;
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
@@ -117,34 +94,30 @@ public class GlobalDatabaseHelper extends SQLiteOpenHelper {
     }
 
     public GeoPoint getCityCenter(String str) {
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT lat, lng FROM cities WHERE id=?", new String[]{str});
-        GeoPoint geoPoint = rawQuery.moveToFirst() ? new GeoPoint(rawQuery.getInt(0), rawQuery.getInt(1)) : null;
-        rawQuery.close();
-        return geoPoint;
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT lat, lng FROM cities WHERE id=?", new String[]{str})) {
+            return rawQuery.moveToFirst() ? new GeoPoint(rawQuery.getInt(0), rawQuery.getInt(1)) : null;
+        }
     }
 
     public boolean isCityExist(String str) {
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM cities WHERE name=?", new String[]{str});
-        boolean moveToFirst = rawQuery.moveToFirst();
-        rawQuery.close();
-        return moveToFirst;
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM cities WHERE name=?", new String[]{str})) {
+            return rawQuery.moveToFirst();
+        }
     }
 
     public boolean isCityInDB(String str) {
         if (str == null) {
             return false;
         }
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM cities WHERE id=?", new String[]{str});
-        boolean moveToFirst = rawQuery.moveToFirst();
-        rawQuery.close();
-        return moveToFirst;
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM cities WHERE id=?", new String[]{str})) {
+            return rawQuery.moveToFirst();
+        }
     }
 
     public String getCityIdByName(String str) {
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT id FROM cities WHERE name=?", new String[]{str});
-        String string = rawQuery.moveToFirst() ? rawQuery.getString(rawQuery.getColumnIndexOrThrow("id")) : null;
-        rawQuery.close();
-        return string;
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT id FROM cities WHERE name=?", new String[]{str})) {
+            return rawQuery.moveToFirst() ? rawQuery.getString(rawQuery.getColumnIndexOrThrow("id")) : null;
+        }
     }
 
     public void updateUrl(String str, String str2, boolean z) {

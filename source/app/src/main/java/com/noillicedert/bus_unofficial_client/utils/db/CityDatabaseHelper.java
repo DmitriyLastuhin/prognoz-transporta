@@ -188,14 +188,14 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
                 update.executeUpdateDelete();
             }
             ArrayList<String[]> stale = new ArrayList<>();
-            Cursor cursor = writableDatabase.rawQuery("SELECT id, type FROM routes", null);
-            while (cursor.moveToNext()) {
-                String key = cursor.getInt(0) + "|" + cursor.getString(1);
-                if (!incoming.contains(key)) {
-                    stale.add(new String[]{String.valueOf(cursor.getInt(0)), cursor.getString(1)});
+            try (Cursor cursor = writableDatabase.rawQuery("SELECT id, type FROM routes", null)) {
+                while (cursor.moveToNext()) {
+                    String key = cursor.getInt(0) + "|" + cursor.getString(1);
+                    if (!incoming.contains(key)) {
+                        stale.add(new String[]{String.valueOf(cursor.getInt(0)), cursor.getString(1)});
+                    }
                 }
             }
-            cursor.close();
             for (String[] row : stale) {
                 writableDatabase.delete("routes", "id=? AND type=?", row);
             }
@@ -271,37 +271,30 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
 
     public ArrayList<NewStop> getAllStations() {
         ArrayList<NewStop> arrayList = new ArrayList<>();
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM stations", null);
-        if (rawQuery.moveToFirst()) {
-            do {
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM stations", null)) {
+            while (rawQuery.moveToNext()) {
                 arrayList.add(cursorToNewStop(rawQuery));
-            } while (rawQuery.moveToNext());
-            rawQuery.close();
-            return arrayList;
+            }
         }
-        rawQuery.close();
         return arrayList;
     }
 
     public ArrayList<NewRoute> getAllRoutes() {
         ArrayList<NewRoute> arrayList = new ArrayList<>();
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM routes", null);
-        if (rawQuery.moveToFirst()) {
-            do {
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM routes", null)) {
+            while (rawQuery.moveToNext()) {
                 arrayList.add(cursorToNewRoute(rawQuery));
-            } while (rawQuery.moveToNext());
-            rawQuery.close();
-            return arrayList;
+            }
         }
-        rawQuery.close();
         return arrayList;
     }
 
     public long insertFavoriteStop(NewStop newStop) {
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT COALESCE(MAX(order_num),0) FROM favstations", null);
-        rawQuery.moveToFirst();
-        int i = rawQuery.getInt(0);
-        rawQuery.close();
+        int i;
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT COALESCE(MAX(order_num),0) FROM favstations", null)) {
+            rawQuery.moveToFirst();
+            i = rawQuery.getInt(0);
+        }
         ContentValues contentValues = new ContentValues();
         contentValues.put("st_id", Integer.valueOf(newStop.getId()));
         contentValues.put("st_type", newStop.getType());
@@ -309,18 +302,12 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
         return getWritableDatabase().insert("favstations", null, contentValues);
     }
 
-    /* JADX WARN: Removed duplicated region for block: B:16:0x00ff  */
-    /*
-        Code decompiled incorrectly, please refer to instructions dump.
-    */
     public ArrayList<RoutesList> getRoutesTypesAmountInRList() {
-        Iterator<RoutesList> it;
-        StringBuilder sb;
         ArrayList<RoutesList> arrayList = new ArrayList<>();
         HashMap hashMap = new HashMap();
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT routeslists.id, name, r_type, COUNT(r_id) AS count FROM routeslists LEFT JOIN routesinlists ON id=rl_id GROUP BY rl_id, name, r_type ORDER BY name", null);
-        if (rawQuery.moveToFirst()) {
-            do {
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT routeslists.id, name, r_type, COUNT(r_id) AS count FROM routeslists LEFT JOIN routesinlists ON id=rl_id GROUP BY rl_id, name, r_type ORDER BY name", null)) {
+            while (rawQuery.moveToNext()) {
+                StringBuilder sb;
                 long j = rawQuery.getLong(rawQuery.getColumnIndexOrThrow("id"));
                 if (hashMap.containsKey(Long.valueOf(j))) {
                     sb = (StringBuilder) hashMap.get(Long.valueOf(j));
@@ -339,69 +326,61 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
                     sb.append(lowerCase);
                     sb.append(", ");
                 }
-            } while (rawQuery.moveToNext());
-            rawQuery.close();
-            it = arrayList.iterator();
-            while (it.hasNext()) {
-                RoutesList next = it.next();
-                StringBuilder sb3 = (StringBuilder) hashMap.get(Long.valueOf(next.getId()));
-                if (sb3.length() != 0) {
-                    next.setDescription(sb3.delete(sb3.length() - 2, sb3.length()).toString());
-                } else {
-                    next.setDescription("Маршруты отсутствуют");
-                }
             }
-            return arrayList;
         }
-        rawQuery.close();
-        it = arrayList.iterator();
+        Iterator<RoutesList> it = arrayList.iterator();
         while (it.hasNext()) {
+            RoutesList next = it.next();
+            StringBuilder sb3 = (StringBuilder) hashMap.get(Long.valueOf(next.getId()));
+            if (sb3.length() != 0) {
+                next.setDescription(sb3.delete(sb3.length() - 2, sb3.length()).toString());
+            } else {
+                next.setDescription("Маршруты отсутствуют");
+            }
         }
         return arrayList;
     }
 
     public RoutesList getRoutesList(long j) {
         RoutesList routesList;
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT routes.id,type,routes.name,num,fromstid,tostid,routeslists.name AS rlname,routeslists.id AS rl_id FROM (routeslists LEFT JOIN routesinlists ON routesinlists.rl_id=routeslists.id) LEFT JOIN routes ON routesinlists.r_id=routes.id AND routesinlists.r_type=routes.type WHERE routeslists.id=?", new String[]{j + ""});
-        if (rawQuery.moveToFirst()) {
-            routesList = new RoutesList(rawQuery.getLong(rawQuery.getColumnIndexOrThrow("rl_id")), rawQuery.getString(rawQuery.getColumnIndexOrThrow("rlname")));
-            do {
-                if (rawQuery.getString(rawQuery.getColumnIndexOrThrow("type")) != null) {
-                    routesList.add(cursorToNewRoute(rawQuery));
-                }
-            } while (rawQuery.moveToNext());
-        } else {
-            routesList = null;
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT routes.id,type,routes.name,num,fromstid,tostid,routeslists.name AS rlname,routeslists.id AS rl_id FROM (routeslists LEFT JOIN routesinlists ON routesinlists.rl_id=routeslists.id) LEFT JOIN routes ON routesinlists.r_id=routes.id AND routesinlists.r_type=routes.type WHERE routeslists.id=?", new String[]{j + ""})) {
+            if (rawQuery.moveToFirst()) {
+                routesList = new RoutesList(rawQuery.getLong(rawQuery.getColumnIndexOrThrow("rl_id")), rawQuery.getString(rawQuery.getColumnIndexOrThrow("rlname")));
+                do {
+                    if (rawQuery.getString(rawQuery.getColumnIndexOrThrow("type")) != null) {
+                        routesList.add(cursorToNewRoute(rawQuery));
+                    }
+                } while (rawQuery.moveToNext());
+            } else {
+                routesList = null;
+            }
         }
-        rawQuery.close();
         return routesList;
     }
 
     public RoutesList getFullRoutesList(long j) {
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT id, name FROM routeslists WHERE id=?", new String[]{j + ""});
-        RoutesList routesList = rawQuery.moveToFirst() ? new RoutesList(rawQuery.getLong(rawQuery.getColumnIndexOrThrow("id")), rawQuery.getString(rawQuery.getColumnIndexOrThrow("name"))) : null;
-        rawQuery.close();
+        RoutesList routesList;
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT id, name FROM routeslists WHERE id=?", new String[]{j + ""})) {
+            routesList = rawQuery.moveToFirst() ? new RoutesList(rawQuery.getLong(rawQuery.getColumnIndexOrThrow("id")), rawQuery.getString(rawQuery.getColumnIndexOrThrow("name"))) : null;
+        }
         if (routesList != null) {
-            Cursor rawQuery2 = getReadableDatabase().rawQuery("SELECT routes.id,type,routes.name,num,fromstid,tostid FROM routes WHERE (type||num) IN ( SELECT type||num FROM (routeslists LEFT JOIN routesinlists ON routesinlists.rl_id=routeslists.id) LEFT JOIN routes ON routesinlists.r_id=routes.id AND routesinlists.r_type=routes.type WHERE routeslists.id=?)", new String[]{j + ""});
-            if (rawQuery2.moveToFirst()) {
-                do {
+            try (Cursor rawQuery2 = getReadableDatabase().rawQuery("SELECT routes.id,type,routes.name,num,fromstid,tostid FROM routes WHERE (type||num) IN ( SELECT type||num FROM (routeslists LEFT JOIN routesinlists ON routesinlists.rl_id=routeslists.id) LEFT JOIN routes ON routesinlists.r_id=routes.id AND routesinlists.r_type=routes.type WHERE routeslists.id=?)", new String[]{j + ""})) {
+                while (rawQuery2.moveToNext()) {
                     if (rawQuery2.getString(rawQuery2.getColumnIndexOrThrow("type")) != null) {
                         routesList.add(cursorToNewRoute(rawQuery2));
                     }
-                } while (rawQuery2.moveToNext());
-                rawQuery2.close();
-            } else {
-                rawQuery2.close();
+                }
             }
         }
         return routesList;
     }
 
     public long insertRoutesList(String str) {
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT COALESCE(MAX(order_num),0) FROM routeslists", null);
-        rawQuery.moveToFirst();
-        int i = rawQuery.getInt(0);
-        rawQuery.close();
+        int i;
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT COALESCE(MAX(order_num),0) FROM routeslists", null)) {
+            rawQuery.moveToFirst();
+            i = rawQuery.getInt(0);
+        }
         ContentValues contentValues = new ContentValues();
         contentValues.put("name", str);
         contentValues.put("order_num", Integer.valueOf(i + 1));
@@ -426,10 +405,9 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
     }
 
     public boolean isRoutesListEmpty(long j) {
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM routesinlists WHERE rl_id=?", new String[]{j + ""});
-        boolean moveToFirst = rawQuery.moveToFirst() ^ true;
-        rawQuery.close();
-        return moveToFirst;
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM routesinlists WHERE rl_id=?", new String[]{j + ""})) {
+            return !rawQuery.moveToFirst();
+        }
     }
 
     public int deleteRoutesFromRoutesList(long j, String str, ArrayList<NewRoute> arrayList) {
@@ -483,42 +461,28 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
         getWritableDatabase().delete("listsforfavs", "st_id=? AND st_type=? AND rl_id=?", new String[]{String.valueOf(stopId.getId()), stopId.getType(), String.valueOf(j)});
     }
 
-    /* JADX WARN: Removed duplicated region for block: B:8:0x0053  */
-    /*
-        Code decompiled incorrectly, please refer to instructions dump.
-    */
     public MergedRoutesList getMergedRoutesListForStop(StopId stopId) {
         MergedRoutesList mergedRoutesList = new MergedRoutesList();
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT rl_id FROM listsforfavs WHERE st_id=? AND st_type=?", new String[]{stopId.getId() + "", stopId.getType()});
-        if (rawQuery.moveToFirst()) {
-            do {
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT rl_id FROM listsforfavs WHERE st_id=? AND st_type=?", new String[]{stopId.getId() + "", stopId.getType()})) {
+            while (rawQuery.moveToNext()) {
                 mergedRoutesList.addRoutesList(new RoutesList(rawQuery.getLong(0), null));
-            } while (rawQuery.moveToNext());
-            rawQuery.close();
-            if (mergedRoutesList.routesListCount() > 0) {
-                String[] strArr = new String[mergedRoutesList.routesListCount()];
-                strArr[0] = String.valueOf(mergedRoutesList.getRlIdAtIndex(0));
-                StringBuilder sb = new StringBuilder("?");
-                for (int i = 1; i < mergedRoutesList.routesListCount(); i++) {
-                    sb.append(",?");
-                    strArr[i] = String.valueOf(mergedRoutesList.getRlIdAtIndex(i));
-                }
-                Cursor rawQuery2 = getReadableDatabase().rawQuery("SELECT routes.id,type,routes.name,num,fromstid,tostid FROM routes WHERE (type||num) IN ( SELECT type||num FROM (routeslists LEFT JOIN routesinlists ON routesinlists.rl_id=routeslists.id) LEFT JOIN routes ON routesinlists.r_id=routes.id AND routesinlists.r_type=routes.type WHERE routeslists.id IN(" + sb.toString() + "))", strArr);
-                if (rawQuery2.moveToFirst()) {
-                    do {
-                        if (rawQuery2.getString(rawQuery2.getColumnIndexOrThrow("type")) != null) {
-                            mergedRoutesList.add(cursorToNewRoute(rawQuery2));
-                        }
-                    } while (rawQuery2.moveToNext());
-                    rawQuery2.close();
-                } else {
-                    rawQuery2.close();
+            }
+        }
+        if (mergedRoutesList.routesListCount() > 0) {
+            String[] strArr = new String[mergedRoutesList.routesListCount()];
+            strArr[0] = String.valueOf(mergedRoutesList.getRlIdAtIndex(0));
+            StringBuilder sb = new StringBuilder("?");
+            for (int i = 1; i < mergedRoutesList.routesListCount(); i++) {
+                sb.append(",?");
+                strArr[i] = String.valueOf(mergedRoutesList.getRlIdAtIndex(i));
+            }
+            try (Cursor rawQuery2 = getReadableDatabase().rawQuery("SELECT routes.id,type,routes.name,num,fromstid,tostid FROM routes WHERE (type||num) IN ( SELECT type||num FROM (routeslists LEFT JOIN routesinlists ON routesinlists.rl_id=routeslists.id) LEFT JOIN routes ON routesinlists.r_id=routes.id AND routesinlists.r_type=routes.type WHERE routeslists.id IN(" + sb.toString() + "))", strArr)) {
+                while (rawQuery2.moveToNext()) {
+                    if (rawQuery2.getString(rawQuery2.getColumnIndexOrThrow("type")) != null) {
+                        mergedRoutesList.add(cursorToNewRoute(rawQuery2));
+                    }
                 }
             }
-            return mergedRoutesList;
-        }
-        rawQuery.close();
-        if (mergedRoutesList.routesListCount() > 0) {
         }
         return mergedRoutesList;
     }
@@ -544,10 +508,9 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
 
     public boolean isFavoriteStop(NewStop newStop) {
         SQLiteDatabase readableDatabase = getReadableDatabase();
-        Cursor rawQuery = readableDatabase.rawQuery("SELECT * FROM favstations WHERE st_id=? AND st_type=?", new String[]{newStop.getId() + "", newStop.getType()});
-        boolean z = rawQuery.getCount() > 0;
-        rawQuery.close();
-        return z;
+        try (Cursor rawQuery = readableDatabase.rawQuery("SELECT * FROM favstations WHERE st_id=? AND st_type=?", new String[]{newStop.getId() + "", newStop.getType()})) {
+            return rawQuery.getCount() > 0;
+        }
     }
 
     /** Проверка избранного в конкретном городе без переключения текущего города. */
@@ -556,17 +519,12 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
         if (database == null) {
             return false;
         }
-        Cursor cursor = null;
-        try {
-            cursor = database.rawQuery("SELECT 1 FROM favstations WHERE st_id=? AND st_type=?",
-                    new String[]{String.valueOf(stop.getId()), stop.getType()});
+        try (Cursor cursor = database.rawQuery("SELECT 1 FROM favstations WHERE st_id=? AND st_type=?",
+                new String[]{String.valueOf(stop.getId()), stop.getType()})) {
             return cursor.moveToFirst();
         } catch (Throwable ignored) {
             return false;
         } finally {
-            if (cursor != null) {
-                cursor.close();
-            }
             database.close();
         }
     }
@@ -576,12 +534,11 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
         if (database == null) {
             return false;
         }
-        Cursor cursor = null;
         try {
-            cursor = database.rawQuery("SELECT COALESCE(MAX(order_num),0) FROM favstations", null);
-            int order = cursor.moveToFirst() ? cursor.getInt(0) : 0;
-            cursor.close();
-            cursor = null;
+            int order;
+            try (Cursor cursor = database.rawQuery("SELECT COALESCE(MAX(order_num),0) FROM favstations", null)) {
+                order = cursor.moveToFirst() ? cursor.getInt(0) : 0;
+            }
             ContentValues values = new ContentValues();
             values.put("st_id", stop.getId());
             values.put("st_type", stop.getType());
@@ -590,9 +547,6 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
         } catch (Throwable ignored) {
             return false;
         } finally {
-            if (cursor != null) {
-                cursor.close();
-            }
             database.close();
         }
     }
@@ -632,17 +586,12 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
         if (database == null) {
             return result;
         }
-        Cursor cursor = null;
-        try {
-            cursor = database.rawQuery("SELECT st_id, st_type FROM favstations", null);
+        try (Cursor cursor = database.rawQuery("SELECT st_id, st_type FROM favstations", null)) {
             while (cursor.moveToNext()) {
                 result.add(cursor.getString(0) + ":" + cursor.getString(1));
             }
         } catch (Throwable ignored) {
         } finally {
-            if (cursor != null) {
-                cursor.close();
-            }
             database.close();
         }
         return result;
@@ -650,15 +599,11 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
 
     public ArrayList<FavoriteStop> getFavoriteStations() {
         ArrayList<FavoriteStop> arrayList = new ArrayList<>();
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT stations.*, order_num, filter_id, new_name, new_description FROM stations INNER JOIN favstations ON stations.id=favstations.st_id AND stations.type=favstations.st_type ORDER BY order_num", null);
-        if (rawQuery.moveToFirst()) {
-            do {
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT stations.*, order_num, filter_id, new_name, new_description FROM stations INNER JOIN favstations ON stations.id=favstations.st_id AND stations.type=favstations.st_type ORDER BY order_num", null)) {
+            while (rawQuery.moveToNext()) {
                 arrayList.add(new FavoriteStop(cursorToNewStop(rawQuery), new RoutesList(rawQuery.getLong(rawQuery.getColumnIndexOrThrow("filter_id")), ""), rawQuery.getInt(rawQuery.getColumnIndexOrThrow("order_num")), !rawQuery.isNull(rawQuery.getColumnIndexOrThrow("new_name")) ? rawQuery.getString(rawQuery.getColumnIndexOrThrow("new_name")) : null, !rawQuery.isNull(rawQuery.getColumnIndexOrThrow("new_description")) ? rawQuery.getString(rawQuery.getColumnIndexOrThrow("new_description")) : null));
-            } while (rawQuery.moveToNext());
-            rawQuery.close();
-            return arrayList;
+            }
         }
-        rawQuery.close();
         return arrayList;
     }
 
@@ -666,18 +611,14 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
         ArrayList<NearStop> arrayList = new ArrayList<>();
         if (location != null) {
             GeoPoint geoPoint = new GeoPoint(location.getLatitude(), location.getLongitude());
-            Cursor rawQuery = getReadableDatabase().rawQuery("SELECT stations.*, st_id FROM stations LEFT JOIN favstations ON id=st_id AND type=st_type", null);
-            if (rawQuery.moveToFirst()) {
-                do {
+            try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT stations.*, st_id FROM stations LEFT JOIN favstations ON id=st_id AND type=st_type", null)) {
+                while (rawQuery.moveToNext()) {
                     NewStop cursorToNewStop = cursorToNewStop(rawQuery);
                     int distanceToAsDouble = (int) cursorToNewStop.getCoord().distanceToAsDouble(geoPoint);
                     if (distanceToAsDouble < i) {
                         arrayList.add(new NearStop(distanceToAsDouble, cursorToNewStop, !rawQuery.isNull(rawQuery.getColumnIndexOrThrow("st_id"))));
                     }
-                } while (rawQuery.moveToNext());
-                rawQuery.close();
-            } else {
-                rawQuery.close();
+                }
             }
         }
         Collections.sort(arrayList);
@@ -693,17 +634,14 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
     }
 
     public ArrayList<TransportRouteItem> getRoutesWithStations(long j) {
-        Cursor rawQuery;
         ArrayList<TransportRouteItem> arrayList = new ArrayList<>();
-        if (j >= 0) {
-            rawQuery = getReadableDatabase().rawQuery(getRoutesQueryWithFilter("aliasRouteId", "aliasRouteType", "aliasRouteNum", "aliasFromName", "aliasLastName"), new String[]{String.valueOf(j)});
-        } else {
-            rawQuery = getReadableDatabase().rawQuery(getRoutesQuery("aliasRouteId", "aliasRouteType", "aliasRouteNum", "aliasFromName", "aliasLastName"), null);
+        try (Cursor rawQuery = j >= 0
+                ? getReadableDatabase().rawQuery(getRoutesQueryWithFilter("aliasRouteId", "aliasRouteType", "aliasRouteNum", "aliasFromName", "aliasLastName"), new String[]{String.valueOf(j)})
+                : getReadableDatabase().rawQuery(getRoutesQuery("aliasRouteId", "aliasRouteType", "aliasRouteNum", "aliasFromName", "aliasLastName"), null)) {
+            while (rawQuery.moveToNext()) {
+                arrayList.add(new TransportRouteItem(rawQuery.getInt(rawQuery.getColumnIndexOrThrow("aliasRouteId")), RouteId.parseType(rawQuery.getString(rawQuery.getColumnIndexOrThrow("aliasRouteType"))), rawQuery.getString(rawQuery.getColumnIndexOrThrow("aliasRouteNum")), rawQuery.getString(rawQuery.getColumnIndexOrThrow("aliasFromName")), rawQuery.getString(rawQuery.getColumnIndexOrThrow("aliasLastName"))));
+            }
         }
-        while (rawQuery.moveToNext()) {
-            arrayList.add(new TransportRouteItem(rawQuery.getInt(rawQuery.getColumnIndexOrThrow("aliasRouteId")), RouteId.parseType(rawQuery.getString(rawQuery.getColumnIndexOrThrow("aliasRouteType"))), rawQuery.getString(rawQuery.getColumnIndexOrThrow("aliasRouteNum")), rawQuery.getString(rawQuery.getColumnIndexOrThrow("aliasFromName")), rawQuery.getString(rawQuery.getColumnIndexOrThrow("aliasLastName"))));
-        }
-        rawQuery.close();
         return arrayList;
     }
 
@@ -723,31 +661,30 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
     }
 
     public NewStop getStation(int i, int i2) {
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM stations WHERE id=? AND type=?", new String[]{i + "", i2 + ""});
-        rawQuery.moveToFirst();
-        NewStop cursorToNewStop = cursorToNewStop(rawQuery);
-        rawQuery.close();
-        return cursorToNewStop;
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM stations WHERE id=? AND type=?", new String[]{i + "", i2 + ""})) {
+            rawQuery.moveToFirst();
+            return cursorToNewStop(rawQuery);
+        }
     }
 
     public FavoriteStop getFavoriteStation(StopId stopId) {
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT stations.id, stations.type, stations.name, descr, lat, lng, filter_id, new_name, new_description FROM favstations INNER JOIN stations ON id=st_id AND type=st_type WHERE id=? AND type=?", new String[]{stopId.getId() + "", stopId.getIntType() + ""});
-        rawQuery.moveToFirst();
-        NewStop cursorToNewStop = cursorToNewStop(rawQuery);
-        String string = !rawQuery.isNull(rawQuery.getColumnIndexOrThrow("new_name")) ? rawQuery.getString(rawQuery.getColumnIndexOrThrow("new_name")) : null;
-        String string2 = !rawQuery.isNull(rawQuery.getColumnIndexOrThrow("new_description")) ? rawQuery.getString(rawQuery.getColumnIndexOrThrow("new_description")) : null;
-        RoutesList routesList = rawQuery.isNull(rawQuery.getColumnIndexOrThrow("filter_id")) ? null : getRoutesList(rawQuery.getLong(rawQuery.getColumnIndexOrThrow("filter_id")));
-        rawQuery.close();
-        return new FavoriteStop(cursorToNewStop, routesList, string, string2);
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT stations.id, stations.type, stations.name, descr, lat, lng, filter_id, new_name, new_description FROM favstations INNER JOIN stations ON id=st_id AND type=st_type WHERE id=? AND type=?", new String[]{stopId.getId() + "", stopId.getIntType() + ""})) {
+            rawQuery.moveToFirst();
+            NewStop cursorToNewStop = cursorToNewStop(rawQuery);
+            String string = !rawQuery.isNull(rawQuery.getColumnIndexOrThrow("new_name")) ? rawQuery.getString(rawQuery.getColumnIndexOrThrow("new_name")) : null;
+            String string2 = !rawQuery.isNull(rawQuery.getColumnIndexOrThrow("new_description")) ? rawQuery.getString(rawQuery.getColumnIndexOrThrow("new_description")) : null;
+            RoutesList routesList = rawQuery.isNull(rawQuery.getColumnIndexOrThrow("filter_id")) ? null : getRoutesList(rawQuery.getLong(rawQuery.getColumnIndexOrThrow("filter_id")));
+            return new FavoriteStop(cursorToNewStop, routesList, string, string2);
+        }
     }
 
     public NewRoute getRoute(int i, String str) {
         NewRoute emptyRoute = null;
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM routes WHERE id=? AND type=?", new String[]{i + "", str});
-        if (rawQuery.moveToFirst()) {
-            emptyRoute = cursorToNewRoute(rawQuery);
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM routes WHERE id=? AND type=?", new String[]{i + "", str})) {
+            if (rawQuery.moveToFirst()) {
+                emptyRoute = cursorToNewRoute(rawQuery);
+            }
         }
-        rawQuery.close();
         if (emptyRoute != null) {
             return emptyRoute;
         }
@@ -755,22 +692,22 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
         // списке маршрутов (например, «Тр» вместо «Т»), точный запрос по паре
         // id и type не найдёт существующий маршрут, и прогноз покажет
         // «Неизвестный». Ищем по одному id и сверяем смысл типа.
-        rawQuery = getReadableDatabase().rawQuery("SELECT * FROM routes WHERE id=?", new String[]{i + ""});
         RouteId routeId = new RouteId(i, str);
         NewRoute only = null;
         int count = 0;
-        while (rawQuery.moveToNext()) {
-            count++;
-            NewRoute candidate = cursorToNewRoute(rawQuery);
-            if (count == 1) {
-                only = candidate;
-            }
-            if (candidate.getIntType() == routeId.getIntType()) {
-                emptyRoute = candidate;
-                break;
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM routes WHERE id=?", new String[]{i + ""})) {
+            while (rawQuery.moveToNext()) {
+                count++;
+                NewRoute candidate = cursorToNewRoute(rawQuery);
+                if (count == 1) {
+                    only = candidate;
+                }
+                if (candidate.getIntType() == routeId.getIntType()) {
+                    emptyRoute = candidate;
+                    break;
+                }
             }
         }
-        rawQuery.close();
         if (emptyRoute == null && count == 1) {
             emptyRoute = only;
         }
@@ -787,15 +724,11 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
 
     public ArrayList<NewRoute> getAllRoutesWithNum(String str, String str2) {
         ArrayList<NewRoute> arrayList = new ArrayList<>();
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM routes WHERE type=? AND num=?", new String[]{str, str2});
-        if (rawQuery.moveToFirst()) {
-            do {
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM routes WHERE type=? AND num=?", new String[]{str, str2})) {
+            while (rawQuery.moveToNext()) {
                 arrayList.add(cursorToNewRoute(rawQuery));
-            } while (rawQuery.moveToNext());
-            rawQuery.close();
-            return arrayList;
+            }
         }
-        rawQuery.close();
         return arrayList;
     }
 
@@ -804,11 +737,11 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
     }
 
     public String getCoords(RouteId routeId) {
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT coords FROM routes WHERE type=? AND id=?", new String[]{routeId.getStringType(), routeId.getId() + ""});
-        rawQuery.moveToFirst();
-        String string = rawQuery.getString(rawQuery.getColumnIndexOrThrow("coords"));
-        rawQuery.close();
-        return com.noillicedert.bus_unofficial_client.utils.RouteCoords.usable(string);
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT coords FROM routes WHERE type=? AND id=?", new String[]{routeId.getStringType(), routeId.getId() + ""})) {
+            rawQuery.moveToFirst();
+            String string = rawQuery.getString(rawQuery.getColumnIndexOrThrow("coords"));
+            return com.noillicedert.bus_unofficial_client.utils.RouteCoords.usable(string);
+        }
     }
 
     public void insertRouteCoordinates(RouteId routeId, String str) {
@@ -825,9 +758,8 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
 
     public ArrayList<FavoriteStopLine> favStationContent() {
         ArrayList<FavoriteStopLine> arrayList = new ArrayList<>();
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM favstations", null);
-        if (rawQuery.moveToFirst()) {
-            do {
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM favstations", null)) {
+            while (rawQuery.moveToNext()) {
                 FavoriteStopLine favoriteStopLine = new FavoriteStopLine();
                 favoriteStopLine.id = rawQuery.getInt(rawQuery.getColumnIndexOrThrow("st_id"));
                 favoriteStopLine.type = rawQuery.getString(rawQuery.getColumnIndexOrThrow("st_type"));
@@ -836,65 +768,50 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
                 favoriteStopLine.newName = rawQuery.isNull(rawQuery.getColumnIndexOrThrow("new_name")) ? null : rawQuery.getString(rawQuery.getColumnIndexOrThrow("new_name"));
                 favoriteStopLine.newDescription = rawQuery.isNull(rawQuery.getColumnIndexOrThrow("new_description")) ? null : rawQuery.getString(rawQuery.getColumnIndexOrThrow("new_description"));
                 arrayList.add(favoriteStopLine);
-            } while (rawQuery.moveToNext());
-            rawQuery.close();
-            return arrayList;
+            }
         }
-        rawQuery.close();
         return arrayList;
     }
 
     public ArrayList<RoutesListLine> routesListContent() {
         ArrayList<RoutesListLine> arrayList = new ArrayList<>();
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM routeslists", null);
-        if (rawQuery.moveToFirst()) {
-            do {
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM routeslists", null)) {
+            while (rawQuery.moveToNext()) {
                 RoutesListLine routesListLine = new RoutesListLine();
                 routesListLine.id = rawQuery.getLong(rawQuery.getColumnIndexOrThrow("id"));
                 routesListLine.orderNum = rawQuery.getInt(rawQuery.getColumnIndexOrThrow("order_num"));
                 routesListLine.name = rawQuery.getString(rawQuery.getColumnIndexOrThrow("name"));
                 arrayList.add(routesListLine);
-            } while (rawQuery.moveToNext());
-            rawQuery.close();
-            return arrayList;
+            }
         }
-        rawQuery.close();
         return arrayList;
     }
 
     public ArrayList<RouteInRLLine> routeInRLContent() {
         ArrayList<RouteInRLLine> arrayList = new ArrayList<>();
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM routesinlists", null);
-        if (rawQuery.moveToFirst()) {
-            do {
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM routesinlists", null)) {
+            while (rawQuery.moveToNext()) {
                 RouteInRLLine routeInRLLine = new RouteInRLLine();
                 routeInRLLine.rId = rawQuery.getInt(rawQuery.getColumnIndexOrThrow("r_id"));
                 routeInRLLine.rType = rawQuery.getString(rawQuery.getColumnIndexOrThrow("r_type"));
                 routeInRLLine.rlId = rawQuery.getLong(rawQuery.getColumnIndexOrThrow("rl_id"));
                 arrayList.add(routeInRLLine);
-            } while (rawQuery.moveToNext());
-            rawQuery.close();
-            return arrayList;
+            }
         }
-        rawQuery.close();
         return arrayList;
     }
 
     public ArrayList<RlForFavStopLine> rlForFavsContent() {
         ArrayList<RlForFavStopLine> arrayList = new ArrayList<>();
-        Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM listsforfavs", null);
-        if (rawQuery.moveToFirst()) {
-            do {
+        try (Cursor rawQuery = getReadableDatabase().rawQuery("SELECT * FROM listsforfavs", null)) {
+            while (rawQuery.moveToNext()) {
                 RlForFavStopLine rlForFavStopLine = new RlForFavStopLine();
                 rlForFavStopLine.rlId = rawQuery.getLong(rawQuery.getColumnIndexOrThrow("rl_id"));
                 rlForFavStopLine.stId = rawQuery.getInt(rawQuery.getColumnIndexOrThrow("st_id"));
                 rlForFavStopLine.stType = rawQuery.getString(rawQuery.getColumnIndexOrThrow("st_type"));
                 arrayList.add(rlForFavStopLine);
-            } while (rawQuery.moveToNext());
-            rawQuery.close();
-            return arrayList;
+            }
         }
-        rawQuery.close();
         return arrayList;
     }
 
@@ -1019,20 +936,10 @@ public class CityDatabaseHelper extends SQLiteOpenHelper {
             return;
         }
         Log.d(TAG, "Script found. Executing...");
-        BufferedReader bufferedReader = null;
-        try {
-            bufferedReader = new BufferedReader(new InputStreamReader(context.getAssets().open(str)));
+        try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(context.getAssets().open(str)))) {
             executeSQLScript(sQLiteDatabase, bufferedReader);
         } catch (IOException e) {
             Log.e(TAG, "IOException:", e);
-        } finally {
-            if (bufferedReader != null) {
-                try {
-                    bufferedReader.close();
-                } catch (IOException e) {
-                    Log.e(TAG, "IOException:", e);
-                }
-            }
         }
     }
 

@@ -236,16 +236,13 @@ public class CityPickerActivity extends WamLowVisionActivity {
 
     public static String readAllData(InputStream inputStream) throws IOException {
         StringBuilder sb = new StringBuilder();
-        BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream));
-        while (true) {
-            String readLine = bufferedReader.readLine();
-            if (readLine != null) {
+        try (BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(inputStream))) {
+            String readLine;
+            while ((readLine = bufferedReader.readLine()) != null) {
                 sb.append(readLine);
-            } else {
-                bufferedReader.close();
-                return sb.toString();
             }
         }
+        return sb.toString();
     }
 
     private static ArrayList<CityUrl> getAvailableCities(Context context) {

@@ -235,12 +235,9 @@ client.getLastLocation().addOnSuccessListener(new OnSuccessListener<Location>() 
         if (!databaseFile.exists()) {
             return Integer.MAX_VALUE;
         }
-        SQLiteDatabase database = null;
-        Cursor cursor = null;
-        try {
-            database = SQLiteDatabase.openDatabase(databaseFile.getAbsolutePath(), null,
-                    SQLiteDatabase.OPEN_READONLY);
-            cursor = database.rawQuery("SELECT lat, lng FROM stations", null);
+        try (SQLiteDatabase database = SQLiteDatabase.openDatabase(databaseFile.getAbsolutePath(), null,
+                SQLiteDatabase.OPEN_READONLY);
+             Cursor cursor = database.rawQuery("SELECT lat, lng FROM stations", null)) {
             int best = Integer.MAX_VALUE;
             float[] result = new float[1];
             while (cursor.moveToNext()) {
@@ -258,13 +255,6 @@ client.getLastLocation().addOnSuccessListener(new OnSuccessListener<Location>() 
             return best;
         } catch (Throwable ignored) {
             return Integer.MAX_VALUE;
-        } finally {
-            if (cursor != null) {
-                cursor.close();
-            }
-            if (database != null) {
-                database.close();
-            }
         }
     }
 

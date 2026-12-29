@@ -88,9 +88,8 @@ public final class WamInstaller {
         int sessionId = installer.createSession(params);
         PackageInstaller.Session session = installer.openSession(sessionId);
         try {
-            InputStream input = new FileInputStream(file);
-            OutputStream output = session.openWrite("bus-update.apk", 0L, file.length());
-            try {
+            try (InputStream input = new FileInputStream(file);
+                 OutputStream output = session.openWrite("bus-update.apk", 0L, file.length())) {
                 byte[] buffer = new byte[65536];
                 int read;
                 while ((read = input.read(buffer)) > 0) {
@@ -98,9 +97,6 @@ public final class WamInstaller {
                 }
                 output.flush();
                 session.fsync(output);
-            } finally {
-                output.close();
-                input.close();
             }
             Intent result = new Intent(context, WamInstallReceiver.class)
                     .setAction(ACTION_INSTALL_RESULT);
@@ -252,24 +248,17 @@ public final class WamInstaller {
             if (insert == null) {
                 return null;
             }
-            try (FileInputStream fileInputStream = new FileInputStream(file)) {
-                OutputStream outputStream = context.getContentResolver().openOutputStream(insert);
+            try (FileInputStream fileInputStream = new FileInputStream(file);
+                 OutputStream outputStream = context.getContentResolver().openOutputStream(insert)) {
                 if (outputStream == null) {
                     return null;
                 }
-                try {
-                    byte[] bArr = new byte[65536];
-                    int read;
-                    while ((read = fileInputStream.read(bArr)) > 0) {
-                        outputStream.write(bArr, 0, read);
-                    }
-                    outputStream.flush();
-                } finally {
-                    try {
-                        outputStream.close();
-                    } catch (Throwable th) {
-                    }
+                byte[] bArr = new byte[65536];
+                int read;
+                while ((read = fileInputStream.read(bArr)) > 0) {
+                    outputStream.write(bArr, 0, read);
                 }
+                outputStream.flush();
             } catch (Throwable th) {
                 return null;
             }

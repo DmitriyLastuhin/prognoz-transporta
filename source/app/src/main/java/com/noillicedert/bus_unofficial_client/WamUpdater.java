@@ -346,17 +346,14 @@ public final class WamUpdater {
             if (responseCode != 200) {
                 throw new Exception("HTTP " + responseCode);
             }
-            InputStream inputStream = httpURLConnection.getInputStream();
-            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-            byte[] bArr = new byte[8192];
-            while (true) {
-                int read = inputStream.read(bArr);
-                if (read > 0) {
+            try (InputStream inputStream = httpURLConnection.getInputStream()) {
+                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                byte[] bArr = new byte[8192];
+                int read;
+                while ((read = inputStream.read(bArr)) > 0) {
                     byteArrayOutputStream.write(bArr, 0, read);
-                } else {
-                    inputStream.close();
-                    return new String(byteArrayOutputStream.toByteArray(), "UTF-8");
                 }
+                return new String(byteArrayOutputStream.toByteArray(), "UTF-8");
             }
         } finally {
             httpURLConnection.disconnect();
@@ -375,21 +372,17 @@ public final class WamUpdater {
                 throw new Exception("HTTP " + responseCode);
             }
             MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
-            BufferedInputStream bufferedInputStream = new BufferedInputStream(httpURLConnection.getInputStream());
-            FileOutputStream fileOutputStream = new FileOutputStream(file);
-            byte[] bArr = new byte[65536];
-            while (true) {
-                int read = bufferedInputStream.read(bArr);
-                if (read > 0) {
+            try (BufferedInputStream bufferedInputStream = new BufferedInputStream(httpURLConnection.getInputStream());
+                 FileOutputStream fileOutputStream = new FileOutputStream(file)) {
+                byte[] bArr = new byte[65536];
+                int read;
+                while ((read = bufferedInputStream.read(bArr)) > 0) {
                     fileOutputStream.write(bArr, 0, read);
                     messageDigest.update(bArr, 0, read);
-                } else {
-                    fileOutputStream.flush();
-                    fileOutputStream.close();
-                    bufferedInputStream.close();
-                    return hex(messageDigest.digest());
                 }
+                fileOutputStream.flush();
             }
+            return hex(messageDigest.digest());
         } finally {
             httpURLConnection.disconnect();
         }
@@ -398,17 +391,14 @@ public final class WamUpdater {
     /* JADX INFO: Access modifiers changed from: private */
     public static String sha256(String str) throws Exception {
         MessageDigest messageDigest = MessageDigest.getInstance("SHA-256");
-        FileInputStream fileInputStream = new FileInputStream(str);
-        byte[] bArr = new byte[65536];
-        while (true) {
-            int read = fileInputStream.read(bArr);
-            if (read > 0) {
+        try (FileInputStream fileInputStream = new FileInputStream(str)) {
+            byte[] bArr = new byte[65536];
+            int read;
+            while ((read = fileInputStream.read(bArr)) > 0) {
                 messageDigest.update(bArr, 0, read);
-            } else {
-                fileInputStream.close();
-                return hex(messageDigest.digest());
             }
         }
+        return hex(messageDigest.digest());
     }
 
     private static String hex(byte[] bArr) {

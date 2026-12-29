@@ -45,12 +45,9 @@ public final class ForecastCache {
             JSONObject wrapper = new JSONObject();
             wrapper.put("savedAt", System.currentTimeMillis());
             wrapper.put("body", body);
-            FileOutputStream output = new FileOutputStream(tmp);
-            try {
+            try (FileOutputStream output = new FileOutputStream(tmp)) {
                 output.write(wrapper.toString().getBytes(StandardCharsets.UTF_8));
                 output.flush();
-            } finally {
-                output.close();
             }
             if (!tmp.renameTo(target)) {
                 // На некоторых файловых системах rename поверх существующего
@@ -77,22 +74,19 @@ public final class ForecastCache {
             return null;
         }
         try {
-            FileInputStream input = new FileInputStream(source);
-            ByteArrayOutputStream output = new ByteArrayOutputStream();
-            byte[] buffer = new byte[4096];
-            int read;
-            try {
+            try (FileInputStream input = new FileInputStream(source)) {
+                ByteArrayOutputStream output = new ByteArrayOutputStream();
+                byte[] buffer = new byte[4096];
+                int read;
                 while ((read = input.read(buffer)) > 0) {
                     output.write(buffer, 0, read);
                 }
-            } finally {
-                input.close();
-            }
-            JSONObject wrapper = new JSONObject(new String(output.toByteArray(), StandardCharsets.UTF_8));
-            String body = wrapper.optString("body", "");
-            long savedAt = wrapper.optLong("savedAt", 0L);
-            if (body.length() > 0 && savedAt > 0L) {
-                return new Entry(body, savedAt);
+                JSONObject wrapper = new JSONObject(new String(output.toByteArray(), StandardCharsets.UTF_8));
+                String body = wrapper.optString("body", "");
+                long savedAt = wrapper.optLong("savedAt", 0L);
+                if (body.length() > 0 && savedAt > 0L) {
+                    return new Entry(body, savedAt);
+                }
             }
         } catch (Throwable error) {
             Log.e(TAG, "load failed " + source.getAbsolutePath(), error);

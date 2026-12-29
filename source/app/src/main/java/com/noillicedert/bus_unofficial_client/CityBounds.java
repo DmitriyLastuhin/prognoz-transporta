@@ -173,15 +173,13 @@ public final class CityBounds {
             return boundaries;
         }
         Map<String, List<double[][][]>> result = new HashMap<>();
-        try {
-            InputStream input = context.getResources().openRawResource(R.raw.city_bounds);
+        try (InputStream input = context.getResources().openRawResource(R.raw.city_bounds)) {
             ByteArrayOutputStream output = new ByteArrayOutputStream();
             byte[] buffer = new byte[8192];
             int read;
             while ((read = input.read(buffer)) > 0) {
                 output.write(buffer, 0, read);
             }
-            input.close();
             JSONObject root = new JSONObject(output.toString("UTF-8"));
             Iterator<String> keys = root.keys();
             while (keys.hasNext()) {

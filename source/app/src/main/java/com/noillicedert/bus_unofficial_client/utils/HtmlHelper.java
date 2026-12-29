@@ -139,10 +139,9 @@ public class HtmlHelper {
 
     private static String fetchWithUa(URL url) {
         try {
-            Response execute = mClient.newCall(new Request.Builder().url(url).header("User-Agent", "okhttp_1_2").build()).execute();
-            String string = execute.body().string();
-            execute.close();
-            return string;
+            try (Response response = mClient.newCall(new Request.Builder().url(url).header("User-Agent", "okhttp_1_2").build()).execute()) {
+                return response.body().string();
+            }
         } catch (Exception unused) {
             return "";
         }
@@ -326,9 +325,9 @@ public class HtmlHelper {
                     .dns(IPV4_FIRST_DNS).build();
         }
         try {
-            Response execute = mClient.newCall(new Request.Builder().url(url).build()).execute();
-            str = execute.body().string();
-            execute.close();
+            try (Response response = mClient.newCall(new Request.Builder().url(url).build()).execute()) {
+                str = response.body().string();
+            }
         } catch (Exception unused) {
             str = "";
         }
@@ -336,8 +335,7 @@ public class HtmlHelper {
         if (TextUtils.isEmpty(tryFallback2)) {
             if (TextUtils.isEmpty(str) && count < 2) {
                 mCookies.resetCookie(url.getHost());
-                try {
-                    mClient.newCall(new Request.Builder().url(new URL(url.getProtocol() + "://" + url.getHost() + "/index.php?nomobile=1")).build()).execute().close();
+                try (Response ignored = mClient.newCall(new Request.Builder().url(new URL(url.getProtocol() + "://" + url.getHost() + "/index.php?nomobile=1")).build()).execute()) {
                     count++;
                     return getResponse(url);
                 } catch (Exception unused2) {

@@ -64,8 +64,7 @@ public final class WamLicenseInfo {
     }
 
     private static String readLicense(Activity activity) throws Exception {
-        InputStream input = activity.getAssets().open("LICENSE");
-        try {
+        try (InputStream input = activity.getAssets().open("LICENSE")) {
             ByteArrayOutputStream output = new ByteArrayOutputStream();
             byte[] buffer = new byte[8192];
             int count;
@@ -73,8 +72,6 @@ public final class WamLicenseInfo {
                 output.write(buffer, 0, count);
             }
             return new String(output.toByteArray(), "UTF-8");
-        } finally {
-            input.close();
         }
     }
 
