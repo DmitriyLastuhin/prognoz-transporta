@@ -63,17 +63,16 @@ val keystoreProperties = Properties().apply {
 
 // Номер пересборки растёт вместе с versionCode (1174 — versionCode исходного
 // APK, поэтому 1184 = rebuild10, а 1330 = rebuild156).
-// Релизный versionName — короткий числовой из трёх разрядов номера пересборки:
-//   156 -> 1.5.6, 196 -> 1.9.6, 200 -> 2.0.0.
-// Старший разряд (major) меняется каждые 100 пересборок, средний (minor) —
-// каждые 10, младший (patch) — каждую пересборку. Поэтому versionName растёт
-// монотонно, а файл релиза называется bus-<versionName>.apk, например bus-1.5.6.apk.
+// Релизный versionName — два числа major.minor из сквозного номера пересборки:
+// major = N / 100, minor = N % 100. Точка ставится перед последними двумя
+// цифрами: 156 -> 1.56, 196 -> 1.96, 200 -> 2.0, 210 -> 2.10, 306 -> 3.6.
+// versionName растёт вместе с N, а файл релиза называется bus-<versionName>.apk.
 // У беты versionName прежний: <дата>-a11y-rebuild<N>-beta — по нему build-beta.ps1
 // определяет номер беты.
 val appVersionCode = 1370
 val rebuildNumber = appVersionCode - 1174
 val isBetaBuild = project.hasProperty("wamBeta")
-val releaseVersionName = "${rebuildNumber / 100}.${(rebuildNumber / 10) % 10}.${rebuildNumber % 10}"
+val releaseVersionName = "${rebuildNumber / 100}.${rebuildNumber % 100}"
 val appVersionName = if (isBetaBuild) {
     SimpleDateFormat("dd.MM.yyyy", Locale.US).format(Date()) +
             "-a11y-rebuild" + rebuildNumber + "-beta"
