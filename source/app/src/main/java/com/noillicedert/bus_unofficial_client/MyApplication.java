@@ -4,6 +4,7 @@ import android.app.Application;
 import android.content.Context;
 import java.io.File;
 import androidx.appcompat.app.AppCompatDelegate;
+import com.noillicedert.bus_unofficial_client.utils.HtmlHelper;
 import io.reactivex.functions.Consumer;
 import io.reactivex.plugins.RxJavaPlugins;
 import org.osmdroid.config.WamStorage;
@@ -27,6 +28,9 @@ public class MyApplication extends Application {
     public void onCreate() {
         super.onCreate();
         WAM_CTX = this;
+        try {
+            HtmlHelper.install(this);
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
         try {
             WamLegacyLicenseCleanup.run(this);
         } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }

@@ -1,6 +1,9 @@
 package com.noillicedert.bus_unofficial_client.utils;
 
+import android.content.Context;
 import android.text.TextUtils;
+import android.util.Log;
+import java.io.File;
 import java.io.IOException;
 import java.net.Inet4Address;
 import java.net.InetAddress;
@@ -14,10 +17,13 @@ import java.util.Locale;
 import java.util.TimeZone;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import okhttp3.Cache;
+import okhttp3.CacheControl;
 import okhttp3.Cookie;
 import okhttp3.CookieJar;
 import okhttp3.Dns;
 import okhttp3.HttpUrl;
+import okhttp3.Interceptor;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
@@ -25,8 +31,50 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 /* loaded from: classes.dex */
 public class HtmlHelper {
+    private static final String HTTP_CACHE_DIR = "wam-http-cache";
+    private static final long HTTP_CACHE_SIZE = 16L * 1024L * 1024L;
     private static volatile OkHttpClient mClient;
+    private static volatile Cache mCache;
     private static final MyCookieJar mCookies = new MyCookieJar();
+
+    /**
+     * Серверы отдают справочники города с Cache-Control: max-age=0 и без
+     * ETag, поэтому для успешных JSON-массивов остановок, маршрутов и их
+     * геометрии ставим собственный срок свежести. Срок config.js, прогнозов
+     * и координат машин не трогаем — он остаётся серверным.
+     */
+    private static final Interceptor STATIC_FRESHNESS = new Interceptor() {
+        @Override
+        public Response intercept(Chain chain) throws IOException {
+            Response response = chain.proceed(chain.request());
+            int seconds = WamHttpCachePolicy.freshnessSeconds(
+                    chain.request().url().toString());
+            if (seconds <= 0 || !isJsonArraySuccess(response)) {
+                return response;
+            }
+            String cacheControl = response.header("Cache-Control");
+            if (cacheControl != null) {
+                String lower = cacheControl.toLowerCase(Locale.ROOT);
+                if (lower.contains("no-store") || lower.contains("private")) {
+                    return response;
+                }
+            }
+            return response.newBuilder()
+                    .header("Cache-Control", "public, max-age=" + seconds)
+                    .removeHeader("Pragma")
+                    .removeHeader("Expires")
+                    .build();
+        }
+    };
+
+    private static boolean isJsonArraySuccess(Response response) {
+        try {
+            return response.isSuccessful() && response.body() != null
+                    && response.peekBody(32).string().trim().startsWith("[");
+        } catch (Exception | LinkageError error) {
+            return false;
+        }
+    }
     /**
      * Некоторые IPv6-адреса bus62.ru принимают соединение, но иногда не
      * отвечают до 10-секундного тайм-аута. Повтор после него идёт через
@@ -150,14 +198,14 @@ public class HtmlHelper {
         }
     }
 
-    private static String tryFallback(URL url, String str) {
+    private static String tryFallback(URL url, String str, boolean forceNetwork) {
         String response = null;
         String r6 = null;
         String url2 = url.toString();
         if (TextUtils.isEmpty(str != null ? str.trim() : "")) {
             if (url2.contains("/php/")) {
                 try {
-                    response = getResponse(new URL(url2.replace("/php/", "/php%20direct/")));
+                    response = getResponse(new URL(url2.replace("/php/", "/php%20direct/")), forceNetwork);
                 } catch (Exception unused) {
                 }
                 if (response != null) {
@@ -304,9 +352,14 @@ public class HtmlHelper {
             synchronized (HtmlHelper.class) {
                 client = mClient;
                 if (client == null) {
-                    client = new OkHttpClient.Builder().cookieJar(mCookies)
+                    OkHttpClient.Builder builder = new OkHttpClient.Builder().cookieJar(mCookies)
                             .connectTimeout(10L, TimeUnit.SECONDS).readTimeout(10L, TimeUnit.SECONDS)
-                            .dns(IPV4_FIRST_DNS).build();
+                            .dns(IPV4_FIRST_DNS).addNetworkInterceptor(STATIC_FRESHNESS);
+                    Cache cache = mCache;
+                    if (cache != null) {
+                        builder.cache(cache);
+                    }
+                    client = builder.build();
                     mClient = client;
                 }
             }
@@ -314,11 +367,44 @@ public class HtmlHelper {
         return client;
     }
 
-    public static String getResponse(URL url) throws IOException {
-        return getResponse(url, 0);
+    /**
+     * Включает дисковый HTTP-кэш. Вызывается из MyApplication.onCreate.
+     * Если install не вызван, клиент работает как раньше, без кэша.
+     */
+    public static void install(Context context) {
+        if (context == null) {
+            return;
+        }
+        Context app = context.getApplicationContext();
+        if (app == null) {
+            app = context;
+        }
+        synchronized (HtmlHelper.class) {
+            if (mCache != null) {
+                return;
+            }
+            try {
+                mCache = new Cache(new File(app.getCacheDir(), HTTP_CACHE_DIR), HTTP_CACHE_SIZE);
+            } catch (Exception | LinkageError error) {
+                Log.w("HtmlHelper", "http cache unavailable", error);
+                mCache = null;
+            }
+        }
     }
 
-    private static String getResponse(URL url, int attempt) throws IOException {
+    public static String getResponse(URL url) throws IOException {
+        return getResponse(url, 0, false);
+    }
+
+    /**
+     * Запрос с явным требованием свежего ответа: сеть используется даже
+     * тогда, когда в кэше есть свежая копия (например, «Обновить город»).
+     */
+    public static String getResponse(URL url, boolean forceNetwork) throws IOException {
+        return getResponse(url, 0, forceNetwork);
+    }
+
+    private static String getResponse(URL url, int attempt, boolean forceNetwork) throws IOException {
         String str;
         String url2 = url.toString();
         if (url2.contains("getVehiclesMarkers.php")) {
@@ -334,25 +420,29 @@ public class HtmlHelper {
             }
         }
         if (url2.contains("/php/")) {
-            String tryFallback = tryFallback(url, "");
+            String tryFallback = tryFallback(url, "", forceNetwork);
             if (!TextUtils.isEmpty(tryFallback)) {
                 return tryFallback;
             }
         }
         OkHttpClient client = getClient();
         try {
-            try (Response response = client.newCall(new Request.Builder().url(url).build()).execute()) {
+            Request.Builder request = new Request.Builder().url(url);
+            if (forceNetwork) {
+                request.cacheControl(CacheControl.FORCE_NETWORK);
+            }
+            try (Response response = client.newCall(request.build()).execute()) {
                 str = response.body().string();
             }
         } catch (Exception unused) {
             str = "";
         }
-        String tryFallback2 = tryFallback(url, str);
+        String tryFallback2 = tryFallback(url, str, forceNetwork);
         if (TextUtils.isEmpty(tryFallback2)) {
             if (TextUtils.isEmpty(str) && attempt < 2) {
                 mCookies.resetCookie(url.getHost());
                 try (Response ignored = client.newCall(new Request.Builder().url(new URL(url.getProtocol() + "://" + url.getHost() + "/index.php?nomobile=1")).build()).execute()) {
-                    return getResponse(url, attempt + 1);
+                    return getResponse(url, attempt + 1, forceNetwork);
                 } catch (Exception unused2) {
                     str = "";
                 }

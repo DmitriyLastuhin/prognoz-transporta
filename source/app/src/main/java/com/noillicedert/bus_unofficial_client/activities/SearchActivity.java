@@ -163,6 +163,7 @@ public final class SearchActivity extends WamLowVisionActivity {
     /* JADX INFO: Access modifiers changed from: private */
     public final void onStopsRefreshFailed(Throwable th) {
         this.mRefreshStarted = false;
+        android.util.Log.i("WamCityLoad", "search refresh failed");
         StringBuilder sb = new StringBuilder();
         sb.append("Ошибка загрузки остановок: ");
         if (th != null) {
@@ -174,6 +175,7 @@ public final class SearchActivity extends WamLowVisionActivity {
 
     /* JADX INFO: Access modifiers changed from: private */
     public final void onStopsRefreshed() {
+        android.util.Log.i("WamCityLoad", "search refresh done");
         try {
             CityDatabaseHelper cityDatabaseHelper = this.cityDB;
             if (cityDatabaseHelper == null) {
@@ -219,7 +221,8 @@ public final class SearchActivity extends WamLowVisionActivity {
             }
             Toast.makeText(this, "Загрузка остановок…", android.widget.Toast.LENGTH_SHORT).show();
             announce("Загрузка остановок");
-            CityDownloader.reactiveUpdate(getApplicationContext(), cityInfo.getName(), cityInfo.getUrl(), cityInfo.isSecured()).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).subscribe(new StopsRefreshObserver());
+            android.util.Log.i("WamCityLoad", "search refresh start");
+            CityDownloader.reactiveUpdate(getApplicationContext(), cityInfo.getName(), cityInfo.getUrl(), cityInfo.isSecured(), false).subscribeOn(Schedulers.io()).observeOn(AndroidSchedulers.mainThread()).subscribe(new StopsRefreshObserver());
         }
     }
 

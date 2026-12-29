@@ -34,11 +34,13 @@ public final class WamRoutesUpdater {
             WamRouteTypes.load(context, cityId);
             if (WamRouteTypes.isEmpty()) {
                 try {
-                    String config = HtmlHelper.getResponse(new URL(city.getConfigUrl()));
+                    String config = HtmlHelper.getResponse(new URL(city.getConfigUrl()), true);
                     WamRouteTypes.save(context, cityId, WamRouteTypes.parseConfig(config));
                 } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
             }
-            String response = HtmlHelper.getResponse(new URL(city.getRoutesUrl()));
+            // Ежедневное обновление обязано получить свежий список, даже если
+            // в HTTP-кэше ещё лежит копия в пределах срока годности.
+            String response = HtmlHelper.getResponse(new URL(city.getRoutesUrl()), true);
             JSONArray routes = new JSONArray(response);
             if (routes.length() == 0) {
                 return false;

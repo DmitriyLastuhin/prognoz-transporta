@@ -31,9 +31,9 @@ import org.json.JSONObject;
 /* loaded from: classes.dex */
 public class CityDownloader {
     /* JADX INFO: Access modifiers changed from: private */
-    public static NewCity downloadCity(CityUrl cityUrl) throws Exception {
+    public static NewCity downloadCity(CityUrl cityUrl, boolean forceNetwork) throws Exception {
         try {
-            String config = staticDownload(cityUrl.getConfigUrl());
+            String config = staticDownload(cityUrl.getConfigUrl(), forceNetwork);
             NewCity parseConfig = parseConfig(config);
             parseConfig.setRouteTypes(WamRouteTypes.parseConfig(config));
             parseConfig.setName(cityUrl.getName());
@@ -50,6 +50,17 @@ public class CityDownloader {
     }
 
     public static Observable<ProgressInfo> reactiveUpdate(Context context, String str, String str2, boolean z) {
+        // Явное обновление города всегда идёт в сеть.
+        return reactiveUpdate(context, str, str2, z, true);
+    }
+
+    /**
+     * @param forceNetwork true — обновить справочники в сети, минуя свежий
+     *                     HTTP-кэш (кнопки «Обновить город»,
+     *                     «Проверить обновления»); false — разрешить свежую
+     *                     копию из кэша (автоматическое обновление поиска).
+     */
+    public static Observable<ProgressInfo> reactiveUpdate(Context context, String str, String str2, boolean z, boolean forceNetwork) {
         return reactiveExecute(context, getCityRetriever(str, str2, z), new BiFunction() { // from class: com.noillicedert.bus_unofficial_client.utils.-$$Lambda$CityDownloader$XF4ed7mdGU3hZu6x2e4OiBTWoyU
             @Override // io.reactivex.functions.BiFunction
             public final Object apply(Object obj, Object obj2) throws Exception {
@@ -64,28 +75,28 @@ public class CityDownloader {
                 fakeFavoriteStopsRetriever = CityDownloader.fakeFavoriteStopsRetriever((Context) obj);
                 return fakeFavoriteStopsRetriever;
             }
-        });
+        }, forceNetwork);
     }
 
     public static Observable<ProgressInfo> reactiveInitialization(Context context, String str, String str2, boolean z) {
-        return reactiveExecute(context, getCityRetriever(str, str2, z), $$Lambda$CityDownloader$d_gMTgerVq88hRVmdhJPIFleq74.INSTANCE, $$Lambda$CityDownloader$5u7h9NJMZbTeIu30yWrnnIcnJY8.INSTANCE);
+        return reactiveExecute(context, getCityRetriever(str, str2, z), $$Lambda$CityDownloader$d_gMTgerVq88hRVmdhJPIFleq74.INSTANCE, $$Lambda$CityDownloader$5u7h9NJMZbTeIu30yWrnnIcnJY8.INSTANCE, false);
     }
 
     public static Observable<ProgressInfo> reactiveMigration(Context context, String str, List<CityUrl> list) {
-        return reactiveExecute(context, getCityRetriever(context, str, list), $$Lambda$CityDownloader$d_gMTgerVq88hRVmdhJPIFleq74.INSTANCE, $$Lambda$CityDownloader$5u7h9NJMZbTeIu30yWrnnIcnJY8.INSTANCE);
+        return reactiveExecute(context, getCityRetriever(context, str, list), $$Lambda$CityDownloader$d_gMTgerVq88hRVmdhJPIFleq74.INSTANCE, $$Lambda$CityDownloader$5u7h9NJMZbTeIu30yWrnnIcnJY8.INSTANCE, false);
     }
 
-    private static Observable<ProgressInfo> reactiveExecute(final Context context, final IntFunction<CityUrl> intFunction, final BiFunction<Context, ObservableEmitter<ProgressInfo>, Consumer<CityInfo>> biFunction, final Function<Context, Consumer<CityInfo>> function) {
+    private static Observable<ProgressInfo> reactiveExecute(final Context context, final IntFunction<CityUrl> intFunction, final BiFunction<Context, ObservableEmitter<ProgressInfo>, Consumer<CityInfo>> biFunction, final Function<Context, Consumer<CityInfo>> function, final boolean forceNetwork) {
         return Observable.create(new ObservableOnSubscribe() { // from class: com.noillicedert.bus_unofficial_client.utils.-$$Lambda$CityDownloader$LARW-ZQ4wp61E-FlW7TybputwJk
             @Override // io.reactivex.ObservableOnSubscribe
             public final void subscribe(ObservableEmitter observableEmitter) throws Exception {
-                CityDownloader.lambda$reactiveExecute$7(intFunction, function, context, biFunction, observableEmitter);
+                CityDownloader.lambda$reactiveExecute$7(intFunction, function, context, biFunction, observableEmitter, forceNetwork);
             }
         });
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    public static /* synthetic */ void lambda$reactiveExecute$7(IntFunction intFunction, Function function, Context context, BiFunction biFunction, final ObservableEmitter observableEmitter) throws Exception {
+    public static /* synthetic */ void lambda$reactiveExecute$7(IntFunction intFunction, Function function, Context context, BiFunction biFunction, final ObservableEmitter observableEmitter, final boolean forceNetwork) throws Exception {
         Observable doOnNext = Observable.just(intFunction.apply(0)).doOnNext(new Consumer() { // from class: com.noillicedert.bus_unofficial_client.utils.-$$Lambda$CityDownloader$C-gIDaTKG-cLK03MbpM--5q7yWo
             @Override // io.reactivex.functions.Consumer
             public final void accept(Object obj) throws Exception {
@@ -96,7 +107,7 @@ public class CityDownloader {
             @Override // io.reactivex.functions.Function
             public final Object apply(Object obj) throws Exception {
                 NewCity downloadCity;
-                downloadCity = CityDownloader.downloadCity((CityUrl) obj);
+                downloadCity = CityDownloader.downloadCity((CityUrl) obj, forceNetwork);
                 return downloadCity;
             }
         }).timeout(30L, TimeUnit.SECONDS, new ObservableSource() { // from class: com.noillicedert.bus_unofficial_client.utils.-$$Lambda$CityDownloader$oenTobepLTN1q703yTw_iEYNbW0
@@ -113,7 +124,7 @@ public class CityDownloader {
         }).map(new Function() { // from class: com.noillicedert.bus_unofficial_client.utils.-$$Lambda$CityDownloader$F732K96jL9pQ8NHAbh7ysthgzCE
             @Override // io.reactivex.functions.Function
             public final Object apply(Object obj) throws Exception {
-                return CityDownloader.lambda$null$4((NewCity) obj);
+                return CityDownloader.lambda$null$4((NewCity) obj, forceNetwork);
             }
         }).timeout(30L, TimeUnit.SECONDS, new ObservableSource() { // from class: com.noillicedert.bus_unofficial_client.utils.-$$Lambda$CityDownloader$lcU8JapUk8ovrnUaOlpTzEztLE4
             @Override // io.reactivex.ObservableSource
@@ -137,8 +148,8 @@ public class CityDownloader {
     }
 
     /* JADX INFO: Access modifiers changed from: package-private */
-    public static /* synthetic */ CityInfo lambda$null$4(final NewCity newCity) throws Exception {
-        return (CityInfo) Observable.combineLatest(downloadStations(newCity), staticDownloadRoutes(newCity), new BiFunction() { // from class: com.noillicedert.bus_unofficial_client.utils.-$$Lambda$CityDownloader$nxoQSJziI3d6LV0KqxAOhv-VL-k
+    public static /* synthetic */ CityInfo lambda$null$4(final NewCity newCity, final boolean forceNetwork) throws Exception {
+        return (CityInfo) Observable.combineLatest(downloadStations(newCity, forceNetwork), staticDownloadRoutes(newCity, forceNetwork), new BiFunction() { // from class: com.noillicedert.bus_unofficial_client.utils.-$$Lambda$CityDownloader$nxoQSJziI3d6LV0KqxAOhv-VL-k
             @Override // io.reactivex.functions.BiFunction
             public final Object apply(Object obj, Object obj2) throws Exception {
                 return CityDownloader.lambda$null$3(newCity, (String) obj, (String) obj2);
@@ -321,32 +332,32 @@ public class CityDownloader {
         }
     }
 
-    private static Observable<String> downloadStations(final NewCity newCity) {
+    private static Observable<String> downloadStations(final NewCity newCity, final boolean forceNetwork) {
         return Single.fromCallable(new Callable() { // from class: com.noillicedert.bus_unofficial_client.utils.-$$Lambda$CityDownloader$O8DbdGBXnOniUQAl82-keWVz0wM
             @Override // java.util.concurrent.Callable
             public final Object call() throws Exception {
                 String staticDownload;
-                staticDownload = CityDownloader.staticDownload(newCity.getStationsUrl());
+                staticDownload = CityDownloader.staticDownload(newCity.getStationsUrl(), forceNetwork);
                 return staticDownload;
             }
         }).toObservable();
     }
 
-    private static Observable<String> staticDownloadRoutes(final NewCity newCity) {
+    private static Observable<String> staticDownloadRoutes(final NewCity newCity, final boolean forceNetwork) {
         return Single.fromCallable(new Callable() { // from class: com.noillicedert.bus_unofficial_client.utils.-$$Lambda$CityDownloader$-z6fGnEmpJzyx5g1-K9ih19JMdA
             @Override // java.util.concurrent.Callable
             public final Object call() throws Exception {
                 String staticDownload;
-                staticDownload = CityDownloader.staticDownload(newCity.getRoutesUrl());
+                staticDownload = CityDownloader.staticDownload(newCity.getRoutesUrl(), forceNetwork);
                 return staticDownload;
             }
         }).toObservable();
     }
 
     /* JADX INFO: Access modifiers changed from: private */
-    public static String staticDownload(String str) throws Exception {
+    public static String staticDownload(String str, boolean forceNetwork) throws Exception {
         try {
-            String response = HtmlHelper.getResponse(new URL(str));
+            String response = HtmlHelper.getResponse(new URL(str), forceNetwork);
             if (TextUtils.isEmpty(response)) {
                 throw new Exception("Ошибка при загрузке");
             }
