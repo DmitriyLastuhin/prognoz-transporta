@@ -96,6 +96,7 @@ final class ForecastLoader {
         boolean replaceTransportForMap = false;
         long cacheTime = 0L;
         long calendarTime = System.currentTimeMillis();
+        long deadlineNanos = HtmlHelper.newNetworkDeadlineNanos();
         ArrayList<Transport> transportForMap = new ArrayList<>();
         TreeMap<String, ArrayList<Transport>> grouped = new TreeMap<>();
         try {
@@ -103,7 +104,7 @@ final class ForecastLoader {
             try {
                 response = HtmlHelper.getResponse(new URL(
                         request.cityConfig.getStationForecastUrl(request.stop.getStopId())),
-                        false, request.cancel);
+                        false, request.cancel, deadlineNanos);
                 if (response == null || response.trim().length() == 0) {
                     throw new IOException("empty forecast response");
                 }
@@ -185,7 +186,8 @@ final class ForecastLoader {
                     }
                     JSONObject markers = new JSONObject(HtmlHelper.getResponse(new URL(
                             request.cityConfig.getVehicleMarkersUrl(
-                                    ids.substring(0, ids.length() - 1))), false, request.cancel));
+                                    ids.substring(0, ids.length() - 1))),
+                            false, request.cancel, deadlineNanos));
                     if (markers.has("anims")) {
                         JSONArray animations = markers.getJSONArray("anims");
                         for (int i = 0; i < animations.length(); i++) {

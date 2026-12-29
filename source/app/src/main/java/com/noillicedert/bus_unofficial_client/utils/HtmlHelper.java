@@ -34,6 +34,12 @@ import org.json.JSONObject;
 public class HtmlHelper {
     private static final String HTTP_CACHE_DIR = "wam-http-cache";
     private static final long HTTP_CACHE_SIZE = 16L * 1024L * 1024L;
+    /**
+     * Общий бюджет одного вызова getResponse со всеми запасными адресами,
+     * повторами и запросом index.php. Раньше при зависшем сервере цепочка
+     * из нескольких 10-секундных тайм-аутов могла длиться около минуты.
+     */
+    private static final long REQUEST_BUDGET_MS = 20_000L;
     private static volatile OkHttpClient mClient;
     private static volatile Cache mCache;
     private static final MyCookieJar mCookies = new MyCookieJar();
@@ -185,23 +191,58 @@ public class HtmlHelper {
         return "";
     }
 
-    private static String fetchWithUa(URL url) {
+    private static boolean expired(long deadlineNanos) {
+        return deadlineNanos - System.nanoTime() <= 0;
+    }
+
+    private static String fetchWithUa(URL url, long deadlineNanos, WamHttpCancel cancel) {
         OkHttpClient client = mClient;
         if (client == null) {
             return "";
         }
         try {
-            try (Response response = client.newCall(new Request.Builder().url(url).header("User-Agent", "okhttp_1_2").build()).execute()) {
-                return response.body().string();
-            }
+            Request request = new Request.Builder().url(url)
+                    .header("User-Agent", "okhttp_1_2").build();
+            return executeCall(client, request, cancel, deadlineNanos);
         } catch (Exception unused) {
             return "";
         }
     }
 
+    /**
+     * Один HTTP-вызов в пределах общего бюджета и с отменой.
+     * {@code call.timeout()} ограничивает весь вызов (DNS, соединение,
+     * ожидание и чтение ответа), поэтому зависшая сеть не ждёт лишние
+     * 10 секунд на каждом следующем шаге цепочки.
+     */
+    private static String executeCall(OkHttpClient client, Request request,
+                                      WamHttpCancel cancel, long deadlineNanos) throws IOException {
+        if (expired(deadlineNanos) || (cancel != null && cancel.isCancelled())) {
+            return "";
+        }
+        Call call = client.newCall(request);
+        long remainingMs = TimeUnit.NANOSECONDS.toMillis(deadlineNanos - System.nanoTime());
+        if (remainingMs <= 0) {
+            call.cancel();
+            return "";
+        }
+        call.timeout().timeout(remainingMs, TimeUnit.MILLISECONDS);
+        if (cancel != null && !cancel.attach(call)) {
+            call.cancel();
+            return "";
+        }
+        try (Response response = call.execute()) {
+            return response.body().string();
+        } finally {
+            if (cancel != null) {
+                cancel.detach(call);
+            }
+        }
+    }
+
     private static String tryFallback(URL url, String str, boolean forceNetwork,
-                                      WamHttpCancel cancel) {
-        if (cancel != null && cancel.isCancelled()) {
+                                      WamHttpCancel cancel, long deadlineNanos) {
+        if (expired(deadlineNanos) || (cancel != null && cancel.isCancelled())) {
             return "";
         }
         String response = null;
@@ -211,7 +252,7 @@ public class HtmlHelper {
             if (url2.contains("/php/")) {
                 try {
                     response = getResponse(new URL(url2.replace("/php/", "/php%20direct/")),
-                            forceNetwork, cancel);
+                            0, forceNetwork, cancel, deadlineNanos);
                 } catch (Exception unused) {
                 }
                 if (response != null) {
@@ -224,14 +265,14 @@ public class HtmlHelper {
                     }
                 }
             }
-            if (cancel != null && cancel.isCancelled()) {
+            if (expired(deadlineNanos) || (cancel != null && cancel.isCancelled())) {
                 return "";
             }
             if (url2.contains("getStations.php") && url2.contains("bus62.ru")) {
                 String extractCity = extractCity(url2);
                 if (!TextUtils.isEmpty(extractCity)) {
                     try {
-                        String api9ToLegacy = api9ToLegacy(fetchWithUa(new URL("https://api9.bus62.ru/getAllStations.php?format=json&accept-language=ru&city=" + extractCity)));
+                        String api9ToLegacy = api9ToLegacy(fetchWithUa(new URL("https://api9.bus62.ru/getAllStations.php?format=json&accept-language=ru&city=" + extractCity), deadlineNanos, cancel));
                         if (WamJsonCheck.useful(api9ToLegacy)) {
                             return api9ToLegacy;
                         }
@@ -239,14 +280,14 @@ public class HtmlHelper {
                     }
                 }
             }
-            if (cancel != null && cancel.isCancelled()) {
+            if (expired(deadlineNanos) || (cancel != null && cancel.isCancelled())) {
                 return "";
             }
             if (url2.contains("getRoutes.php") && url2.contains("bus62.ru")) {
                 String extractCity2 = extractCity(url2);
                 if (!TextUtils.isEmpty(extractCity2)) {
                     try {
-                        String api9RoutesToLegacy = api9RoutesToLegacy(fetchWithUa(new URL("https://api9.bus62.ru/getAllRoutes.php?format=json&accept-language=ru&city=" + extractCity2)));
+                        String api9RoutesToLegacy = api9RoutesToLegacy(fetchWithUa(new URL("https://api9.bus62.ru/getAllRoutes.php?format=json&accept-language=ru&city=" + extractCity2), deadlineNanos, cancel));
                         if (WamJsonCheck.useful(api9RoutesToLegacy)) {
                             return api9RoutesToLegacy;
                         }
@@ -259,13 +300,14 @@ public class HtmlHelper {
         return "";
     }
 
-    private static String wamForecastsToLegacy(String str) {
+    private static String wamForecastsToLegacy(String str, long deadlineNanos,
+                                               WamHttpCancel cancel) {
         int optInt;
         String extractCity = extractCity(str);
         String extractParam = extractParam(str, "sid=");
         if (TextUtils.isEmpty(extractCity) && TextUtils.isEmpty(extractParam)) {
             try {
-                String fetchWithUa = fetchWithUa(new URL("https://m.bus62.ru/php/getStationForecastsMaxInfo.php?sid=" + extractParam + "&city=" + extractCity));
+                String fetchWithUa = fetchWithUa(new URL("https://m.bus62.ru/php/getStationForecastsMaxInfo.php?sid=" + extractParam + "&city=" + extractCity), deadlineNanos, cancel);
                 if (TextUtils.isEmpty(fetchWithUa)) {
                     JSONArray jSONArray = new JSONArray(fetchWithUa);
                     JSONArray jSONArray2 = new JSONArray();
@@ -306,7 +348,8 @@ public class HtmlHelper {
         return "";
     }
 
-    private static String wamVehiclesToLegacy(String str) {
+    private static String wamVehiclesToLegacy(String str, long deadlineNanos,
+                                              WamHttpCancel cancel) {
         String extractCity = extractCity(str);
         String extractParam = extractParam(str, "rids=");
         String extractParam2 = extractParam(str, "curk=");
@@ -315,7 +358,7 @@ public class HtmlHelper {
                 extractParam2 = "1";
             }
             try {
-                String fetchWithUa = fetchWithUa(new URL("https://m.bus62.ru/php/getVehicleAnimationsNoProtect.php?city=" + extractCity + "&rids=" + extractParam + "&curk=" + extractParam2));
+                String fetchWithUa = fetchWithUa(new URL("https://m.bus62.ru/php/getVehicleAnimationsNoProtect.php?city=" + extractCity + "&rids=" + extractParam + "&curk=" + extractParam2), deadlineNanos, cancel);
                 if (TextUtils.isEmpty(fetchWithUa)) {
                     return "";
                 }
@@ -405,7 +448,7 @@ public class HtmlHelper {
     }
 
     public static String getResponse(URL url) throws IOException {
-        return getResponse(url, 0, false, null);
+        return getResponse(url, false, null);
     }
 
     /**
@@ -413,7 +456,7 @@ public class HtmlHelper {
      * тогда, когда в кэше есть свежая копия (например, «Обновить город»).
      */
     public static String getResponse(URL url, boolean forceNetwork) throws IOException {
-        return getResponse(url, 0, forceNetwork, null);
+        return getResponse(url, forceNetwork, null);
     }
 
     /**
@@ -422,71 +465,77 @@ public class HtmlHelper {
      */
     public static String getResponse(URL url, boolean forceNetwork,
                                      WamHttpCancel cancel) throws IOException {
-        return getResponse(url, 0, forceNetwork, cancel);
+        return getResponse(url, 0, forceNetwork, cancel, newNetworkDeadlineNanos());
+    }
+
+    /**
+     * Момент окончания общего бюджета загрузки, если она делает несколько
+     * запросов подряд (например, прогноз, а затем координаты машин).
+     */
+    public static long newNetworkDeadlineNanos() {
+        return System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(REQUEST_BUDGET_MS);
+    }
+
+    /**
+     * Запрос в пределах общего бюджета загрузки, полученного из
+     * {@link #newNetworkDeadlineNanos()}.
+     */
+    public static String getResponse(URL url, boolean forceNetwork,
+                                     WamHttpCancel cancel, long deadlineNanos) throws IOException {
+        return getResponse(url, 0, forceNetwork, cancel, deadlineNanos);
     }
 
     private static String getResponse(URL url, int attempt, boolean forceNetwork,
-                                      WamHttpCancel cancel) throws IOException {
-        if (cancel != null && cancel.isCancelled()) {
+                                      WamHttpCancel cancel, long deadlineNanos) throws IOException {
+        if (expired(deadlineNanos) || (cancel != null && cancel.isCancelled())) {
             return "";
         }
         String str;
         String url2 = url.toString();
         if (url2.contains("getVehiclesMarkers.php")) {
-            String wamVehiclesToLegacy = wamVehiclesToLegacy(url2);
+            String wamVehiclesToLegacy = wamVehiclesToLegacy(url2, deadlineNanos, cancel);
             if (!TextUtils.isEmpty(wamVehiclesToLegacy)) {
                 return wamVehiclesToLegacy;
             }
         }
         if (url2.contains("getStationForecasts.php")) {
-            String wamForecastsToLegacy = wamForecastsToLegacy(url2);
+            String wamForecastsToLegacy = wamForecastsToLegacy(url2, deadlineNanos, cancel);
             if (!TextUtils.isEmpty(wamForecastsToLegacy)) {
                 return wamForecastsToLegacy;
             }
         }
         if (url2.contains("/php/")) {
-            String tryFallback = tryFallback(url, "", forceNetwork, cancel);
+            String tryFallback = tryFallback(url, "", forceNetwork, cancel, deadlineNanos);
             if (!TextUtils.isEmpty(tryFallback)) {
                 return tryFallback;
             }
         }
-        if (cancel != null && cancel.isCancelled()) {
+        if (expired(deadlineNanos) || (cancel != null && cancel.isCancelled())) {
             return "";
         }
         OkHttpClient client = getClient();
-        Call call = null;
         try {
             Request.Builder request = new Request.Builder().url(url);
             if (forceNetwork) {
                 request.cacheControl(CacheControl.FORCE_NETWORK);
             }
-            call = client.newCall(request.build());
-            if (cancel != null && !cancel.attach(call)) {
-                call.cancel();
-                return "";
-            }
-            try (Response response = call.execute()) {
-                str = response.body().string();
-            }
+            str = executeCall(client, request.build(), cancel, deadlineNanos);
         } catch (Exception unused) {
             str = "";
-        } finally {
-            if (cancel != null && call != null) {
-                cancel.detach(call);
-            }
         }
-        if (cancel != null && cancel.isCancelled()) {
+        if (expired(deadlineNanos) || (cancel != null && cancel.isCancelled())) {
             return "";
         }
-        String tryFallback2 = tryFallback(url, str, forceNetwork, cancel);
+        String tryFallback2 = tryFallback(url, str, forceNetwork, cancel, deadlineNanos);
         if (TextUtils.isEmpty(tryFallback2)) {
             if (TextUtils.isEmpty(str) && attempt < 2) {
-                if (cancel != null && cancel.isCancelled()) {
+                if (expired(deadlineNanos) || (cancel != null && cancel.isCancelled())) {
                     return "";
                 }
                 mCookies.resetCookie(url.getHost());
-                try (Response ignored = client.newCall(new Request.Builder().url(new URL(url.getProtocol() + "://" + url.getHost() + "/index.php?nomobile=1")).build()).execute()) {
-                    return getResponse(url, attempt + 1, forceNetwork, cancel);
+                try {
+                    executeCall(client, new Request.Builder().url(new URL(url.getProtocol() + "://" + url.getHost() + "/index.php?nomobile=1")).build(), cancel, deadlineNanos);
+                    return getResponse(url, attempt + 1, forceNetwork, cancel, deadlineNanos);
                 } catch (Exception unused2) {
                     str = "";
                 }
