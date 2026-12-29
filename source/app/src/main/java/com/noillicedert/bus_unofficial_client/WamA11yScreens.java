@@ -47,6 +47,7 @@ public final class WamA11yScreens {
                 activity.setTitle(titleFor);
             }
             fixTree(decorView);
+            markScreenTitle(activity);
             WamA11yX.fixActivity(activity);
             homeNav(activity);
         } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
@@ -58,6 +59,78 @@ public final class WamA11yScreens {
                 walk(view, 0);
             } catch (Exception | LinkageError th) { android.util.Log.w("Wam", "suppressed exception", th); }
         }
+    }
+
+    private static void markHeading(android.widget.TextView view) {
+        if (view == null) {
+            return;
+        }
+        try {
+            view.setAccessibilityHeading(true);
+            view.setScreenReaderFocusable(true);
+            view.setAccessibilityDelegate(new View.AccessibilityDelegate() {
+                @Override
+                public void onInitializeAccessibilityNodeInfo(View host,
+                        android.view.accessibility.AccessibilityNodeInfo info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.setHeading(true);
+                }
+            });
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
+    }
+
+    private static void markMatchingTitle(ViewGroup group, String title) {
+        if (group == null || title == null) {
+            return;
+        }
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child instanceof android.widget.TextView) {
+                CharSequence text = ((android.widget.TextView) child).getText();
+                if (text != null && text.toString().trim().equals(title.trim())
+                        && !child.isClickable()) {
+                    markHeading((android.widget.TextView) child);
+                }
+            }
+            if (child instanceof ViewGroup) {
+                markMatchingTitle((ViewGroup) child, title);
+            }
+        }
+    }
+
+    private static void collectToolbars(View view, java.util.ArrayList<View> out) {
+        if (view == null) {
+            return;
+        }
+        if (view instanceof Toolbar) {
+            out.add(view);
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                collectToolbars(group.getChildAt(i), out);
+            }
+        }
+    }
+
+    /** Заголовок экрана в Toolbar — отдельный TextView, не кнопка. */
+    private static void markScreenTitle(Activity activity) {
+        try {
+            View decorView = activity.getWindow().getDecorView();
+            java.util.ArrayList<View> toolbars = new java.util.ArrayList<>();
+            collectToolbars(decorView, toolbars);
+            for (int i = 0; i < toolbars.size(); i++) {
+                View bar = toolbars.get(i);
+                CharSequence title = ((Toolbar) bar).getTitle();
+                if (title != null && title.length() > 0 && bar instanceof ViewGroup) {
+                    markMatchingTitle((ViewGroup) bar, title.toString());
+                }
+            }
+            View forecastTitle = activity.findViewById(R.id.forecast_toolbar_title);
+            if (forecastTitle instanceof android.widget.TextView) {
+                markHeading((android.widget.TextView) forecastTitle);
+            }
+        } catch (Exception | LinkageError ignored) { android.util.Log.w("Wam", "suppressed exception", ignored); }
     }
 
     private static void homeNav(Activity activity) {
@@ -198,6 +271,17 @@ public final class WamA11yScreens {
         }
         if (isLive(id)) {
             view.setAccessibilityLiveRegion(1);
+        }
+        if (view instanceof android.widget.TextView && id == android.R.id.title) {
+            CharSequence headingText = ((android.widget.TextView) view).getText();
+            if (headingText != null) {
+                String t = headingText.toString();
+                if ("Город и поиск".equals(t) || "Общие".equals(t)
+                        || "Специальные возможности".equals(t)
+                        || "Объявление остановок".equals(t)) {
+                    markHeading((android.widget.TextView) view);
+                }
+            }
         }
         if ((view instanceof ImageView) && view.getContentDescription() == null) {
             if (view.isClickable()) {

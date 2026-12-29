@@ -66,6 +66,7 @@ public final class WamA11y {
             View view = this.ref.get();
             if (view != null) {
                 WamA11y.fix(view);
+                WamA11yScreens.fixTree(view);
                 int i = this.passes + 1;
                 this.passes = i;
                 if (i >= 3) {
