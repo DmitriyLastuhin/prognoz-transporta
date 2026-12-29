@@ -8,6 +8,8 @@ import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
+import android.os.Looper;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -66,11 +68,21 @@ import java.util.Map;
 import java.util.Timer;
 import java.util.TimerTask;
 import java.util.TreeMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.RejectedExecutionException;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.osmdroid.util.GeoPoint;
 /* loaded from: classes.dex */
 public class TransportMapLocationActivity extends WamLowVisionActivity implements GoogleApiClient.ConnectionCallbacks, TransportMapFragment.OnFragmentInteractionListener {
+    private static final String TAG = "TransportMapLocation";
+    private static final ExecutorService MARKERS_EXECUTOR = Executors.newSingleThreadExecutor(r -> {
+        Thread thread = new Thread(r, "wam-map-markers");
+        thread.setDaemon(true);
+        return thread;
+    });
     private Timer autoUpdateTimer;
     private LinearLayout bottomView;
     private NewCity cityConfig;
@@ -78,7 +90,9 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
     private TransportMapFragment current;
     private FloatingActionButton fabLocation;
     private Calendar lastUpdateTime;
-    private LoadTransportMarkers loadMarkersTask;
+    private final Handler markersHandler = new Handler(Looper.getMainLooper());
+    private Future<?> markersFuture;
+    private long markersGeneration;
     private View.OnClickListener locationButtonListener;
     private BottomSheetBehavior mBottomSheetBehavior;
     private GoogleApiClient mGoogleApiClient;
@@ -276,8 +290,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
                 createRepeatingAsyncTask(arrayList);
                 return;
             }
-            this.loadMarkersTask = new LoadTransportMarkers();
-            this.loadMarkersTask.execute(arrayList);
+            startMarkersLoad(arrayList);
             this.lastUpdateTime = Calendar.getInstance();
             return;
         }
@@ -288,11 +301,92 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
         this.noRoutesTV.setVisibility(android.view.View.VISIBLE);
     }
 
+    /** Р—Р°РіСЂСѓР¶Р°РµС‚ РјР°С€РёРЅС‹ Р±РµР· СЃСЃС‹Р»РєРё РЅР° Activity РІ С„РѕРЅРѕРІРѕР№ Р·Р°РґР°С‡Рµ. */
+    private void startMarkersLoad(ArrayList<NewRoute> routesToLoad) {
+        cancelMarkersLoad();
+        final long generation = markersGeneration;
+        final long lastUpdateMs = lastUpdateTime == null ? 0L : lastUpdateTime.getTimeInMillis();
+        final VehicleMarkersLoader.Request request = new VehicleMarkersLoader.Request(
+                getApplicationContext(), cityConfig, routesToLoad, previousCurk, lastUpdateMs);
+        try {
+            markersFuture = MARKERS_EXECUTOR.submit(new Runnable() {
+                @Override
+                public void run() {
+                    final VehicleMarkersLoader.Result result = VehicleMarkersLoader.load(request);
+                    if (Thread.currentThread().isInterrupted()) {
+                        return;
+                    }
+                    markersHandler.post(new Runnable() {
+                        @Override
+                        public void run() {
+                            if (generation != markersGeneration
+                                    || isFinishing() || isDestroyed()) {
+                                return;
+                            }
+                            markersFuture = null;
+                            applyMarkersResult(result);
+                        }
+                    });
+                }
+            });
+        } catch (RejectedExecutionException error) {
+            markersFuture = null;
+            Log.e(TAG, "markers executor rejected task", error);
+        }
+    }
+
+    private void cancelMarkersLoad() {
+        markersGeneration++;
+        markersHandler.removeCallbacksAndMessages(null);
+        Future<?> running = markersFuture;
+        markersFuture = null;
+        if (running != null) {
+            running.cancel(true);
+        }
+    }
+
+    private void applyMarkersResult(VehicleMarkersLoader.Result result) {
+        previousCurk = result.nextCurk;
+        if (result.staleReset) {
+            lastUpdateTime = null;
+        }
+        if (result.noInternet) {
+            Toast.makeText(this, "РћС‚СЃСѓС‚СЃС‚РІСѓРµС‚ РїРѕРґРєР»СЋС‡РµРЅРёРµ Рє РёРЅС‚РµСЂРЅРµС‚Сѓ", Toast.LENGTH_LONG).show();
+            return;
+        }
+        ArrayList<TransportMarkerInfo> markers = result.markers;
+        if (current == null || result.recreateView) {
+            GeoPoint center;
+            double zoom;
+            if (current != null) {
+                center = current.getCenterPoint();
+                zoom = current.getZoom();
+            } else {
+                center = new GeoPoint(cityConfig.getLat(), cityConfig.getLng());
+                zoom = 0.0d;
+            }
+            if (!getSupportFragmentManager().isStateSaved()) {
+                current = new TransportMapFragment();
+                FragmentTransaction transaction = getSupportFragmentManager().beginTransaction();
+                transaction.replace(R.id.map_holder, current);
+                transaction.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN);
+                transaction.commit();
+                current.setCenter(center);
+                if (zoom != 0.0d) {
+                    current.setZoom(zoom);
+                }
+                current.setMarkerTransport(markers);
+            }
+        } else {
+            current.updateMarkerLocationWithAnimation(markers);
+        }
+    }
+
     @Override // androidx.fragment.app.FragmentActivity, android.app.Activity, androidx.core.app.ActivityCompat.OnRequestPermissionsResultCallback
     public void onRequestPermissionsResult(int i, String[] strArr, int[] iArr) {
         if (i == 123) {
             if (iArr[0] != 0) {
-                Toast.makeText(this, "Нет доступа к накопителю", android.widget.Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "РќРµС‚ РґРѕСЃС‚СѓРїР° Рє РЅР°РєРѕРїРёС‚РµР»СЋ", android.widget.Toast.LENGTH_SHORT).show();
                 return;
             }
             Intent intent = getIntent();
@@ -329,15 +423,15 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
                 if (transportMapLocationActivity.routes instanceof RoutesList) {
                     final RoutesList routesList = (RoutesList) transportMapLocationActivity.routes;
                     AlertDialog.Builder builder = new AlertDialog.Builder(transportMapLocationActivity);
-                    builder.setTitle("Удаление списка маршрутов");
-                    builder.setMessage("Список маршрутов " + routesList.getName() + " будет удалён");
-                    builder.setPositiveButton("Удалить", new DialogInterface.OnClickListener() { // from class: com.noillicedert.bus_unofficial_client.activities.-$$Lambda$TransportMapLocationActivity$u7bVq0RFz_YHqCtHrII-aGeHx6M
+                    builder.setTitle("РЈРґР°Р»РµРЅРёРµ СЃРїРёСЃРєР° РјР°СЂС€СЂСѓС‚РѕРІ");
+                    builder.setMessage("РЎРїРёСЃРѕРє РјР°СЂС€СЂСѓС‚РѕРІ " + routesList.getName() + " Р±СѓРґРµС‚ СѓРґР°Р»С‘РЅ");
+                    builder.setPositiveButton("РЈРґР°Р»РёС‚СЊ", new DialogInterface.OnClickListener() { // from class: com.noillicedert.bus_unofficial_client.activities.-$$Lambda$TransportMapLocationActivity$u7bVq0RFz_YHqCtHrII-aGeHx6M
                         @Override // android.content.DialogInterface.OnClickListener
                         public final void onClick(DialogInterface dialogInterface, int i) {
                             TransportMapLocationActivity.lambda$null$5(transportMapLocationActivity, routesList, dialogInterface, i);
                         }
                     });
-                    builder.setNegativeButton("Отмена", new DialogInterface.OnClickListener() { // from class: com.noillicedert.bus_unofficial_client.activities.-$$Lambda$TransportMapLocationActivity$6ReGJCtbu4OZgPZ23PNteuwZ460
+                    builder.setNegativeButton("РћС‚РјРµРЅР°", new DialogInterface.OnClickListener() { // from class: com.noillicedert.bus_unofficial_client.activities.-$$Lambda$TransportMapLocationActivity$6ReGJCtbu4OZgPZ23PNteuwZ460
                         @Override // android.content.DialogInterface.OnClickListener
                         public final void onClick(DialogInterface dialogInterface, int i) {
                             TransportMapLocationActivity.lambda$null$6(dialogInterface, i);
@@ -413,7 +507,7 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
         this.rTo.setText(this.cityDB.getStation(newRoute.getToStId(), newRoute.getRouteId().getSimpleType()).getName());
         this.rGos.setText(transportMarkerInfo.getGosNum());
         TextView textView = this.rLast;
-        textView.setText(transportMarkerInfo.minutesLast() + " мин. назад");
+        textView.setText(transportMarkerInfo.minutesLast() + " РјРёРЅ. РЅР°Р·Р°Рґ");
         this.mBottomSheetBehavior.setPeekHeight((int) getCardHeight());
         this.mBottomSheetBehavior.setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_COLLAPSED);
         this.selectedVehicle = transportMarkerInfo;
@@ -469,16 +563,13 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
         }
 
         public static /* synthetic */ void lambda$run$0(AnonymousClass2 anonymousClass2, TransportMapLocationActivity transportMapLocationActivity, ArrayList arrayList) {
-            try {
-                if (transportMapLocationActivity.loadMarkersTask != null) {
-                    return;
-                }
-                Toast.makeText(transportMapLocationActivity.getBaseContext(), "Загрузка данных", android.widget.Toast.LENGTH_SHORT).show();
-                transportMapLocationActivity.loadMarkersTask = transportMapLocationActivity.new LoadTransportMarkers();
-                transportMapLocationActivity.loadMarkersTask.execute(arrayList);
-            } catch (Exception e) {
-                e.printStackTrace();
+            if (transportMapLocationActivity.markersFuture != null
+                    || transportMapLocationActivity.isFinishing()
+                    || transportMapLocationActivity.isDestroyed()) {
+                return;
             }
+            Toast.makeText(transportMapLocationActivity.getApplicationContext(), "Р—Р°РіСЂСѓР·РєР° РґР°РЅРЅС‹С…", android.widget.Toast.LENGTH_SHORT).show();
+            transportMapLocationActivity.startMarkersLoad(arrayList);
         }
     }
 
@@ -499,15 +590,26 @@ public class TransportMapLocationActivity extends WamLowVisionActivity implement
         if (this.autoUpdateTimer != null) {
             this.autoUpdateTimer.cancel();
         }
-        if (this.loadMarkersTask != null) {
-            this.loadMarkersTask.cancel(true);
-            this.loadMarkersTask = null;
-        }
+        cancelMarkersLoad();
         if (this.mVehForecastTask != null) {
             this.mVehForecastTask.cancel(true);
             this.mVehForecastTask = null;
         }
         this.lastUpdateTime = Calendar.getInstance();
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (this.autoUpdateTimer != null) {
+            this.autoUpdateTimer.cancel();
+            this.autoUpdateTimer = null;
+        }
+        cancelMarkersLoad();
+        if (this.mVehForecastTask != null) {
+            this.mVehForecastTask.cancel(true);
+            this.mVehForecastTask = null;
+        }
+        super.onDestroy();
     }
 
 @Override // com.google.android.gms.common.api.GoogleApiClient.ConnectionCallbacks
@@ -528,111 +630,6 @@ Location lastLocation = LocationServices.FusedLocationApi.getLastLocation(this.m
         this.mGoogleApiClient.disconnect();
     }
 
-    /* JADX INFO: Access modifiers changed from: private */
-    /* loaded from: classes.dex */
-    public class LoadTransportMarkers extends AsyncTask<ArrayList<NewRoute>, Integer, ArrayList<TransportMarkerInfo>> {
-        private boolean noInternet;
-        private boolean recreateView;
-
-        private LoadTransportMarkers() {
-            this.recreateView = false;
-            this.noInternet = false;
-        }
-
-        /* JADX INFO: Access modifiers changed from: protected */
-        @Override // android.os.AsyncTask
-        public ArrayList<TransportMarkerInfo> doInBackground(ArrayList<NewRoute>... arrayListArr) {
-            HashMap hashMap = new HashMap(arrayListArr[0].size());
-            HashMap hashMap2 = new HashMap();
-            StringBuilder sb = new StringBuilder();
-            Iterator<NewRoute> it = arrayListArr[0].iterator();
-            while (it.hasNext()) {
-                NewRoute next = it.next();
-                int intType = next.getIntType();
-                if (!hashMap2.containsKey(Integer.valueOf(intType))) {
-                    hashMap2.put(Integer.valueOf(intType), Integer.valueOf(Storage.getTransportColor(TransportMapLocationActivity.this, intType)));
-                }
-                String str = next.getId() + "-" + next.getRouteId().getSimpleType();
-                hashMap.put(str, next);
-                sb.append(str);
-                sb.append(",");
-            }
-            sb.deleteCharAt(sb.length() - 1);
-            if (TransportMapLocationActivity.this.lastUpdateTime != null && Calendar.getInstance().getTime().getTime() - TransportMapLocationActivity.this.lastUpdateTime.getTime().getTime() > 180000) {
-                TransportMapLocationActivity.this.lastUpdateTime = null;
-                TransportMapLocationActivity.this.previousCurk = 0;
-            }
-            if (TransportMapLocationActivity.this.previousCurk == 0) {
-                this.recreateView = true;
-            }
-            ArrayList<TransportMarkerInfo> arrayList = new ArrayList<>();
-            try {
-                JSONObject jSONObject = new JSONObject(HtmlHelper.getResponse(new URL(TransportMapLocationActivity.this.cityConfig.getVehicleMarkersUrl(sb.toString(), TransportMapLocationActivity.this.previousCurk))));
-                TransportMapLocationActivity.this.previousCurk = jSONObject.getInt("maxk");
-                JSONArray jSONArray = jSONObject.getJSONArray("anims");
-                SimpleDateFormat simpleDateFormat = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss", java.util.Locale.US);
-                for (int i = 0; i < jSONArray.length(); i++) {
-                    JSONObject jSONObject2 = jSONArray.getJSONObject(i);
-                    String string = jSONObject2.getString("gos_num");
-                    GeoPoint geoPoint = new GeoPoint(jSONObject2.getInt("lat"), jSONObject2.getInt("lon"));
-                    int i2 = jSONObject2.getInt("dir");
-                    Date parse = simpleDateFormat.parse(jSONObject2.getString("lasttime"));
-                    int i3 = jSONObject2.getInt("rid");
-                    int routeIntType = Storage.getRouteIntType(jSONObject2.getString("rtype"));
-                    StringBuilder sb2 = new StringBuilder();
-                    sb2.append(i3);
-                    sb2.append("-");
-                    sb2.append(routeIntType == 8 ? "1" : "0");
-                    String sb3 = sb2.toString();
-                    String string2 = jSONObject2.getString("id");
-                    NewRoute newRoute = (NewRoute) hashMap.get(sb3);
-                    arrayList.add(new TransportMarkerInfo(string, geoPoint, i2, newRoute, ((Integer) hashMap2.get(Integer.valueOf(newRoute.getIntType()))).intValue(), string2, parse));
-                }
-            } catch (UnknownHostException unused) {
-                this.noInternet = true;
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-            return arrayList;
-        }
-
-        /* JADX INFO: Access modifiers changed from: protected */
-        @Override // android.os.AsyncTask
-        public void onPostExecute(ArrayList<TransportMarkerInfo> arrayList) {
-            GeoPoint geoPoint;
-            double d;
-            super.onPostExecute(arrayList);
-            if (!this.noInternet) {
-                if (TransportMapLocationActivity.this.current == null || this.recreateView) {
-                    if (TransportMapLocationActivity.this.current != null) {
-                        geoPoint = TransportMapLocationActivity.this.current.getCenterPoint();
-                        d = TransportMapLocationActivity.this.current.getZoom();
-                    } else {
-                        geoPoint = new GeoPoint(TransportMapLocationActivity.this.cityConfig.getLat(), TransportMapLocationActivity.this.cityConfig.getLng());
-                        d = 0.0d;
-                    }
-                    if (!TransportMapLocationActivity.this.getSupportFragmentManager().isStateSaved()) {
-                        TransportMapLocationActivity.this.current = new TransportMapFragment();
-                        FragmentTransaction beginTransaction = TransportMapLocationActivity.this.getSupportFragmentManager().beginTransaction();
-                        beginTransaction.replace(R.id.map_holder, TransportMapLocationActivity.this.current);
-                        beginTransaction.setTransition(FragmentTransaction.TRANSIT_FRAGMENT_OPEN);
-                        beginTransaction.commit();
-                        TransportMapLocationActivity.this.current.setCenter(geoPoint);
-                        if (d != 0.0d) {
-                            TransportMapLocationActivity.this.current.setZoom(d);
-                        }
-                        TransportMapLocationActivity.this.current.setMarkerTransport(arrayList);
-                    }
-                } else {
-                    TransportMapLocationActivity.this.current.updateMarkerLocationWithAnimation(arrayList);
-                }
-            } else {
-                Toast.makeText(TransportMapLocationActivity.this, "Отсутствует подключение к интернету", android.widget.Toast.LENGTH_LONG).show();
-            }
-            TransportMapLocationActivity.this.loadMarkersTask = null;
-        }
-    }
-
     /* loaded from: classes.dex */
     private class VehicleForecast extends AsyncTask<String, Void, TreeMap<Integer, NewStop>> {
         private VehicleForecast() {
@@ -647,7 +644,7 @@ Location lastLocation = LocationServices.FusedLocationApi.getLastLocation(this.m
                 for (int i = 0; i < jSONArray.length(); i++) {
                     JSONObject jSONObject = jSONArray.getJSONObject(i);
                     int i2 = jSONObject.getInt("arrt");
-                    treeMap.put(Integer.valueOf(i2), new NewStop(42, "А", jSONObject.getString("stname"), jSONObject.getString("stdescr"), Integer.parseInt(jSONObject.getString("lat0")), Integer.parseInt(jSONObject.getString("lng0"))));
+                    treeMap.put(Integer.valueOf(i2), new NewStop(42, "Рђ", jSONObject.getString("stname"), jSONObject.getString("stdescr"), Integer.parseInt(jSONObject.getString("lat0")), Integer.parseInt(jSONObject.getString("lng0"))));
                 }
             } catch (Exception e) {
                 e.printStackTrace();
