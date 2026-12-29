@@ -118,6 +118,14 @@
             </intent-filter>
         </receiver>
 
+        <receiver
+            android:name="com.noillicedert.bus_unofficial_client.WamReminderBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name="com.noillicedert.bus_unofficial_client.WamRoutesJobService"
             android:exported="true"
