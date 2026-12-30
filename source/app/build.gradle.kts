@@ -1,9 +1,6 @@
 import java.io.File
 import java.io.FileInputStream
 import java.security.MessageDigest
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 import java.util.Properties
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.DirectoryProperty
@@ -61,24 +58,40 @@ val keystoreProperties = Properties().apply {
     }
 }
 
-// Номер пересборки растёт вместе с versionCode (1174 — versionCode исходного
-// APK, поэтому 1184 = rebuild10, а 1330 = rebuild156).
-// Релизный versionName — два числа major.minor из сквозного номера пересборки:
-// major = N / 100, minor = N % 100. Точка ставится перед последними двумя
-// цифрами: 156 -> 1.56, 196 -> 1.96, 200 -> 2.0, 210 -> 2.10, 306 -> 3.6.
-// versionName растёт вместе с N, а файл релиза называется bus-<versionName>.apk.
-// У беты versionName прежний: <дата>-a11y-rebuild<N>-beta — по нему build-beta.ps1
-// определяет номер беты.
-val appVersionCode = 1370
-val rebuildNumber = appVersionCode - 1174
-val isBetaBuild = project.hasProperty("wamBeta")
-val releaseVersionName = "${rebuildNumber / 100}.${rebuildNumber % 100}"
-val appVersionName = if (isBetaBuild) {
-    SimpleDateFormat("dd.MM.yyyy", Locale.US).format(Date()) +
-            "-a11y-rebuild" + rebuildNumber + "-beta"
-} else {
-    releaseVersionName
+// Единый стандарт версий: последние номера и следующий релиз хранятся в version.properties,
+// а меняет их только общий помощник .tools/app-standard/Versioning.psm1.
+// Канал передаётся параметром -PversionChannel=beta|release.
+val versionFile = rootProject.layout.projectDirectory.file("version.properties")
+val versionData = Properties().apply {
+    providers.fileContents(versionFile).asText.get().byteInputStream().reader(Charsets.UTF_8).use { load(it) }
 }
+fun versionNumber(key: String): Int {
+    val raw = versionData.getProperty(key) ?: error("В version.properties нет поля $key")
+    return raw.toIntOrNull() ?: error("Поле $key должно быть целым числом: $raw")
+}
+
+val lastVersionCode = versionNumber("versionCode")
+val lastBetaNumber = versionNumber("betaNumber")
+val nextReleaseMajor = versionNumber("nextReleaseMajor")
+val nextReleaseMinor = versionNumber("nextReleaseMinor")
+require(lastVersionCode >= 0) { "versionCode не может быть отрицательным" }
+require(lastBetaNumber >= 0) { "betaNumber не может быть отрицательным" }
+require(nextReleaseMajor > 0 && nextReleaseMinor in 0..99) {
+    "Недопустимая версия релиза: $nextReleaseMajor.$nextReleaseMinor"
+}
+val versionChannel = (project.findProperty("versionChannel") as String?) ?: "beta"
+val appVersionCode = when (versionChannel) {
+    "beta" -> lastVersionCode + 1
+    "release" -> lastVersionCode
+    else -> error("Неизвестный versionChannel: $versionChannel (ожидается beta или release)")
+}
+val nextBetaNumber = lastBetaNumber + 1
+val appVersionName = when (versionChannel) {
+    "beta" -> "бета-$nextBetaNumber"
+    "release" -> "$nextReleaseMajor.$nextReleaseMinor"
+    else -> error("Неизвестный versionChannel: $versionChannel")
+}
+val isBetaBuild = versionChannel == "beta"
 
 android {
     namespace = "com.noillicedert.bus_unofficial_client"
@@ -191,11 +204,10 @@ dependencies {
 
 // Единый стандарт имён APK для всех приложений:
 //   release: dist/bus-<versionName>.apk и dist/SHA256SUMS.txt;
-//   beta:    betas/bus-beta-<номер пересборки>.apk и
-//            betas/SHA256SUMS-beta-<номер пересборки>.txt.
-// Номер пересборки — то же число, что входит в versionName (versionCode - 1174).
+//   beta:    betas/bus-beta-<номер беты>.apk и
+//            betas/SHA256SUMS-beta-<номер беты>.txt.
 val apkExportName = if (isBetaBuild) {
-    "bus-beta-$rebuildNumber.apk"
+    "bus-beta-$nextBetaNumber.apk"
 } else {
     "bus-${android.defaultConfig.versionName}.apk"
 }
@@ -207,7 +219,7 @@ val exportReleaseApk = tasks.register<ExportApkTask>("exportReleaseApk") {
     apkDirectory.set(layout.buildDirectory.dir("outputs/apk/release"))
     exportDirectory.set(rootProject.projectDir.parentFile.resolve(apkExportFolder).absolutePath)
     exportFileName.set(apkExportName)
-    sumsFileName.set(if (isBetaBuild) "SHA256SUMS-beta-$rebuildNumber.txt" else "SHA256SUMS.txt")
+    sumsFileName.set(if (isBetaBuild) "SHA256SUMS-beta-$nextBetaNumber.txt" else "SHA256SUMS.txt")
     dependsOn("assembleRelease")
 }
 
